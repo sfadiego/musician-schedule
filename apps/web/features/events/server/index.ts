@@ -1,0 +1,2 @@
+// Alta, estados, publicación, cancelación y choques (reglas 1.2, 1.4, 1.5).
+export {};

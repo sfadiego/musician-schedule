@@ -1,0 +1,2 @@
+- `ui/` componentes genéricos, por tipo (ver su README)
+- `layout/` AppShell, menús y PageHeader

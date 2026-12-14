@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo · agenda-musicos</title>
+<meta name="claude:search" content="Prototipo navegable de una app para administrar grupos musicales que tocan en eventos. Permite recorrer un dashboard, la agenda, el alta y detalle de eventos, pagos a músicos y la vista del músico, con datos inventados.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+  :root{--fondo:#f6f5fa;--carta:#fff;--texto:#0f172a;--suave:#475569;--borde:#e2e8f0;--acento:#5b3fd6;--lila:#ede9fe;--lilat:#5b21b6;--ok:#065f46;--okf:#d1fae5;--aviso:#78350f;--avisof:#fffbeb;--mal:#991b1b;--malf:#fef2f2}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 Inter,system-ui,sans-serif;background:var(--fondo);color:var(--texto)}
+  .app{max-width:460px;margin:0 auto;min-height:100vh;padding:0 16px 96px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0}
+  h1{font-size:24px;font-weight:800;margin:4px 0 12px;line-height:1.2}h2{font-size:17px;font-weight:700;margin:0 0 8px}
+  .carta{background:var(--carta);border:1px solid var(--borde);border-radius:16px;padding:16px;margin-bottom:12px}
+  a.carta{color:inherit;text-decoration:none}
+  .fila{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
+  .total{border-top:1px solid var(--borde);margin-top:4px;padding-top:9px;font-weight:700}
+  .grande{font-size:32px;font-weight:800}
+  .suave{color:var(--suave);font-size:13px}
+  .buscar-agrupacion .elegida{margin:0 0 12px;font-size:14px;color:var(--ok)}.buscar-agrupacion .elegida .enlace{margin-left:6px}
+  .no-existe{margin:0 0 12px;padding:8px 12px;border-radius:12px;background:var(--avisof);border:1px solid #fcd34d;font-size:13px;color:var(--aviso)}.no-existe[hidden]{display:none}.no-existe span{display:block}.no-existe a{font-weight:600}
+  .sin-grupo{max-width:560px;margin:8px auto 0}.sin-grupo h2{margin:0 0 12px;font-size:17px;display:flex;gap:8px;align-items:center}.sin-grupo h2 i{color:var(--acento)}
+  .sin-grupo .lista{margin:0 0 14px}.sin-grupo .renglon{min-height:52px;cursor:default}.sin-grupo>.suave{margin:12px 0 0;text-align:center}
+  .sin-grupo .buscar-agrupacion{display:grid;grid-template-columns:1fr 1.5fr;gap:0 12px}.sin-grupo .buscar-agrupacion>.elegida,.sin-grupo .buscar-agrupacion>.no-existe,.sin-grupo .buscar-agrupacion>input{grid-column:1/-1}
+  .sin-grupo button[type=submit]{width:100%}
+  @media(max-width:560px){.sin-grupo .buscar-agrupacion{grid-template-columns:1fr}}
+  .renglon.solicitud button.enlace{color:var(--suave);padding:9px 6px}.renglon.solicitud{flex-wrap:wrap;cursor:default}.renglon.solicitud .quien{flex:1 1 180px}.renglon.solicitud input{width:120px;margin:0}.renglon.solicitud button{margin:0}.renglon.solicitud .mal{flex-basis:100%}
+  .decision{display:grid;gap:8px}.decision button{margin:0;width:100%}.pie-decision{align-items:center;margin-top:12px}.pie-decision a{color:var(--acento);font-size:13px;font-weight:600;text-decoration:none}.pie-decision button{margin:0}
+  .acciones-tarjeta{display:flex;gap:8px;flex-wrap:wrap}.acciones-tarjeta button{flex:1;margin:0;padding:8px 10px;font-size:14px}
+  .cabecera-mis{display:flex;align-items:center;gap:8px}
+  .avisos-musico{position:relative}.avisos-musico>summary{list-style:none;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#fff;border:2px solid var(--borde);color:var(--acento);font-size:18px}
+  .avisos-musico>summary::-webkit-details-marker{display:none}.avisos-musico[open]>summary{border-color:var(--acento);background:var(--lila)}
+  .globo{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#fbbf24;color:#451a03;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .globo.rojo{background:#dc2626;color:#fff}.avisos-musico .panel>b:first-child{display:block;margin-bottom:10px}.cabecera-mis .boton{margin:0;width:auto}.avisos-musico .panel>.carta.alerta{margin:0 0 10px;padding:10px 12px;font-size:13px;gap:8px}
+  .avisos-musico .panel{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:400px;max-height:min(420px,60vh);overflow:auto;background:#fff;border:1px solid var(--borde);border-radius:16px;box-shadow:0 16px 40px #0f172a2e;padding:14px 16px;text-align:left}
+  @media(max-width:799px){.avisos-musico .panel{position:fixed;left:12px;right:12px;top:auto;bottom:76px;width:auto}}
+  .pend-fila{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--borde)}.avisos-musico .panel>b+.pend-fila{margin-top:10px}
+  main .avisos-musico .pend-fila>a:not(.boton):not(.carta):not(.renglon){display:flex;flex-direction:column;text-decoration:none;color:inherit}
+  .pend-fila .acciones-tarjeta{flex:1 0 100%;gap:6px}.pend-fila .acciones-tarjeta button{flex:1 0 auto;padding:6px 8px;font-size:12.5px}
+  main a.proximo:not(.boton){display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;text-decoration:none;color:inherit;margin:0 0 12px}.proximo>.suave:first-child{flex-basis:100%}.proximo>b{font-size:18px}.proximo>.et{margin:0 0 0 auto}
+  .aviso-nombre{color:var(--aviso);font-size:13px;margin:0 0 12px}.aviso-nombre:empty{display:none}
+  .et{display:inline-flex;gap:5px;align-items:center;font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;margin:4px 4px 0 0;background:#e2e8f0}
+  .et.ok{background:var(--okf);color:var(--ok)}.et.azul{background:#e0f2fe;color:#0c4a6e}.et.aviso{background:#fef3c7;color:var(--aviso)}.et.mal{background:#fee2e2;color:var(--mal)}.et.gris{background:#f1f5f9;color:#475569}
+  .ok{color:var(--ok)}.aviso{color:var(--aviso)}.mal{color:var(--mal)}
+  .carta.alerta{background:var(--avisof);border-color:#fcd34d;display:flex;gap:12px}
+  .nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.nums .carta{margin:0}.nums i{color:var(--acento)}.nums b{display:block;font-size:28px;font-weight:800}
+  .nums .roja{background:var(--avisof);border-color:#fcd34d;color:var(--aviso)}.nums .roja i,.nums .roja .suave{color:var(--aviso)}.nums .demo{opacity:.55}
+  .evento{display:flex;gap:14px;border-width:2px;min-height:148px;align-items:stretch}.evento .cuerpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.evento .cuerpo>.fila:last-child{margin-top:auto;flex-wrap:wrap;gap:2px 10px}.chips{display:flex;flex-wrap:wrap;gap:6px}.evento .cuerpo>.fila:first-child b{overflow-wrap:anywhere}.evento.sin{border:2px solid #fcd34d}.evento.choque{border:2px solid #fca5a5}.choque .dia{background:var(--malf);color:var(--mal)}
+  .dia{width:64px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:var(--lila);color:var(--lilat);font-size:12px;font-weight:700;padding:8px}
+  .dia b{font-size:24px;line-height:1.1}.sin .dia{background:#fef3c7;color:var(--aviso)}
+  .evento .cuerpo{flex:1;min-width:0}
+  label{display:block;font-size:13px;font-weight:600;margin-top:10px}
+  input,select,textarea{width:100%;padding:11px;border:1px solid #94a3b8;border-radius:12px;font:inherit;font-weight:400;background:#fff;color:inherit}
+  input[type=checkbox]{width:20px;height:20px;margin:0 10px 0 0;vertical-align:-5px;accent-color:var(--acento)}
+  .persona{display:flex;align-items:center;min-height:48px}.persona .nombre{flex:1}
+  .avatar{width:36px;height:36px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--lila);color:var(--lilat);font-weight:700;margin-right:10px}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
+  .dato{background:#f1f5f9;border-radius:12px;padding:10px;text-align:center}.dato b{display:block;font-size:22px;font-weight:800}
+  button,.boton{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;border:2px solid var(--acento);background:var(--acento);color:#fff;border-radius:14px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;margin-top:10px}
+  button.sec,.boton.sec{background:#fff;color:var(--acento)}
+  main a:not(.carta):not(.boton):not(.renglon){color:var(--acento);font-weight:600;text-decoration:none}
+  textarea{resize:vertical}.lineas{white-space:pre-line;text-align:right;overflow-wrap:anywhere}
+  .buscador{position:relative}
+  .sugerencias{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;border:1px solid var(--borde);border-radius:12px;box-shadow:0 8px 24px #0f172a22;max-height:260px;overflow:auto;padding:4px}
+  .sugerencias button{width:100%;margin:0;justify-content:space-between;background:#fff;border:0;color:var(--texto);font-weight:500;border-radius:8px;padding:10px;text-align:left}
+  .sugerencias button:hover,.sugerencias button:focus{background:var(--lila)}
+  .sugerencias button.agregar{justify-content:flex-start;color:var(--acento);font-weight:700}
+  dialog{border:0;border-radius:16px;padding:20px;width:min(380px,calc(100% - 32px));box-shadow:0 20px 50px #0f172a44}
+  dialog::backdrop{background:#0f172a80}
+  [hidden]{display:none!important}.reemplazo{padding:0 0 8px 76px}
+  .persona-fila{display:flex;align-items:center;gap:8px}.persona-fila .persona{flex:1;margin:0;min-height:56px}
+  .wa{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:var(--okf);color:#065f46!important;font-size:22px}
+  .boton.verde{background:#065f46;border-color:#065f46;color:#fff}
+  a[data-wa][aria-disabled]{opacity:.45;cursor:not-allowed}
+  .enviar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}.enviar>*{flex:1 1 200px}
+  @media (min-width:800px){.enviar>*{flex:0 0 auto}}
+  .cambio{display:flex;gap:4px}.cambio button{margin:0;padding:6px 12px;font-size:13px;border-width:1px}
+  .calendario{padding:10px}.calendario h2{margin:0}.calendario .mini{margin:0}
+  .semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0}
+  .semana>b{text-align:center;font-size:11px;color:var(--suave)}
+  .celda{min-height:52px;border:1px solid var(--borde);border-radius:8px;padding:4px;display:flex;flex-direction:column;gap:3px}
+  .celda.fuera{border-color:transparent}.celda.hoy{border:2px solid var(--acento)}
+  .progreso-alta{position:sticky;top:8px;z-index:5;margin-bottom:12px;padding:10px 14px}
+  .progreso-alta .linea{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+  .progreso-alta .meta{display:flex;align-items:baseline;gap:8px;white-space:nowrap}.progreso-alta .meta b{font-size:14px}
+  #progreso-cuenta{font-size:13px;color:var(--suave)}.progreso-alta.completo #progreso-cuenta{color:var(--ok);font-weight:700}
+  .progreso-alta progress{flex:1 1 140px;min-width:120px;width:auto;height:4px;margin:0;border:0;border-radius:99px;overflow:hidden;appearance:none;-webkit-appearance:none;background:#e5e7eb}
+  .progreso-alta progress::-webkit-progress-bar{background:#e5e7eb;border-radius:99px}.progreso-alta progress::-webkit-progress-value{background:var(--acento);border-radius:99px}.progreso-alta progress::-moz-progress-bar{background:var(--acento);border-radius:99px}
+  .progreso-alta.completo progress::-webkit-progress-value{background:#059669}.progreso-alta.completo progress::-moz-progress-bar{background:#059669}
+  .progreso-alta .acciones-top{gap:6px;flex-wrap:nowrap}.progreso-alta .acciones-top button{min-height:36px;padding:0 16px;font-size:14px;border-radius:10px}
+  .progreso-alta button.fantasma{background:transparent;border-color:transparent;color:var(--suave)}.progreso-alta button.fantasma:hover{background:var(--fondo);color:var(--texto)}
+  .progreso-alta .faltan{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;margin-top:6px;font-size:13px}.progreso-alta .faltan:empty{display:none}
+  .progreso-alta .faltan button{margin:0;min-height:0;padding:0;border:0;background:none;color:var(--acento);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:2px;border-radius:4px}
+  .progreso-alta #error:empty{display:none}.progreso-alta #error{margin-top:6px;font-size:13px}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .revision,.ok-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}
+  .revision{position:sticky;top:8px;z-index:5}.revision>button,.ok-banner>.boton{margin:0;flex:none}.ok-banner{background:var(--okf);border-color:#6ee7b7;color:var(--ok)}.ok-banner .texto{flex:1;color:var(--texto)}.ok-banner>i{font-size:18px}
+  .agregar-extra summary{cursor:pointer;color:var(--acento);font-weight:600;margin-top:8px}.agregar-extra form{margin-top:12px}
+  .quedaron{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:12px}.quedaron label{width:auto;margin:0;font-weight:400}
+  .pagos label.fila{font-weight:400;margin:0;padding:8px 0;border-bottom:1px solid var(--borde);cursor:pointer}.pagos .suave{font-size:12px;margin-left:6px}
+  .pagos label.fila:last-of-type{border-bottom:0}.carta>.fila.total:first-child{border-top:0;margin:0;padding-top:0}
+  .acciones-evento{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin:24px 0 8px}main .acciones-evento .peligro{color:var(--mal)}
+  .ev.anulado{background:#e2e8f0;color:#475569;text-decoration:line-through}#monto-devuelto[hidden]{display:none}
+  .tabla-musicos{padding:4px 16px}.tabla-musicos table{width:100%;border-collapse:collapse}
+  .tabla-musicos th,.tabla-musicos td{padding:10px 0;border-bottom:1px solid var(--borde);text-align:left;font-weight:400;vertical-align:middle}
+  .tabla-musicos thead th{font-size:12px;color:var(--suave);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .tabla-musicos tbody th{font-weight:600}.tabla-musicos tbody th .suave{display:block;font-size:12px;font-weight:400}
+  .tabla-musicos .num-c{text-align:right;white-space:nowrap;padding-left:12px}.tabla-musicos tfoot th,.tabla-musicos tfoot td{border-bottom:0;font-weight:800}
+  .encabezado{align-items:center;margin-bottom:0}.encabezado h2{margin:12px 0 8px}.encabezado .enlace{margin:0;min-height:0;padding:4px 8px;font-size:13px}
+  #editar-musicos .lista-musicos .musico-item{grid-column:1/-1}
+  main .carta.alerta a:not(.boton){color:inherit;font-weight:700;text-decoration:underline}
+  .anticipo-estado{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.anticipo-estado button{flex:1;margin:0;min-height:40px;padding:0 8px;font-size:13px;gap:6px;white-space:nowrap}
+  .pie-edicion{display:flex;gap:8px;margin-top:8px}.pie-edicion button{margin:0}
+  form#editar-musicos .persona{display:flex;align-items:center;min-height:48px;gap:8px;border-bottom:1px solid var(--borde)}
+  .num{font-size:12px;font-weight:700}
+  .estado{font-size:12px;font-weight:600;margin-left:8px}
+  .celda{position:relative}.celda.libre .num{color:var(--texto);text-decoration:none}.celda.libre .num::after{content:'';position:absolute;inset:0;border-radius:8px}
+  .celda.libre:hover{background:var(--lila);border-color:var(--acento)}.celda .ev{position:relative;z-index:1}
+  .ev{display:block;height:8px;border-radius:99px;background:var(--acento);overflow:hidden}.ev.sin{background:#d97706}
+  .ev span{display:none}
+  .ev.pend{background:#d97706}.ev.no{background:#94a3b8}.punto.pend{background:#d97706}.punto.no{background:#94a3b8}
+  .leyenda{display:flex;flex-wrap:wrap;gap:16px}.punto{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acento)}.punto.sin{background:#d97706}
+  @media (min-width:800px){
+    .celda{min-height:92px}
+    .ev{height:auto;border-radius:6px;padding:2px 6px;background:var(--lila)}.ev.sin{background:#fef3c7}
+    .ev span{display:block;font-size:11px;font-weight:600;color:var(--lilat);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev.sin span{color:var(--aviso)}
+    .calendario{padding:16px}
+    .ev.pend{background:#fef3c7}.ev.pend span{color:var(--aviso)}.ev.no{background:#e2e8f0}.ev.no span{color:var(--suave)}
+  }
+  nav .corto{display:inline}nav .largo{display:none}nav a.salir{color:var(--suave)}
+  .chips-perfil{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px;scrollbar-width:none}.chips-perfil::-webkit-scrollbar{display:none}
+  .chips-perfil button{flex:none;margin:0;min-height:40px;padding:0 14px;font-size:14px;gap:6px}[data-sec]{scroll-margin-top:12px}
+  @media(min-width:800px){.chips-perfil{display:none}}
+  .pasos{margin-bottom:12px}.pasos ol{list-style:none;margin:8px 0 0;padding:0}
+  .pasos li a{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--borde);color:var(--texto);text-decoration:none}
+  .pasos li a>span{flex:1;display:flex;flex-direction:column}.pasos li a>i:first-child{color:#cfcae6;font-size:18px}
+  .pasos li.hecho a>i:first-child{color:#0a7a4b}.pasos li.hecho b{font-weight:500;color:var(--suave);text-decoration:line-through}
+  .plegable>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;font-weight:700;background:var(--tarjeta,#fff);border:1px solid var(--borde);border-radius:14px}
+  .plegable>summary::-webkit-details-marker{display:none}.plegable[open]>summary{margin-bottom:10px}.plegable>summary .giro{margin-left:auto;transition:transform .15s}.plegable[open]>summary .giro{transform:rotate(180deg)}
+  .agenda-vista{display:flex;flex-direction:column}.agenda-vista .lista-mes{order:1}.agenda-vista .plegable{order:2;margin-top:16px}
+  .agenda-vista.arriba .plegable{order:0;margin:0 0 16px}.agenda-vista.arriba .plegable>summary{display:none}
+  @media(min-width:800px){.agenda-vista .plegable{order:0;margin-top:0}.agenda-vista .plegable>summary{display:none}.agenda-vista .plegable>.calendario{margin-top:0}.agenda-vista .lista-mes{order:1}}
+  .publico nav,.publico header{display:none}
+  .publico .app{max-width:460px;margin:0 auto;padding:0 16px;display:flex;align-items:center}.publico main{width:100%}
+  .acceso{padding:32px 0;text-align:center}.acceso form{text-align:left}.acceso p{margin:0 0 16px}
+  .marca-acceso{font-weight:800;font-size:15px;color:var(--acento);margin:8px 0 2px;letter-spacing:.02em}.acceso h1{margin-top:0}
+  .opcion>i:last-child{color:var(--suave)}
+  .acceso .logo{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:var(--acento);color:#fff;font-size:22px}
+  .acceso .pie{margin-top:8px}
+  .separador{display:flex;align-items:center;gap:10px;color:var(--suave);font-size:13px;margin:14px 0}.separador::before,.separador::after{content:'';flex:1;border-top:1px solid var(--borde)}
+  .cuenta-google{font-size:13px;color:var(--suave);display:flex;gap:8px;align-items:center}.cuenta-google[hidden]{display:none}.paso-datos .google{margin:0}
+  .opcion{width:100%;justify-content:flex-start;gap:14px;background:#fff;color:var(--texto);border:2px solid var(--borde);border-radius:16px;padding:18px;margin:0 0 12px;text-align:left}
+  .opcion:hover,.opcion:focus-visible{border-color:var(--acento)}
+  .opcion>i:first-child{width:48px;height:48px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:var(--lila);color:var(--lilat);font-size:20px}
+  .opcion>span{flex:1}.opcion b{display:block;font-size:17px}.opcion .suave{display:block;font-weight:400}
+  #mis-datos{margin-bottom:20px}#config>.ancho{margin-bottom:12px}
+  @media (min-width:800px){#mis-datos{max-width:640px}}
+  .lista{display:block;background:var(--carta);border:1px solid var(--borde);border-radius:16px;margin-bottom:16px}
+  .lista>*+*{border-top:1px solid var(--borde)}
+  .renglon{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;cursor:pointer;list-style:none;color:inherit}
+  .renglon::-webkit-details-marker{display:none}
+  a.renglon{text-decoration:none}
+  .renglon .avatar{margin:0}.quien{flex:1;min-width:0}.quien b,.quien .suave{display:block}
+  .sueldo{font-weight:700;white-space:nowrap}.sueldo .suave{font-weight:400}
+  .renglon>i{color:#94a3b8;font-size:13px}details[open]>summary>i.fa-chevron-down{transform:rotate(180deg)}
+  .ficha{padding:0 16px 16px}.ficha p{margin:12px 0 0}
+  .pie-ficha{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.pie-ficha .ok{margin-top:10px;font-size:13px;font-weight:600}
+  button.enlace{background:none;border:0;padding:9px 0;color:var(--acento);font-size:13px}
+  .pie-ficha .peligro{margin-left:auto;color:var(--mal)}.baja{margin:12px 0 0}.baja button{margin-right:8px}
+  button.rojo{background:var(--mal);border-color:var(--mal)}
+  .cabeza{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--fondo)}.cabeza:first-child{border-radius:16px 16px 0 0}
+  .cabeza .baja{flex-basis:100%}.cabeza button.peligro{color:var(--mal);border-color:var(--mal)}
+  .cabeza button{margin:0;min-width:40px;padding:4px 12px;border-width:1px}.cabeza button:disabled{opacity:.35;cursor:not-allowed}
+  .renglon.vacio .avatar{background:var(--avisof);color:var(--aviso);border:2px dashed #d97706}
+  .avance{margin:4px 0 16px}@media (min-width:800px){.avance{max-width:640px}}
+  .nuevo-musico{color:var(--acento);font-weight:700}
+  .g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-items:start}
+  .g12>*{grid-column:span 12;margin:0;max-width:none}.g12>.lista{margin:0}
+  @media (min-width:800px){.g12 .lista,.g12 .avance{max-width:none}}
+  .g12>.fila{flex-wrap:wrap;gap:8px 12px}.g12>.fila h1{margin:0}
+  .alta-grid>.carta,.lista-musicos>*{margin:0}.lista-musicos{gap:0 24px}
+  #sec-musicos{display:flex;flex-direction:column;gap:12px}#sec-musicos>*{margin:0}#sec-musicos>h2{margin-bottom:0}
+  .barra-musicos{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.barra-musicos select{width:auto;min-width:130px;flex:none;margin:0}
+  .barra-musicos>button{margin:0;min-height:44px;flex:none;white-space:nowrap}
+  .buscar-min{position:relative;flex:1 1 200px}.buscar-min i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--suave);font-size:14px;pointer-events:none}
+  .buscar-min input{padding-left:38px;margin:0;border-radius:12px}
+  .fila-planta{align-items:center}.fila-planta label{margin:0}
+  .musico-item{border-bottom:1px solid var(--borde);padding:2px 0;min-height:56px}.musico-item .persona-fila .persona{min-height:52px}
+  .musico-item .nombre{display:flex;flex-direction:column;line-height:1.25}.musico-item .nombre .suave{font-size:12px}
+  .musico-item .reemplazo{padding:0 0 10px 68px}.musico-item .reemplazo button{margin:0;min-height:36px;font-size:13px}
+  .musico-item.falta .nombre b,.musico-item.falta .avatar{opacity:.5}
+  .g12.interno{gap:4px 12px}.g12.interno>*{margin:0}.g12.interno>label{grid-column:span 6}.g12.interno>.i12{grid-column:span 12}
+  .alta-grid>.col{display:flex;flex-direction:column;gap:12px;grid-column:span 12}.col>.carta{margin:0}
+  @media (min-width:800px){.alta-grid>.c7{grid-column:span 7}.alta-grid>.c5{grid-column:span 5}.alta-grid{align-items:stretch}
+    .col>.carta:last-child{flex:1}.g12>.c12{grid-column:span 12}
+    .lista-musicos>*{grid-column:span 6}}
+  .alta-layout{display:block}.anclas{display:none}[id^=sec-]{scroll-margin-top:150px}
+  @media (min-width:1000px){.alta-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:start}
+    .anclas{box-sizing:border-box;display:flex;flex-direction:column;gap:2px;position:sticky;top:8px;padding:10px;background:var(--carta);border:1px solid var(--borde);border-radius:16px}
+    .anclas>b{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--suave);padding:4px 8px}
+    .anclas button{display:flex;align-items:center;gap:8px;width:100%;margin:0;min-height:36px;padding:6px 8px;border:0;border-radius:10px;background:transparent;color:var(--texto);font-weight:600;font-size:13px;text-align:left;justify-content:flex-start}
+    .anclas button:hover{background:var(--lila)}.anclas button[aria-current]{background:var(--lila);color:var(--lilat)}
+    .anclas button i:first-child{width:16px;text-align:center;color:var(--acento)}.anclas button span{flex:1}.anclas .ok-sec{color:#059669;font-size:13px}}
+  .acciones-top{display:flex;flex-wrap:wrap;gap:8px}.acciones-top button{margin:0}
+  .wa.chico{width:36px;height:36px;font-size:18px;border-radius:10px;margin-left:4px}
+  @media (min-width:800px){.g12>.puesto{grid-column:span 6}}
+  @media (min-width:1200px){.g12>.puesto{grid-column:span 4}}
+  @media (min-width:800px){.lista{max-width:640px}}
+  @media (min-width:800px){.columnas{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.columnas .lista{max-width:none;margin:0}.columnas>.carta{margin:0}}
+  .grupo-actual[hidden]{display:none}.grupo-actual{display:inline-flex;gap:6px;align-items:center;min-height:32px;font-size:13px;font-weight:700;color:var(--acento);text-decoration:none}
+  .filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.filtros button{margin:0;min-height:36px;padding:4px 14px;border-radius:99px;border-width:1px;font-size:13px}
+  button.renglon{width:100%;margin:0;border:0;border-radius:0;background:none;color:inherit;text-align:left;font-weight:400;justify-content:flex-start}
+  .lista>button.renglon+button.renglon{border-top:1px solid var(--borde)}.renglon[aria-current]>i{color:var(--acento)}
+  .ev.otro{background:#475569}.punto.otro{background:#475569}
+  @media (min-width:800px){.ev.otro{background:#e2e8f0}.ev.otro span{color:#334155}}
+  fieldset{border:0;padding:0;margin:0;min-width:0}fieldset[hidden]{display:none}
+  .mosaicos{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:8px}
+  .mosaico{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:12px 6px;border:2px solid var(--borde);border-radius:14px;background:#fff;text-align:center;cursor:pointer}
+  .mosaico input{position:absolute;opacity:0;width:1px;height:1px}
+  .mosaico i{width:40px;height:40px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;border-radius:12px;background:var(--lila);color:var(--lilat);font-size:18px}
+  .mosaico b{font-size:14px}.mosaico .suave{font-size:12px}
+  .mosaico:has(:checked){border-color:var(--acento);background:var(--lila)}.mosaico:has(:focus-visible){outline:2px solid var(--acento)}
+  h3{font-size:14px;margin:16px 0 0}
+  .mensajes{margin-top:12px}.mensajes .vista-msg{margin-top:8px}.mensajes>button{margin-top:12px}
+  @media (min-width:800px){.mensajes .dos-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.mensajes .dos-col h3:first-child{margin-top:0}}
+  .vista-msg{white-space:pre-wrap;font:inherit;font-size:13px;margin:8px 0;padding:12px;border-radius:12px;background:#e7f7ec;color:var(--texto)}
+  textarea[data-msg]{font:inherit;font-size:14px;font-weight:400}.variables button{font-size:12px}
+  .filas>.fila-grupo+.fila-grupo{border-top:1px solid var(--borde)}
+  .fila-grupo{display:flex;align-items:center;gap:12px;padding:8px 0}.fila-grupo .avatar{margin:0}.fila-grupo .quien{flex:1}.fila-grupo button{margin:0;min-height:36px}
+  .modo.tipos{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+  .modo{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--fondo);border-radius:12px;padding:4px}
+  .modo label{margin:0;min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:9px;cursor:pointer}
+  .modo input{position:absolute;opacity:0;width:1px;height:1px}
+  .modo label:has(:checked){background:var(--carta);color:var(--acento);box-shadow:0 1px 4px #0f172a22}.modo label:has(:focus-visible){outline:2px solid var(--acento)}
+  .resultados{max-height:240px;overflow:auto;margin-top:8px}
+  .resultados button{width:100%;margin:0;justify-content:space-between;background:#fff;border:0;border-bottom:1px solid var(--borde);border-radius:0;color:var(--texto);font-weight:500;text-align:left}
+  .resultados button.agregar{justify-content:flex-start;color:var(--acento);font-weight:700;border:0}
+  .resultados>.suave{padding:10px 0}
+  #modal-musico .sugerencias{position:static;max-height:170px;margin-top:4px}
+  .ancho{width:100%;font-size:18px;padding:16px}
+  .acciones{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.acciones button{flex:1}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--borde);display:flex;justify-content:center}
+  nav a{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;color:var(--suave);text-decoration:none;font-size:11px;font-weight:600}
+  nav a i{font-size:18px}nav a.activo{color:var(--acento);font-weight:800}
+  #rol{width:auto;padding:8px;font-weight:600}
+  .marca{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+  .marca i{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:var(--acento);color:#fff;font-size:14px}
+  .mini{margin:0 0 0 4px;padding:6px 14px;min-height:40px;border-width:1px}
+  select.vacante,button.sec.vacante{border:2px dashed #d97706;background:var(--avisof);color:var(--aviso);font-weight:600}
+  progress{width:100%;height:12px;accent-color:var(--acento)}
+  @media (min-width:800px){
+    .app{max-width:none;margin:0 0 0 224px;padding:0 32px 48px}
+    .app>header,.app>main{max-width:1120px;margin-left:auto;margin-right:auto}
+    nav{top:0;right:auto;width:224px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--borde);padding:76px 16px 20px}
+    nav a.aparte{margin-top:auto}nav a.salir{border-top:1px solid var(--borde);border-radius:0 0 12px 12px;margin-top:8px;padding-top:16px}nav .corto{display:none}nav .largo{display:inline}
+    nav a{flex:none;max-width:none;flex-direction:row;gap:12px;padding:12px;border-radius:12px;font-size:14px}
+    nav a i{font-size:15px;width:20px;text-align:center}nav a.activo{background:var(--lila);color:var(--lilat)}
+    .marca{position:fixed;left:24px;top:20px;z-index:1}
+    h1{font-size:30px}
+    .nums{grid-template-columns:repeat(4,1fr)}
+    .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:stretch}
+    .rejilla>*{margin:0}
+    .partes{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+    .partes.inicio{grid-template-columns:2fr 1fr}.partes.inicio>aside{order:2}
+    #registro,#musico{max-width:640px}#musico{margin-top:16px}
+    .acciones button{flex:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><span class="marca"><i class="fa-solid fa-music"></i>Ensamble</span> <a class="grupo-actual" href="#grupos" aria-label="Cambiar de agrupación"></a></div>
+    <select id="rol" aria-label="Ver como (control del prototipo)" title="Control del prototipo: ver como">
+      <option value="admin">Admin</option>
+      <option value="musico">Músico</option>
+    </select>
+  </header>
+  <main id="vista"></main>
+</div>
+<nav id="menu"></nav>
+<dialog id="modal-musico" aria-labelledby="titulo-musico"></dialog>
+<dialog id="modal" aria-labelledby="titulo-modal">
+  <form id="nuevo-cliente" novalidate>
+    <h2 id="titulo-modal">Nuevo cliente</h2>
+    <label>Nombre<input name="nombre"></label>
+    <label>Teléfono<input type="tel" name="tel" placeholder="55 0000 0000"></label>
+    <div id="error-cliente" class="mal"></div>
+    <div class="acciones"><button type="button" class="sec" data-cerrar>Cancelar</button><button type="submit">Agregar</button></div>
+  </form>
+</dialog>
+
+<script>
+const HOY = '2026-12-09';
+// #nuevo-AAAAMMDD abre el alta con esa fecha
+const fechaInicial = id => /^\d{8}$/.test(id || '') && `${id.slice(0, 4)}-${id.slice(4, 6)}-${id.slice(6)}` >= HOY ? `${id.slice(0, 4)}-${id.slice(4, 6)}-${id.slice(6)}` : '';
+let YO = 'pepe';  // quién mira como músico; en la banda es Diego
+
+const musicos = [
+  {id:'ana',   nombre:'Ana',       inst:'Voz',      tarifa:600, tel:'55 0000 0001', registrado:true},
+  {id:'diego', nombre:'Diego (tú)',inst:'Guitarra', tarifa:500, tel:'55 0000 0002', registrado:true},
+  {id:'luis',  nombre:'Luis',      inst:'Teclado',  tarifa:500, tel:'55 0000 0003', registrado:true},
+  {id:'marco', nombre:'Marco',     inst:'Batería',  tarifa:450, tel:'55 0000 0004', registrado:true},
+  {id:'pepe',  nombre:'Pepe',      inst:'Bajo',     tarifa:400, tel:'55 0000 0005', registrado:true},
+  {id:'raul',  nombre:'Raúl',      inst:'Trompeta', tarifa:400, tel:'55 0000 0006', registrado:false},
+  {id:'sofia', nombre:'Sofía',     inst:'Voz',      tarifa:550, tel:'55 0000 0007', registrado:true},
+  {id:'hector',nombre:'Héctor',    inst:'Teclado',  tarifa:450, tel:'55 0000 0008', registrado:true},
+  {id:'nico',  nombre:'Nico',      inst:'Batería',  tarifa:400, tel:'55 0000 0009', registrado:true}
+];
+const todos = () => ['ana','diego','luis','marco','pepe','raul'];  // alineación de los eventos de ejemplo
+const dePlanta = ['ana','diego','luis','marco','pepe'];  // fijos del grupo versátil
+// Tarifas del grupo: sin guardarlas no se pueden dar de alta eventos
+const config = {grupo:'Grupo versátil', tipos:[], puestos:{}, formato:null, lista:false, modo:'hora', precioHora:7000, precioEvento:null, horasEvento:null, extraHora:null, cuotaAdmin:600};
+const horaExtra = m => m.extra ?? m.tarifa;  // pago al músico por hora extra
+// Por evento, la hora vale lo que resulta de dividir el paquete entre sus horas
+const precioBase = () => config.modo === 'hora' ? config.precioHora
+  : config.horasEvento ? Math.round(config.precioEvento / config.horasEvento) : null;
+const precioExtra = () => config.extraHora ?? precioBase();  // cobro al cliente por hora extra
+// La hora extra copia a la hora normal mientras no se le escriba otro valor
+const distinto = (extra, base) => extra && Number(extra) !== Number(base) ? Number(extra) : null;
+const clientes = {'Familia López':true, 'Constructora Norte':false, 'Karla Hernández':false};  // nombre: es de confianza
+const telefonos = {'Familia López':'55 1000 0001', 'Constructora Norte':'55 1000 0002', 'Karla Hernández':'55 1000 0003'};
+const llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();  // sin acentos ni mayúsculas
+// Un músico de planta sin marcar deja un hueco: se ofrece un reemplazo y se avisa lo que falta
+function revisarMusicos(f){
+  const casilla = id => f.querySelector(`[name=musicos][value="${id}"]`);
+  const huecosPlanta = [...f.querySelectorAll('[data-reemplazo]')];
+  const envoltura = h => h.closest('.reemplazo');
+  huecosPlanta.forEach(h => {
+    const falta = !casilla(h.dataset.reemplazo).checked;
+    envoltura(h).hidden = !falta;
+    h.closest('.musico-item').classList.toggle('falta', falta);
+    if (!falta && h.value) casilla(h.value).checked = false;     // regresó el de planta: sale su reemplazo
+    if (!falta || (h.value && !casilla(h.value).checked)) h.value = '';
+  });
+  const usados = () => huecosPlanta.map(h => h.value).filter(Boolean);
+  huecosPlanta.filter(h => !envoltura(h).hidden && !h.value).forEach(h => {
+    const marcado = activos().find(m => !dePlanta.includes(m.id) && m.inst === musico(h.dataset.reemplazo).inst
+      && casilla(m.id).checked && !usados().includes(m.id));
+    if (marcado) h.value = marcado.id;
+  });
+  huecosPlanta.forEach(h => {
+    const boton = envoltura(h).querySelector('button'), m = h.value && musico(h.value);
+    boton.innerHTML = m ? `${icono('right-left')} Suplente: ${esc(m.nombre)} · Cambiar`
+      : `${icono('magnifying-glass')} Elegir suplente de ${esc(musico(h.dataset.reemplazo).inst)}`;
+    boton.classList.toggle('vacante', !m);
+  });
+  $('#cuenta-musicos').textContent = `${f.querySelectorAll('[name=musicos]:checked').length} marcados`;
+  const faltan = huecos(f), vacantes = vacantesBase(f), total = faltan.length + vacantes.reduce((n, x) => n + x.n, 0);
+  $('#aviso-musicos').hidden = !total;
+  $('#aviso-musicos').innerHTML = total ? `${icono('triangle-exclamation')}<div><b>Te ${total === 1 ? 'falta 1 músico' : `faltan ${total} músicos`}:</b>
+    ${faltan.length ? `<div>Sin marcar: ${faltan.map(m => `${esc(m.nombre)} (${esc(m.inst)})`).join(', ')}.</div>` : ''}
+    ${vacantes.length ? `<div>Lugares vacantes de tu alineación: ${vacantes.map(x => `${esc(x.inst)} (${x.n})`).join(', ')}.</div>` : ''}</div>` : '';
+  if (f.id === 'alta') { invitaciones(f); progresoAlta(f); }
+}
+// Lugares de la alineación del grupo que quedan sin nadie, sin contar los de planta ya avisados
+function vacantesBase(f){
+  if (!config.tipos.length) return [];
+  const marcados = [...f.querySelectorAll('[name=musicos]:checked')].map(c => musico(c.value)), sinMarcar = huecos(f);
+  return alineacionBase().puestos.map(x => ({inst:x.inst, n: x.cupo - marcados.filter(m => m.inst === x.inst).length
+    - sinMarcar.filter(m => m.inst === x.inst).length})).filter(x => x.n > 0);
+}
+const huecos = f => [...f.querySelectorAll('[data-reemplazo]')]
+  .filter(h => !h.closest('.reemplazo').hidden && !h.value).map(h => musico(h.dataset.reemplazo));
+
+// Mensajes de WhatsApp que se pueden predefinir en Perfil. Nunca llevan precio ni pagos.
+const mensajeBase = {
+  grupo:'{tipo}\nFecha: {fecha}\nLugar: {lugar}\nLlegada {llegada}, inicio {inicio} ({horas} h)\nRopa: {ropa}\nMúsicos: {musicos}\nConfirmen asistencia.',
+  musico:'Hola {nombre}, te invito a este evento: {tipo}\nFecha: {fecha}\nLugar: {lugar}\nLlegada {llegada}, inicio {inicio} ({horas} h)\nRopa: {ropa}\n¿Confirmas tu asistencia?'
+};
+const variablesMensaje = [['tipo','Tipo'], ['fecha','Fecha'], ['lugar','Lugar'], ['llegada','Llegada'], ['inicio','Inicio'], ['horas','Horas'], ['ropa','Ropa'], ['musicos','Músicos'], ['nombre','Nombre del músico']];
+const plantilla = k => config.mensajes?.[k] ?? mensajeBase[k];
+const armarMensaje = (k, v) => plantilla(k).replace(/\{(\w+)\}/g, (t, x) => x in v ? v[x] : t);
+const ejemploMensaje = {tipo:'Boda', fecha:'sáb, 12 de dic de 2026', lugar:'Jardín Los Olivos', llegada:'20:00', inicio:'21:00', horas:'4', ropa:'Formal', musicos:'Ana, Luis, Marco', nombre:'Luis'};
+
+// Buscador de músicos del alta
+document.addEventListener('input', ev => {
+  if (ev.target.id !== 'buscar-musico') return;
+  const q = llano(ev.target.value);
+  let visibles = 0;
+  document.querySelectorAll('.lista-musicos .musico-item').forEach(i => { const ok = !q || i.dataset.q.includes(q); i.hidden = !ok; if (ok) visibles++; });
+  $('#sin-resultados').hidden = visibles > 0;
+});
+
+// Qué falta para poder publicar un evento (el borrador no lo exige)
+function requisitosAlta(f){
+  const v = n => f[n].value.trim(), precio = Number(f.precio.value), confianza = f.confianza.checked;
+  const anticipo = f.anticipo.value !== '' ? Number(f.anticipo.value) : confianza ? 0 : Math.round(precio * 0.2);
+  return [
+    ['cliente', 'Cliente', !!v('cliente')],
+    ['fecha', 'Fecha', !!f.fecha.value && f.fecha.value >= HOY],
+    ['lugar', 'Lugar', !!v('lugar')],
+    ['llegada', 'Horario', !!f.llegada.value && !!f.inicio.value && f.llegada.value <= f.inicio.value],
+    ['horas', 'Horas contratadas', Number(f.horas.value) > 0],
+    ['precio', 'Precio final', precio > 0],
+    ['anticipo', confianza ? 'Anticipo válido' : 'Anticipo (o marca cliente de confianza)', precio > 0 && anticipo <= precio && (confianza || anticipo > 0)],
+    ['musicos', 'Al menos un músico', f.querySelectorAll('[name=musicos]:checked').length > 0]
+  ];
+}
+const seccionDe = {cliente:'cliente', fecha:'evento', lugar:'evento', llegada:'evento', horas:'cobro', precio:'cobro', anticipo:'cobro', musicos:'musicos'};
+function marcarSecciones(reqs){
+  document.querySelectorAll('[data-ir-seccion]').forEach(b => {
+    const propios = reqs.filter(x => seccionDe[x[0]] === b.dataset.irSeccion);
+    const f = $('#alta'), precioOk = reqs.some(x => x[0] === 'precio' && x[2]);
+    const opcional = {ropa: f && !!f.ropa.value.trim(), desglose: !!precioOk}[b.dataset.irSeccion];  // secciones sin requisito propio
+    b.querySelector('.ok-sec').hidden = opcional !== undefined ? !opcional : !propios.length || propios.some(x => !x[2]);
+  });
+}
+function seccionActiva(){
+  const botones = [...document.querySelectorAll('[data-ir-seccion]')]; if (!botones.length) return;
+  let activa = botones[0];
+  botones.forEach(b => { const e = $('#sec-' + b.dataset.irSeccion); if (e && e.getBoundingClientRect().top <= 170) activa = b; });
+  botones.forEach(b => b.toggleAttribute('aria-current', b === activa));
+}
+addEventListener('scroll', seccionActiva, {passive:true});
+function progresoAlta(f){
+  if (!f || !$('#progreso-barra')) return;
+  const reqs = requisitosAlta(f), hechos = reqs.filter(x => x[2]).length, falta = reqs.filter(x => !x[2]);
+  $('#progreso-barra').value = Math.round(hechos / reqs.length * 100);
+  $('#progreso-cuenta').innerHTML = falta.length ? `${hechos} de ${reqs.length}` : `${icono('circle-check')} Listo`;
+  $('#progreso-faltan').innerHTML = falta.length
+    ? `<span class="suave">Falta:</span>${falta.map(x => `<button type="button" data-ir-campo="${x[0]}">${x[1]}</button>`).join('')}`
+    : '';
+  f.querySelector('button[value=continuar]').disabled = falta.length > 0;
+  f.querySelector('.progreso-alta').classList.toggle('completo', !falta.length);
+  const ant = f.anticipo.value !== '' ? Number(f.anticipo.value) : f.confianza.checked ? 0 : Math.round(Number(f.precio.value) * 0.2);
+  f.pagado.disabled = !(ant > 0); if (f.pagado.disabled) f.pagado.checked = false;
+  marcarSecciones(reqs); seccionActiva();
+}
+['input', 'change'].forEach(t => document.addEventListener(t, ev => { if (ev.target.form?.id === 'alta') progresoAlta(ev.target.form); }));
+
+// Invitaciones por WhatsApp. El enlace no lleva número: WhatsApp pregunta a quién enviarlo.
+function invitaciones(f){
+  const listo = f.fecha.value && f.lugar.value.trim();
+  const datos = marcados => ({tipo:f.tipo.value, fecha:fecha(f.fecha.value), lugar:f.lugar.value.trim(), llegada:f.llegada.value, inicio:f.inicio.value,
+    horas:f.horas.value, ropa:f.ropa.value.trim() || 'por definir', musicos:marcados.map(x => x.nombre.replace(' (tú)', '')).join(', ')});
+  const marcados = [...f.querySelectorAll('[name=musicos]:checked')].map(c => musico(c.value));
+  f.querySelectorAll('[data-wa]').forEach(a => {
+    const grupo = a.dataset.wa === 'grupo';
+    const m = grupo ? null : musico(a.dataset.wa);
+    a.hidden = grupo ? false : !marcados.includes(m);
+    if (!listo) { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); return; }
+    const texto = grupo ? armarMensaje('grupo', datos(marcados)) : armarMensaje('musico', {...datos(marcados), nombre:m.nombre.replace(' (tú)', '')});
+    a.href = 'https://wa.me/?text=' + encodeURIComponent(texto);
+    a.removeAttribute('aria-disabled');
+  });
+}
+
+// Mensaje con el detalle de un evento guardado, sin precio ni pagos
+const whatsappEvento = e => 'https://wa.me/?text=' + encodeURIComponent(armarMensaje('grupo', {tipo:e.tipo, fecha:fecha(e.fecha), lugar:e.lugar, llegada:e.llegada,
+  inicio:e.inicio, horas:e.horas, ropa:e.ropa || 'por definir', musicos:e.musicos.map(id => musico(id).nombre.replace(' (tú)', '')).join(', ')}));
+
+// Modal para elegir suplente: primero los del mismo instrumento
+function abrirSuplente(para){
+  suplenteDe = para;
+  const m = musico(para), modal = $('#modal-musico');
+  const elegido = formMusicos().querySelector(`[data-reemplazo="${para}"]`).value;
+  modal.innerHTML = `<h2 id="titulo-musico">Suplente de ${esc(m.nombre.replace(' (tú)', ''))}</h2><p class="suave">${esc(m.inst)}</p>
+    <label>Buscar músico<input name="buscarSuplente" autocomplete="off" placeholder="Nombre o instrumento"></label>
+    <div class="resultados"></div>
+    <div class="acciones">${elegido ? '<button type="button" class="sec" data-quitar-suplente>Quitar suplente</button>' : ''}
+      <button type="button" class="sec" data-cerrar>Cerrar</button></div>`;
+  listarSuplentes();
+  modal.showModal();
+  modal.querySelector('input').focus();
+}
+// Guarda al músico y, solo si los datos están completos, deja que se abra WhatsApp con la invitación
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('a[data-invitar-app]');
+  if (!a) return;
+  const antes = musicos.length;
+  a.closest('form').requestSubmit();
+  if (musicos.length === antes) return ev.preventDefault();
+  a.href = 'https://wa.me/?text=' + encodeURIComponent(
+    `Hola ${musicos.at(-1).nombre}, te agregué a ${config.grupo} en Ensamble. Regístrate con tu número para ver tus eventos: [link de la app]`);
+});
+
+// Modal para cubrir un puesto vacante de la alineación
+function abrirAsignar(inst){
+  const modal = $('#modal-musico'), libres = activos().filter(m => !dePlanta.includes(m.id) && m.inst === inst);
+  modal.innerHTML = `<h2 id="titulo-musico">Asignar ${esc(inst)}</h2><div class="resultados">
+    ${libres.map(m => `<button type="button" data-fijo="${m.id}"><span>${esc(m.nombre)}</span><span class="suave">${dinero(m.tarifa)} /h</span></button>`).join('')
+      || `<div class="suave">No tienes suplentes de ${esc(inst)}.</div>`}
+    <button type="button" class="agregar" data-nuevo-fijo="${esc(inst)}">${icono('user-plus')} Agregar músico nuevo</button></div>
+    <div class="acciones"><button type="button" class="sec" data-cerrar>Cerrar</button></div>`;
+  modal.showModal();
+}
+
+function listarSuplentes(){
+  const campo = $('#modal-musico [name=buscarSuplente]'), texto = llano(campo.value), inst = musico(suplenteDe).inst;
+  const libres = activos().filter(m => !dePlanta.includes(m.id) && !formMusicos().querySelector(`[name=musicos][value="${m.id}"]`).checked
+    && llano(m.nombre + ' ' + m.inst).includes(texto)).sort((a, b) => (b.inst === inst) - (a.inst === inst));
+  const nuevo = texto && !activos().some(m => llano(m.nombre) === texto);
+  $('#modal-musico .resultados').innerHTML = libres.map(m =>
+      `<button type="button" data-suplente="${m.id}"><span>${esc(m.nombre)}</span><span class="suave">${esc(m.inst)}</span></button>`).join('')
+    + (libres.length ? '' : '<div class="suave">No hay suplentes disponibles con ese dato.</div>')
+    + `<button type="button" class="agregar" data-agregar-musico>${icono('user-plus')} ${nuevo ? `Agregar «${esc(campo.value.trim())}»` : 'Agregar músico nuevo'}</button>`;
+}
+function elegirSuplente(id){
+  const f = formMusicos(), h = f.querySelector(`[data-reemplazo="${suplenteDe}"]`), casilla = x => f.querySelector(`[name=musicos][value="${x}"]`);
+  if (h.value) casilla(h.value).checked = false;
+  h.value = id;
+  if (id) casilla(id).checked = true;
+  $('#modal-musico').close();
+  revisarMusicos(f);
+  if (f.id === 'alta') desglosar(f);
+}
+const formMusicos = () => $('#alta') || $('#editar-musicos');
+let suplenteDe = '';  // músico de planta cuyo puesto se está cubriendo
+let trasAgregar;  // qué hacer con el músico recién creado
+function abrirMusico(nombre, inst, despues){
+  trasAgregar = despues;
+  const modal = $('#modal-musico');
+  modal.innerHTML = `<form id="musico-rapido" novalidate><h2 id="titulo-musico">Nuevo músico</h2>
+    <label>Nombre<input name="nombre" value="${esc(nombre)}"></label>
+    <label>Teléfono<input type="tel" name="tel" placeholder="55 0000 0000"></label>
+    ${campoInstrumento().replace('name="inst"', `name="inst" value="${esc(inst)}"`)}
+    <label>Sueldo por hora<input type="number" name="tarifa" min="1"></label>
+    <div id="error-musico" class="mal" role="alert"></div>
+    <a class="boton ancho verde" data-invitar-app href="https://wa.me/" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Agregar e invitar a la app</a>
+    <div class="suave">La invitación es opcional: con "Agregar" solo lo guardas.</div>
+    <div class="acciones"><button type="button" class="sec" data-cerrar>Cancelar</button><button type="submit">Agregar</button></div></form>`;
+  cerrarSugerencias();
+  modal.showModal();
+  modal.querySelector(nombre ? '[name=tel]' : '[name=nombre]').focus();
+}
+
+// Modal para agregar un instrumento a la alineación del formato abierto
+function abrirInstrumento(){
+  const modal = $('#modal-musico');
+  modal.innerHTML = `<form id="puesto-nuevo"><h2 id="titulo-musico">Agregar instrumento</h2>
+    ${campoInstrumento('required')}
+    <div class="acciones"><button type="button" class="sec" data-cerrar>Cancelar</button><button type="submit">Agregar</button></div></form>`;
+  modal.showModal();
+  modal.querySelector('[name=inst]').focus();
+}
+
+function sugerir(f){
+  const texto = llano(f.cliente.value), caja = $('#sugerencias');
+  const hallados = Object.keys(clientes).filter(c => llano(c).includes(texto));
+  const nuevo = texto && !Object.keys(clientes).some(c => llano(c) === texto);
+  caja.innerHTML = hallados.map(c => `<button type="button" data-elegir="${esc(c)}"><span>${esc(c)}</span><span class="suave">${esc(telefonos[c])}</span></button>`).join('')
+    + (nuevo ? `<button type="button" class="agregar" data-agregar>${icono('user-plus')} Agregar «${esc(f.cliente.value.trim())}»</button>` : '');
+  caja.hidden = !caja.innerHTML || !nuevo && hallados.length === 1 && llano(hallados[0]) === texto;
+}
+function elegir(nombre){
+  const f = $('#alta');
+  f.cliente.value = nombre;
+  f.cliente.dispatchEvent(new Event('input', {bubbles:true}));  // actualiza confianza y anticipo
+  $('#sugerencias').hidden = true;
+}
+
+// Anticipo: 'pendiente' (pactado, aún no pagó), 'pagado' o 'nada' (no es necesario)
+const anticipoPagado = e => e.anticipoEstado === 'pagado';
+const cobrado = e => anticipoPagado(e) ? e.anticipo : 0;
+const esConfiable = e => !!e.confianza || clientes[e.cliente] === true;
+function evento(datos){
+  return Object.assign({anticipoEstado:datos.anticipo > 0 ? 'pagado' : 'nada', horas:3, extras:[], publicado:true, llegada:'20:00', inicio:'21:00',
+    ropa:'Camisa negra', admin:config.cuotaAdmin, traslado:{pepe:300}, logistica:900, otros:0, musicos:todos(), asistencia:{}, pagados:{}}, datos);
+}
+let ultimoPublicado = null;  // evento recién publicado: su detalle muestra el aviso y el envío al grupo
+const eventos = [
+  evento({id:1, tipo:'Boda', cliente:'Karla Hernández', fecha:'2026-12-12', lugar:'Jardín Los Olivos',
+    precio:15000, anticipo:3000, estado:'Confirmado', asistencia:{ana:'si',diego:'si',luis:'si',marco:'si',pepe:'si'}}),
+  evento({id:2, tipo:'Posada de empresa', cliente:'Constructora Norte', fecha:'2026-12-19', lugar:'Oficinas Norte',
+    precio:12000, anticipo:2400, anticipoEstado:'pendiente', estado:'Apartado', ropa:'Formal'}),
+  evento({id:3, tipo:'XV años', cliente:'Familia López', fecha:'2027-01-16', lugar:'Salón Las Palmas',
+    precio:14000, anticipo:2800, estado:'Confirmado', asistencia:{ana:'si',diego:'si',luis:'si'}}),
+  evento({id:4, tipo:'Aniversario', cliente:'Restaurante El Patio', fecha:'2026-12-05', lugar:'Terraza El Patio',
+    precio:12000, anticipo:2400, estado:'Confirmado', asistencia:{ana:'si',diego:'si',luis:'si',marco:'si',pepe:'si'}})
+];
+
+// Alineación base de cada tipo de grupo: cuántos puestos hay por instrumento
+const tipos = {
+  norteno: {nombre:'Norteño', puestos:{'Voz':1, 'Acordeón':1, 'Bajo sexto':1, 'Bajo':1, 'Batería':1}},
+  banda: {nombre:'Banda', puestos:{'Voz':2, 'Trompeta':3, 'Trombón':3, 'Clarinete':2, 'Charcheta':3, 'Tuba':1, 'Tambora':1, 'Tarola':1}},
+  versatil: {nombre:'Versátil', puestos:{'Voz':1, 'Guitarra':1, 'Teclado':1, 'Batería':1, 'Bajo':1}},
+  salsa: {nombre:'Salsa', puestos:{'Voz':2, 'Teclado':1, 'Bajo':1, 'Percusión':3, 'Trompeta':2, 'Trombón':1}},
+  otro: {nombre:'Otro', puestos:{}}
+};
+
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dinero = n => '$' + n.toLocaleString('es-MX');
+const fechaCorta = f => new Date(f + 'T12:00').toLocaleDateString('es-MX', {weekday:'short', day:'numeric', month:'short'});
+const fecha = f => new Date(f + 'T12:00').toLocaleDateString('es-MX', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+const musico = id => musicos.find(m => m.id === id) || (id === 'nuevo' ? sesionMusico : undefined);
+const activos = () => musicos.filter(m => !m.baja);
+const vivo = e => e.estado !== 'Cancelado';
+const proximosDe = id => eventos.filter(e => vivo(e) && e.fecha >= HOY && e.musicos.includes(id));
+const fila = (a, b, clase='') => `<div class="fila ${clase}"><span>${a}</span><span>${b}</span></div>`;
+
+const horasExtra = e => e.extras.reduce((s, x) => s + x.horas, 0);
+const total = e => e.precio + e.extras.reduce((s, x) => s + x.precio, 0);
+const extrasDe = (e, id) => e.extras.filter(x => !x.sin?.includes(id));  // sin: quienes no se quedaron
+const horasDe = (e, id) => e.horas + extrasDe(e, id).reduce((s, x) => s + x.horas, 0);
+const sueldo = (e, id) => musico(id).tarifa * e.horas
+  + extrasDe(e, id).reduce((s, x) => s + (x.pago ?? horaExtra(musico(id)) * x.horas), 0);
+const pagoDe = (e, id) => sueldo(e, id) + (e.traslado[id] || 0);
+const nomina = e => e.musicos.reduce((s, id) => s + sueldo(e, id), 0);
+const logistica = e => e.logistica + e.musicos.reduce((s, id) => s + (e.traslado[id] || 0), 0);
+// Se guarda lo pagado: si después se agregan horas extra, la diferencia vuelve a aparecer
+const saldoDe = e => total(e) - cobrado(e) - (e.liquidado || 0);
+const faltaPagar = (e, id) => pagoDe(e, id) - (e.pagados[id] || 0);
+const porFinalizar = e => e.estado === 'Confirmado' && e.fecha < HOY;
+const cerrado = e => e.estado === 'Realizado' || porFinalizar(e);  // ya solo se editan pagos, extras y liquidación
+// Se borra solo lo que no tiene dinero registrado; lo demás se cancela y queda en el historial
+const puedeBorrar = e => e.estado !== 'Realizado' && !cobrado(e) && !e.liquidado && !Object.values(e.pagados).some(Boolean);
+const puedeCancelar = e => e.publicado && e.estado !== 'Realizado' && vivo(e);
+const deudores = e => e.musicos.filter(id => faltaPagar(e, id) > 0);
+const aCaja = e => total(e) - nomina(e) - e.admin - logistica(e) - e.otros;
+
+const icono = n => `<i class="fa-solid fa-${n}" aria-hidden="true"></i>`;
+const et = (texto, clase, ico) => `<span class="et ${clase}">${icono(ico)}${texto}</span>`;
+function etiquetas(e){
+  if (!vivo(e)) return et('Cancelado', 'gris', 'ban');
+  const estado = porFinalizar(e) ? et('Por finalizar', 'aviso', 'hourglass-end') : e.estado === 'Realizado' ? et(e.estado, 'gris', 'flag-checkered')
+    : e.estado === 'Confirmado' ? et(e.estado, 'ok', 'circle-check') : et(e.estado, 'gris', 'clock');
+  const cobro = cerrado(e) ? (saldoDe(e) > 0 ? et('Saldo pendiente', 'aviso', 'circle-exclamation') : et('Liquidado', 'azul', 'hand-holding-dollar'))
+    : anticipoPagado(e) ? et('Con anticipo', 'azul', 'hand-holding-dollar') : e.anticipoEstado === 'pendiente' ? et('Anticipo pendiente', 'aviso', 'circle-exclamation') : et('Sin anticipo', 'gris', 'circle-minus');
+  return estado + cobro + (e.publicado ? '' : et('Borrador', 'gris', 'pen'));
+}
+const deQuien = e => e.grupoAdmin ? grupoAdmin(e.grupoAdmin).nombre : e.grupo ? nombreGrupo(e.grupo) : config.grupo;
+// Toca en este evento (para detectar choques entre agrupaciones)
+const toca = x => !vivo(x) ? false : x.grupo ? x.asistencia[quien()] !== 'no' : !!x.publicado && x.musicos.includes(quien());
+function enChoque(e){
+  if (!toca(e)) return false;
+  const [a, b] = rangoEv(e);
+  return [...eventos, ...deOtrasAdmin(), ...ajenos].some(x => x.id !== e.id && x.fecha === e.fecha && toca(x) && rangoEv(x)[0] < b && a < rangoEv(x)[1]);
+}
+function tarjeta(e, extra='', marca0 = vivo(e) && e.anticipoEstado === 'pendiente' ? 'sin' : ''){
+  const marca = enChoque(e) ? 'choque' : marca0;
+  const d = new Date(e.fecha + 'T12:00');
+  const parte = o => d.toLocaleDateString('es-MX', o).replace('.', '').toUpperCase();
+  return `<a class="carta evento ${marca}" href="#evento-${e.id}">
+    <div class="dia">${parte({weekday:'short'})}<b>${d.getDate()}</b>${parte({month:'short'})}${d.getFullYear() === Number(HOY.slice(0, 4)) ? '' : `<span>${d.getFullYear()}</span>`}</div>
+    <div class="cuerpo"><div class="fila"><b>${esc(e.tipo)}</b><span class="suave">${e.inicio}</span></div>
+    <div class="suave">${icono('location-dot')} ${esc(e.lugar)}</div><div class="suave">${icono('people-group')} ${esc(deQuien(e))}</div>${extra}</div></a>`;
+}
+const ordenados = () => [...eventos].sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+// Agrupaciones propias y eventos de las que no administro (solo lo que ve un músico)
+let activo = 'versatil', filtro = 'todas', invitacion = 'Mariachi Los Reyes';
+// Estado donde trabaja la agrupación (opcional). El nombre nunca se bloquea: solo avisa si ya existe en el mismo estado.
+const ESTADOS = ['Aguascalientes','Baja California','Baja California Sur','Campeche','Chiapas','Chihuahua','Ciudad de México','Coahuila','Colima','Durango','Guanajuato','Guerrero','Hidalgo','Jalisco','México','Michoacán','Morelos','Nayarit','Nuevo León','Oaxaca','Puebla','Querétaro','Quintana Roo','San Luis Potosí','Sinaloa','Sonora','Tabasco','Tamaulipas','Tlaxcala','Veracruz','Yucatán','Zacatecas'];
+const otrasAgrupaciones = [{nombre:'Grupo versátil', estado:'Colima'}, {nombre:'Los Norteños del Valle', estado:'Jalisco'}];  // ejemplo: de otras cuentas
+const campoEstado = valor => `<label>Estado (opcional)<select name="estado"><option value="">Sin especificar</option>${ESTADOS.map(x => `<option ${x === valor ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`;
+function avisoNombre(nombre, estado, propio){
+  if (!estado || !nombre.trim()) return '';
+  const propias = grupos.filter(g => g.id !== propio).map(g => ({nombre:nombreGrupo(g.id), estado:g.estado}));
+  const hay = [...otrasAgrupaciones, ...propias].some(g => g.estado === estado && llano(g.nombre) === llano(nombre));
+  return hay ? `${icono('triangle-exclamation')} Ya existe una agrupación con este nombre en ${estado}. Puedes continuar.` : '';
+}
+// Solicitudes de músicos para unirse a una agrupación; el admin las aprueba (y fija el sueldo) o las rechaza
+const solicitudes = [{id:1, grupo:'versatil', nombre:'Lucía Ramos', tel:'55 0000 0099', inst:'Violín', edo:'Jalisco', situacion:'pendiente'}];
+let avisosAbiertos = false;
+let sinGrupo = false, sesionMusico = null, datosRegistro = {};  // músico recién registrado que aún no pertenece a ninguna agrupación
+const directorio = () => [...grupos.filter(g => g.rol === 'admin').map(g => ({id:g.id, nombre:nombreGrupo(g.id), estado:g.estado || ''})),
+  ...otrasAgrupaciones.map((g, i) => ({id:'x' + i, ...g}))];
+const textoInvitacion = encodeURIComponent('Hola, uso la app Ensamble para ver mis eventos y pagos. ¿Puedes crear tu agrupación y agregarme?');
+const campoAgrupacion = (conEstado=false, edo='') => `<div class="buscar-agrupacion">${conEstado ? campoEstado(edo) : ''}
+  <div class="buscador"><label>Tu agrupación (opcional)<input name="agrupacion" autocomplete="off" placeholder="Escribe para buscar"></label><div class="sugerencias" hidden></div></div>
+  <input type="hidden" name="agrupacionId">
+  <div class="elegida" hidden></div>
+  <div class="no-existe" hidden><span>${icono('circle-info')} No la encontramos. Puedes seguir sin agrupación.</span>
+    <a href="https://wa.me/?text=${textoInvitacion}" target="_blank" rel="noopener">${icono('whatsapp').replace('fa-solid','fa-brands')} Invitar a mi administrador</a></div></div>`;
+function buscarAgrupacion(campo){
+  const f = campo.form, caja = campo.closest('.buscador').querySelector('.sugerencias'), texto = llano(campo.value), edo = f.estado?.value || '';
+  const raiz = campo.closest('.buscar-agrupacion');
+  if (f.agrupacionId.value && llano(campo.value) !== llano(raiz.dataset.elegida || '')) { f.agrupacionId.value = ''; raiz.querySelector('.elegida').hidden = true; }
+  const hallados = texto ? directorio().filter(g => (!edo || g.estado === edo) && llano(g.nombre).includes(texto)) : [];
+  caja.innerHTML = hallados.map(g => `<button type="button" data-agrupacion="${g.id}"><span>${esc(g.nombre)}</span><span class="suave">${esc(g.estado || 'Sin estado')}</span></button>`).join('');
+  caja.hidden = !hallados.length;
+  raiz.querySelector('.no-existe').hidden = !(texto.length >= 2 && !hallados.length && !f.agrupacionId.value);
+}
+function elegirAgrupacion(boton, id){
+  const raiz = boton.closest('.buscar-agrupacion'), g = directorio().find(x => x.id === id), f = raiz.closest('form');
+  f.agrupacion.value = g.nombre; f.agrupacionId.value = g.id; raiz.dataset.elegida = g.nombre;
+  raiz.querySelector('.sugerencias').hidden = true; raiz.querySelector('.no-existe').hidden = true;
+  const e = raiz.querySelector('.elegida'); e.hidden = false;
+  e.innerHTML = `${icono('circle-check')} Pedirás unirte a <b>${esc(g.nombre)}</b>${g.estado ? ' · ' + esc(g.estado) : ''} <button type="button" class="enlace" data-quitar-agrupacion>Quitar</button>`;
+}
+const solicitar = (grupoId, m) => { const s = {id:solicitudes.length + 1, grupo:grupoId, nombre:m.nombre, tel:m.tel, inst:m.inst, edo:m.edo || '', situacion:'pendiente', suya:true}; solicitudes.push(s); return s; };
+const grupos = [
+  {id:'versatil', rol:'admin', nombre:config.grupo, estado:'Jalisco'},
+  {id:'banda', nombre:'Banda La Estrella', rol:'musico', inst:'Guitarra'}
+];
+// Del grupo que administro y tengo abierto, config y las listas son los "vivos"; los demás guardan su copia en g.datos
+let adminActivo = 'versatil';
+const grupoAdmin = id => grupos.find(g => g.id === id);
+const estadoGrupo = id => grupoAdmin(id)?.estado || '';
+const nombreGrupo = id => { const g = grupoAdmin(id); return g.rol === 'admin' && g.id === adminActivo ? config.grupo : g.nombre; };
+const datosDe = g => g.id === adminActivo ? {config, eventos} : g.datos;
+const tiposDe = g => datosDe(g)?.config.tipos || [];
+const nombresTipos = g => tiposDe(g).map(t => tipos[t].nombre).join(' + ');
+const ajustesActuales = () => Object.fromEntries(musicos.map(m => [m.id, {tarifa:m.tarifa, extra:m.extra, baja:m.baja}]));
+function abrirAdmin(id){
+  if (id === adminActivo) return;
+  const actual = grupoAdmin(adminActivo), destino = grupoAdmin(id);
+  actual.nombre = config.grupo;
+  actual.datos = {config:{...config}, dePlanta:[...dePlanta], eventos:[...eventos], ajustes:ajustesActuales()};
+  const d = destino.datos; destino.datos = null;
+  Object.keys(config).forEach(k => delete config[k]);
+  Object.assign(config, d.config);
+  dePlanta.splice(0, dePlanta.length, ...d.dePlanta);
+  eventos.splice(0, eventos.length, ...d.eventos);
+  // el músico es el mismo en todas; el sueldo y si sigue en la lista son de cada agrupación
+  musicos.forEach(m => { const x = d.ajustes[m.id]; if (x) { m.tarifa = x.tarifa; m.extra = x.extra; m.baja = x.baja; } else m.baja = false; });
+  adminActivo = id;
+}
+function nuevoGrupo(nombre, elegidos){
+  return {id:'g' + grupos.length, rol:'admin', nombre, datos:{
+    config:{grupo:nombre, tipos:elegidos, formato:elegidos[0], puestos:Object.fromEntries(elegidos.map(t => [t, {...tipos[t].puestos}])), lista:false, modo:'hora', precioHora:null, precioEvento:null, horasEvento:null, extraHora:null, cuotaAdmin:null},
+    dePlanta:[], eventos:[], ajustes:{}}};
+}
+const ajenos = [
+  {id:101, grupo:'banda', tipo:'Fiesta patronal', fecha:'2026-12-19', llegada:'17:00', inicio:'18:00', horas:5,
+    lugar:'Plaza de San Miguel', ropa:'Uniforme de la banda', pago:1800, asistencia:{}},
+  {id:102, grupo:'banda', tipo:'Jaripeo', fecha:'2026-12-27', llegada:'15:00', inicio:'16:00', horas:4,
+    lugar:'Lienzo charro', ropa:'Camisa vaquera', pago:1500, asistencia:{}}
+];
+// Eventos de las otras agrupaciones que administro (solo en la vista de administrador); el id lleva el grupo para abrirlo
+const deOtrasAdmin = () => $('#rol').value !== 'admin' ? [] : grupos.filter(g => g.rol === 'admin' && g.id !== adminActivo)
+  .flatMap(g => (g.datos?.eventos || []).map(e => ({...e, grupoAdmin:g.id, id:g.id + '~' + e.id})));
+const deTodos = propios => [...propios, ...deOtrasAdmin(), ...ajenos].sort((a, b) => (a.fecha + a.inicio).localeCompare(b.fecha + b.inicio))
+  .filter(e => filtro === 'todas' || filtro === (e.grupoAdmin || e.grupo || 'propio'));
+function filtroGrupos(){
+  return `<div class="filtros">${[['todas','Todas'], ...grupos.filter(g => g.rol === 'admin' || $('#rol').value !== 'admin' || g.id === 'banda').map(g => [g.id === adminActivo ? 'propio' : g.id, g.id === adminActivo ? config.grupo : nombreGrupo(g.id)])].map(([id, texto]) =>
+    `<button type="button" class="${filtro === id ? '' : 'sec'}" data-filtro="${id}" aria-pressed="${filtro === id}">${esc(texto)}</button>`).join('')}</div>`;
+}
+// Quién usa la app: como administrador es Diego, aunque la vista de músico muestre a Pepe
+const quien = () => $('#rol').value === 'admin' ? 'diego' : YO;
+// Eventos de otro grupo que se enciman con este y que todavía no se han rechazado
+function encimados(e){
+  const min = h => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
+  const rango = x => [min(x.llegada), min(x.inicio) + (x.horas + (x.extras ? horasExtra(x) : 0)) * 60];
+  const otros = e.grupo ? eventos.filter(x => vivo(x) && x.publicado && x.musicos.includes(quien())) : ajenos;
+  return otros.filter(x => x.fecha === e.fecha && x.asistencia[quien()] !== 'no' && rango(x)[0] < rango(e)[1] && rango(e)[0] < rango(x)[1]);
+}
+const conGrupo = e => `${esc(e.tipo)} (${esc(deQuien(e))})`;
+const rangoEv = x => { const min = h => Number(h.slice(0, 2)) * 60 + Number(h.slice(3)); return [min(x.llegada), min(x.inicio) + (x.horas + (x.extras ? horasExtra(x) : 0)) * 60]; };
+const choquesAdmin = () => deOtrasAdmin().filter(o => vivo(o) && o.publicado && o.musicos.includes('diego')).flatMap(o =>
+  eventos.filter(e => vivo(e) && e.publicado && e.musicos.includes('diego') && e.fecha === o.fecha && rangoEv(e)[0] < rangoEv(o)[1] && rangoEv(o)[0] < rangoEv(e)[1]).map(e =>
+  `<div class="carta alerta aviso">${icono('triangle-exclamation')}<div><b>Choque el ${fecha(o.fecha)}:</b> ${conGrupo(e)} y ${conGrupo(o)} se enciman, y tocas en ambos.</div></div>`)).join('');
+const choques = () => choquesAdmin() + ajenos.filter(a => a.asistencia[quien()] !== 'no').flatMap(a => encimados(a).map(e =>
+  `<div class="carta alerta aviso">${icono('triangle-exclamation')}<div><b>Choque el ${fecha(a.fecha)}:</b> ${conGrupo(e)} y ${conGrupo(a)} se enciman.</div></div>`)).join('');
+// "No puedo": se puede proponer a quien te cubra, ya registrado o nuevo, y la administración lo aprueba
+let npEvento = null;
+function listarNoPuedo(){
+  const texto = llano($('#modal-musico [name=buscarNP]').value), inst = musico(quien()).inst;
+  const libres = activos().filter(m => m.registrado && m.id !== quien() && llano(m.nombre + ' ' + m.inst).includes(texto))
+    .sort((a, b) => (b.inst === inst) - (a.inst === inst));
+  $('#modal-musico .resultados').innerHTML = libres.map(m =>
+    `<button type="button" data-np-proponer="${m.id}"><span>${esc(m.nombre.replace(' (tú)', ''))}</span><span class="suave">${esc(m.inst)}</span></button>`).join('')
+    || '<div class="suave">No hay músicos registrados con ese dato.</div>';
+}
+function abrirNoPuedo(e){
+  npEvento = e;
+  const modal = $('#modal-musico'), grupoNombre = e.grupo ? nombreGrupo(e.grupo) : config.grupo;
+  modal.innerHTML = `<h2 id="titulo-musico">Proponer reemplazo</h2>
+    <p class="suave">Propón quién te cubra; ${esc(grupoNombre)} lo aprueba.</p>
+    <label>Buscar músico registrado<input name="buscarNP" autocomplete="off" placeholder="Nombre o instrumento"></label>
+    <div class="resultados"></div>
+    <details class="nuevo-np"><summary class="renglon nuevo-musico">${icono('user-plus')} Proponer a alguien nuevo</summary>
+      <div class="ficha"><label>Nombre<input name="nombre"></label><label>Teléfono<input type="tel" name="tel" placeholder="55 0000 0000"></label>
+        ${campoInstrumento().replace('name="inst"', `name="inst" value="${esc(musico(quien()).inst)}"`)}
+        <div id="error-np" class="mal" role="alert"></div>
+        <button type="button" data-np-enviar-nuevo>Enviar solicitud</button>
+        <div class="suave">Al aprobarse, se le invita a la app por WhatsApp.</div></div></details>
+    <div class="acciones"><button type="button" class="sec" data-cerrar>Cancelar</button></div>`;
+  listarNoPuedo();
+  modal.showModal();
+}
+function proponerSuplente(e, sup){
+  e.asistencia[quien()] = 'no';
+  if (sup) e.suplente = {...sup, estado:'pendiente'}; else delete e.suplente;
+  $('#modal-musico').close();
+  pintar();
+}
+document.addEventListener('input', ev => { if (ev.target.name === 'buscarNP') listarNoPuedo(); });
+
+// Aviso y botones de asistencia de la hoja del evento
+function asistencia(e){
+  const otros = encimados(e), mia = e.asistencia[quien()];
+  const aviso = otros.map(o => `<div class="carta alerta aviso">${icono('triangle-exclamation')}<div><b>Se encima con ${conGrupo(o)}</b>, de ${o.llegada} en adelante, ${o.asistencia[quien()] === 'si' ? 'que ya confirmaste' : 'que tienes por confirmar'}.
+    <div>Si confirmas este, quedas como "No puedo" en el otro y se avisa a su administrador.</div></div></div>`).join('');
+  const sup = e.suplente, grupoNombre = e.grupo ? nombreGrupo(e.grupo) : config.grupo;
+  const suplente = mia !== 'no' ? '' : `<div class="carta">${sup ? `<b>${icono('right-left')} Propusiste a ${esc(sup.nombre)}</b>
+      <div class="suave">${sup.nuevo ? 'Músico nuevo' : 'Ya registrado'} · ${esc(sup.inst)}. Pendiente de aprobación de la administración de ${esc(grupoNombre)}.</div>`
+      : `<b>No propusiste suplente</b><div class="suave">La administración de ${esc(grupoNombre)} verá tu lugar vacante.</div>`}
+    <button type="button" class="sec ancho" data-np-abrir="${e.id}">${sup ? 'Cambiar suplente' : 'Proponer un suplente'}</button></div>`;
+  return `${aviso}<div class="suave">Tu asistencia: ${{si:'confirmada', no:'no puedes'}[mia] || 'pendiente'}</div>${suplente}
+    ${mia === 'si' && e.liberados ? `<div class="suave">Quedaste libre de ${e.liberados}. En la app se le avisa a su administrador.</div>` : ''}
+    <button class="ancho" data-asistir="si" data-id="${e.id}">${icono('circle-check')} ${otros.length ? 'Confirmo este y dejo el otro' : 'Confirmo'}</button>
+    <button class="sec ancho" data-asistir="no" data-id="${e.id}">${icono('circle-xmark')} No puedo</button>
+    <button type="button" class="sec ancho" data-np-abrir="${e.id}">${icono('people-arrows')} Proponer reemplazo</button>`;
+}
+function entrarGrupo(id, rol){
+  sinGrupo = false;
+  if (rol === 'admin') abrirAdmin(id);
+  activo = id;
+  YO = id === 'versatil' ? 'pepe' : 'diego';
+  $('#rol').value = rol;
+  $('#rol').hidden = id !== 'versatil';  // solo el grupo de ejemplo tiene la vista de otro músico para probar
+}
+// Edición del detalle del evento, sección por sección
+let editando = null, ultimoEditado = null;
+const encabezado = (e, sec, titulo) => `<div class="fila encabezado"><h2>${titulo}</h2>${!vivo(e) || cerrado(e) || (editando?.id === e.id && editando.sec === sec) ? ''
+  : `<button type="button" class="enlace" data-editar="${sec}" data-id="${e.id}">${icono('pen')} Editar</button>`}</div>`;
+const edita = (e, sec) => editando?.id === e.id && editando.sec === sec;
+const pie = e => `<div class="pie-edicion"><button type="submit">Guardar</button><button type="button" class="sec" data-cancelar-edicion>Cancelar</button></div>`;
+function seccionDatos(e){
+  if (edita(e, 'datos')) return `<section>${encabezado(e, 'datos', 'Datos')}<form id="editar-datos" class="carta" data-id="${e.id}">
+    <label>Cliente<input name="cliente" value="${esc(e.cliente)}" required></label>
+    <div class="dos"><label>Fecha<input type="date" name="fecha" min="${HOY}" value="${e.fecha}" required></label>
+      <label>Tipo de evento<select name="tipo">${['Boda', 'XV años', 'Evento de empresa', 'Fiesta'].map(t => `<option ${t === e.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
+    <label>Lugar<input name="lugar" value="${esc(e.lugar)}" required></label>
+    <div class="dos"><label>Hora de llegada<input type="time" name="llegada" value="${e.llegada}" required></label>
+      <label>Hora de inicio<input type="time" name="inicio" value="${e.inicio}" required></label></div>
+    <label>Ropa<textarea name="ropa" rows="3">${esc(e.ropa)}</textarea></label>
+    <label><input type="checkbox" name="factura" ${e.factura ? 'checked' : ''}>Requiere factura</label>
+    <div class="mal" role="alert"></div>${pie(e)}</form></section>`;
+  return `<section>${encabezado(e, 'datos', 'Datos')}<div class="carta">${fila('Cliente', esc(e.cliente))}${fila('Tipo de evento', esc(e.tipo))}${fila('Fecha', fecha(e.fecha))}${fila('Lugar', esc(e.lugar))}
+    ${fila('Llegada / inicio', e.llegada + ' / ' + e.inicio)}${fila('Ropa', `<span class="lineas">${esc(e.ropa)}</span>`)}${e.factura ? fila('Factura', 'Requiere') : ''}</div></section>`;
+}
+function seccionCobro(e){
+  if (edita(e, 'cobro')) return `<section>${encabezado(e, 'cobro', 'Cobro al cliente')}<form id="editar-cobro" class="carta" data-id="${e.id}">
+    <div class="dos"><label>Horas contratadas<input type="number" name="horas" min="0.5" step="0.5" value="${e.horas}" required></label>
+      <label>Precio final<input type="number" name="precio" min="1" value="${e.precio}" required></label></div>
+    <label>Anticipo<input type="number" name="anticipo" min="0" value="${e.anticipo}" required></label>
+    <div class="mal" role="alert"></div>${pie(e)}</form></section>`;
+  return `<section>${encabezado(e, 'cobro', 'Cobro al cliente')}<div class="carta">
+    ${fila(`Contratado (${e.horas} h)`, dinero(e.precio))}
+    ${e.extras.map(x => fila(`Extra (${x.horas} h)`, dinero(x.precio))).join('')}
+    ${fila('Total', dinero(total(e)), 'total')}${e.anticipoEstado === 'pagado' ? fila('Anticipo pagado', '– ' + dinero(e.anticipo)) : e.anticipoEstado === 'pendiente' ? fila('Anticipo pendiente', dinero(e.anticipo), 'suave') : ''}
+    ${e.liquidado ? fila('Saldo pagado', '– ' + dinero(e.liquidado)) : ''}${fila('Saldo por cobrar', dinero(saldoDe(e)), 'total')}
+    <div ${cerrado(e) ? 'hidden' : ''} class="anticipo-estado" role="group" aria-label="Estado del anticipo">${[['pendiente', 'Pendiente', 'clock'], ['pagado', 'Pagado', 'circle-check'], ['nada', 'No necesario', 'minus']].map(([v, t, i]) =>
+      `<button type="button" class="${e.anticipoEstado === v ? '' : 'sec'}" data-anticipo-estado="${v}" data-id="${e.id}" aria-pressed="${e.anticipoEstado === v}" ${v === 'nada' && !esConfiable(e) ? 'disabled title="Solo con clientes de confianza"' : ''}>${icono(i)} ${t}</button>`).join('')}</div></div></section>`;
+}
+function seccionMusicos(e){
+  if (edita(e, 'musicos')) return `<section>${encabezado(e, 'musicos', 'Músicos')}<form id="editar-musicos" class="carta" data-id="${e.id}">
+    ${cuerpoMusicos(e.musicos)}
+    <div class="mal" role="alert"></div>${pie(e)}</form></section>`;
+  return `<section>${encabezado(e, 'musicos', 'Músicos')}<div class="carta tabla-musicos"><table>
+    <thead><tr><th scope="col">Músico</th><th scope="col" class="num-c">Horas</th><th scope="col" class="num-c">Total</th></tr></thead>
+    <tbody>${e.musicos.map(m => `<tr><th scope="row">${esc(musico(m).nombre)}${musico(m).registrado ? '' : ' <span class="et aviso">Sin registrar</span>'}<span class="suave">${esc(musico(m).inst)}</span></th>
+      <td class="num-c">${horasDe(e, m)} h</td><td class="num-c">${dinero(sueldo(e, m))}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><th scope="row">Total músicos</th><td></td><td class="num-c">${dinero(nomina(e))}</td></tr></tfoot></table></div></section>`;
+}
+// Qué le falta a un borrador para poder publicarse, y qué puestos quedan vacantes
+function pendientesDe(e){
+  const confianza = e.confianza || clientes[e.cliente] === true;
+  return [['Cliente', !!e.cliente.trim()], ['Fecha', e.fecha >= HOY], ['Lugar', !!e.lugar.trim()], ['Horario', e.llegada <= e.inicio],
+    ['Horas contratadas', e.horas > 0], ['Precio final', e.precio > 0], ['Anticipo', e.anticipo <= e.precio && (confianza || e.anticipo > 0)],
+    ['Al menos un músico', e.musicos.length > 0]].filter(x => !x[1]).map(x => x[0]);
+}
+const faltanDe = e => alineacionBase().puestos.map(x => [x, x.cupo - e.musicos.filter(id => musico(id).inst === x.inst).length])
+  .filter(([, n]) => n > 0).map(([x, n]) => n > 1 ? `${x.inst} ×${n}` : x.inst);
+function guardarEdicion(e){
+  if (!e.publicado) e.pendientes = pendientesDe(e);
+  e.faltan = faltanDe(e);
+  editando = null; ultimoEditado = e.id;
+  pintar();
+}
+
+function hojaAjena(e){
+  return `<div class="suave">${esc(nombreGrupo(e.grupo))} · tocas como músico</div><h1>${esc(e.tipo)}</h1>
+    <div class="carta">${fila('Fecha', fecha(e.fecha))}${fila('Lugar', esc(e.lugar))}${fila('Llegada / inicio', e.llegada + ' / ' + e.inicio)}
+      ${fila('Duración', e.horas + ' h')}${fila('Ropa', esc(e.ropa))}${fila('Tu pago', dinero(e.pago), 'total')}</div>
+    ${asistencia(e)}`;
+}
+
+let vistaAgenda = innerWidth < 800 ? 'lista' : 'calendario', mes = HOY.slice(0, 7);
+
+// Calendario y lista comparten el mismo botón para alternar
+function selectorVista(){
+  const cambio = (v, ico, texto) => `<button type="button" class="${vistaAgenda === v ? '' : 'sec'}" data-agenda="${v}" aria-pressed="${vistaAgenda === v}">${icono(ico)} ${texto}</button>`;
+  return `<div class="cambio">${cambio('calendario', 'calendar-days', 'Calendario')}${cambio('lista', 'list', 'Lista')}</div>`;
+}
+const deAdmin = {  // el encargado distingue por anticipo
+  crear: true,
+  clase: e => !vivo(e) ? 'anulado' : e.grupo || e.grupoAdmin ? 'otro' : e.anticipoEstado === 'pendiente' ? 'sin' : '',
+  texto: e => e.grupoAdmin ? 'de ' + deQuien(e) : e.grupo ? 'de ' + nombreGrupo(e.grupo) : anticipoPagado(e) ? 'con anticipo' : e.anticipoEstado === 'pendiente' ? 'anticipo pendiente' : 'sin anticipo',
+  tarjeta: e => e.grupoAdmin ? tarjeta(e, `<div class="chips">${etiquetas(e)}</div>`, '') : e.grupo ? tarjeta(e, `<div class="fila"><span>Tocas como músico</span><span>${dinero(e.pago)}</span></div>`, '') : tarjeta(e, `<div class="chips">${etiquetas(e)}</div>`),
+  leyenda: [['', 'Al corriente'], ['sin', 'Anticipo pendiente'], ['otro', 'Otra agrupación']]
+};
+const marcaMia = e => !vivo(e) ? et('Cancelado', 'gris', 'ban') : e.asistencia[YO] === 'si' ? et('Confirmado', 'ok', 'circle-check')
+  : e.asistencia[YO] === 'no' ? (e.suplente ? et('Reemplazo pendiente', 'aviso', 'people-arrows') : et('No puedes', 'gris', 'circle-xmark'))
+  : porResponder(e) ? et(`Responder ${icono('chevron-right')}`, 'aviso', 'clock') : et('Por confirmar', 'aviso', 'clock');
+const porResponder = e => vivo(e) && !e.asistencia[YO] && e.fecha >= HOY;
+const botonesAsistencia = e => `<div class="acciones-tarjeta"><button type="button" data-asistir="si" data-id="${e.id}">${icono('circle-check')} Confirmo</button>
+  <button type="button" class="sec" data-asistir="no" data-id="${e.id}">${icono('circle-xmark')} No puedo</button>
+  <button type="button" class="sec" data-np-abrir="${e.id}">${icono('people-arrows')} Proponer reemplazo</button></div>`;
+// Ventana para responder un evento pendiente; la tarjeta queda sin botones
+function abrirDecision(e){
+  const modal = $('#modal-musico'), otros = encimados(e);
+  modal.innerHTML = `<h2 id="titulo-musico">${esc(e.tipo)}</h2>
+    <p>Evento el ${fechaCorta(e.fecha)} a las ${e.inicio} en ${esc(e.lugar)}, ${e.horas} h.</p>
+    <p class="suave">${esc(deQuien(e))} · Tu pago: ${dinero(e.grupo ? e.pago : pagoDe(e, YO))}</p>
+    ${otros.length ? `<p class="mal">${icono('triangle-exclamation')} Choca con ${otros.map(conGrupo).join(', ')}.</p>` : ''}
+    <div class="decision"><button type="button" data-asistir="si" data-id="${e.id}">${icono('circle-check')} ${otros.length ? 'Confirmo este y dejo el otro' : 'Confirmo'}</button>
+      <button type="button" class="sec" data-asistir="no" data-id="${e.id}">${icono('circle-xmark')} No puedo</button>
+      <button type="button" class="sec" data-np-abrir="${e.id}">${icono('people-arrows')} Proponer reemplazo</button></div>
+    <div class="fila pie-decision"><a href="#evento-${e.id}">Ver detalles</a><button type="button" class="enlace" data-cerrar>Cerrar</button></div>`;
+  modal.showModal();
+}
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('a[data-decidir]');
+  if (a) { ev.preventDefault(); abrirDecision(eventos.concat(ajenos).find(x => x.id === Number(a.dataset.decidir))); }
+  else if (ev.target.closest('.pie-decision a')) $('#modal-musico').close();
+});
+const estadoMio = e => ({si:['', 'Confirmado'], no:['no', 'No puedes']}[e.asistencia[YO]] || ['pend', 'Por confirmar']);
+const deMusico = {  // el músico distingue por su asistencia; no ve datos del cliente
+  arriba: true,  // al elegir Calendario se ve el calendario, no solo la lista del mes
+  decidir: e => porResponder(e),
+  clase: e => vivo(e) ? estadoMio(e)[0] : 'anulado',
+  texto: e => vivo(e) ? estadoMio(e)[1].toLowerCase() : 'cancelado',
+  tarjeta: e => {
+    const t = tarjeta(e, `<div class="fila"><span>Tu pago: ${dinero(e.grupo ? e.pago : pagoDe(e, YO))}</span>${marcaMia(e)}</div>`, '');
+    return porResponder(e) ? t.replace('<a class="carta evento', `<a data-decidir="${e.id}" aria-haspopup="dialog" class="carta evento`) : t;
+  },
+  leyenda: [['', 'Confirmado'], ['pend', 'Por confirmar'], ['no', 'No puedes']]
+};
+
+let calAbierto = null;  // null: abierto en computadora, plegado en celular
+function calendario(eventosVista, modo){
+  const [anio, num] = mes.split('-').map(Number);
+  const nombre = new Date(anio, num - 1, 1).toLocaleDateString('es-MX', {month:'long', year:'numeric'});
+  const hueco = (new Date(anio, num - 1, 1).getDay() + 6) % 7;  // la semana empieza en lunes
+  const dias = new Date(anio, num, 0).getDate();
+  const delMes = eventosVista.filter(e => e.fecha.startsWith(mes));
+  const celdas = Array.from({length: Math.ceil((hueco + dias) / 7) * 7}, (_, i) => {
+    const d = i - hueco + 1;
+    if (d < 1 || d > dias) return '<div class="celda fuera"></div>';
+    const f = `${mes}-${String(d).padStart(2, '0')}`;
+    const crear = modo.crear && f >= HOY;
+    return `<div class="celda ${f === HOY ? 'hoy' : ''} ${crear ? 'libre' : ''}">${crear ? `<a class="num" href="#nuevo-${f.replaceAll('-', '')}" title="Nuevo evento el ${fecha(f)}" aria-label="Nuevo evento el ${fecha(f)}">${d}</a>` : `<span class="num">${d}</span>`}${delMes.filter(e => e.fecha === f).map(e =>
+      `<a class="ev ${modo.clase(e)}" ${modo.decidir?.(e) ? `data-decidir="${e.id}" aria-haspopup="dialog"` : ''} href="#evento-${e.id}" aria-label="${esc(e.tipo)}, ${fecha(e.fecha)}, ${e.inicio}, ${modo.texto(e)}"><span>${e.inicio} ${esc(e.tipo)}</span></a>`).join('')}</div>`;
+  });
+  const abierto = modo.arriba || (calAbierto ?? innerWidth >= 800);  // en la vista del músico el botón Calendario ya lo abre
+  return `<div class="agenda-vista ${modo.arriba ? 'arriba' : ''}"><details class="plegable" id="plegable-cal" ${abierto ? 'open' : ''}>
+    <summary>${icono('calendar-days')} Calendario · ${nombre[0].toUpperCase() + nombre.slice(1)}${icono('chevron-down').replace('class="', 'class="giro ')}</summary>
+    <div class="carta calendario">
+      <div class="fila"><button type="button" class="sec mini" data-mes="-1" aria-label="Mes anterior">${icono('chevron-left')}</button>
+        <h2>${nombre[0].toUpperCase() + nombre.slice(1)}</h2>
+        <button type="button" class="sec mini" data-mes="1" aria-label="Mes siguiente">${icono('chevron-right')}</button></div>
+      <div class="semana">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x => `<b>${x}</b>`).join('')}${celdas.join('')}</div>
+      <div class="suave leyenda">${modo.leyenda.map(([clase, texto]) => `<span><i class="punto ${clase}"></i> ${texto}</span>`).join('')}</div></div>
+    </details>
+    <div class="lista-mes"><h2>Eventos de ${nombre.split(' ')[0]}</h2>
+    <div class="rejilla">${delMes.length ? delMes.map(modo.tarjeta).join('') : '<div class="carta suave">No hay eventos este mes.</div>'}</div></div></div>`;
+}
+
+document.addEventListener('toggle', ev => { if (ev.target.id === 'plegable-cal') calAbierto = ev.target.open; }, true);
+let rolNuevo = 'admin';  // rol elegido al registrarse
+const instrumentos = ['Voz','Guitarra','Bajo','Bajo sexto','Batería','Teclado','Percusión','Acordeón','Violín','Vihuela','Guitarrón','Trompeta','Trombón','Clarinete','Saxofón','Charcheta','Tuba','Tambora','Tarola','DJ'];
+// Selector del catálogo con búsqueda; ofrece agregar lo que no exista
+const campoInstrumento = (requerido='') => `<div class="buscador"><label>Instrumento<input name="inst" autocomplete="off" placeholder="Escribe para buscar" ${requerido}></label>
+  <div class="sugerencias" hidden></div></div><div class="error-inst mal"></div>`;
+const enCatalogo = texto => instrumentos.find(i => llano(i) === llano(texto));
+function sugerirInstrumento(campo){
+  const texto = llano(campo.value), caja = campo.closest('.buscador').querySelector('.sugerencias');
+  const hallados = instrumentos.filter(i => llano(i).includes(texto))
+    .sort((a, b) => llano(b).startsWith(texto) - llano(a).startsWith(texto) || a.localeCompare(b, 'es'));
+  caja.innerHTML = hallados.map(i => `<button type="button" data-instrumento="${esc(i)}">${esc(i)}</button>`).join('')
+    + (texto && !enCatalogo(texto) ? `<button type="button" class="agregar" data-nuevo-instrumento>${icono('plus')} Agregar «${esc(campo.value.trim())}»</button>` : '');
+  caja.hidden = !caja.innerHTML;
+}
+function elegirInstrumento(buscador, nombre){
+  if (!enCatalogo(nombre)) instrumentos.push(nombre = nombre[0].toUpperCase() + nombre.slice(1));
+  buscador.querySelector('input').value = enCatalogo(nombre);
+  buscador.querySelector('.sugerencias').hidden = true;
+  buscador.parentElement.querySelector('.error-inst').textContent = '';
+}
+const cerrarSugerencias = dentro => document.querySelectorAll('.sugerencias').forEach(c => {
+  if (!dentro || !c.parentElement.contains(dentro)) c.hidden = true;
+});
+
+// Renglón de un músico; al tocarlo se abre el detalle de sueldo
+const fichaMusico = m => `<details name="ficha">
+        <summary class="renglon"><span class="avatar">${esc(m.nombre[0])}</span>
+          <span class="quien"><b>${esc(m.nombre)}</b><span class="suave">${resumen(m)}</span></span>
+          <span class="sueldo">${dinero(m.tarifa)}<span class="suave"> /h</span></span>${m.registrado ? '' : `<a class="wa chico" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Hola ${m.nombre.replace(' (tú)', '')}, te agregué a ${config.grupo} en Ensamble. Regístrate con tu número para ver tus eventos: [link de la app]`)}" aria-label="Invitar a ${esc(m.nombre)} a la app por WhatsApp" title="Invitar a la app por WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>`}${icono('chevron-down')}</summary>
+        <form class="ficha" data-id="${m.id}">
+          <div class="dos"><label>Sueldo por hora<input type="number" name="tarifa" min="1" value="${m.tarifa}" data-sigue="extra" required></label>
+          <label>Hora extra<input type="number" name="extra" min="1" value="${horaExtra(m)}" ${m.extra ? 'data-manual="1"' : ''}></label></div>
+          <label><input type="checkbox" name="planta" ${dePlanta.includes(m.id) ? 'checked' : ''}>Músico de planta</label>
+          <p class="suave">${esc(m.tel)} · ${m.registrado ? 'Registrado' : 'Sin registrar'}</p>
+          <div class="pie-ficha"><button type="submit">Guardar</button>
+            ${m.registrado ? '' : `<button type="button" class="enlace" data-invitar="${m.id}">Invitar por WhatsApp</button>`}
+            <span class="ok" role="status"></span>
+            ${m.id === 'diego' ? '' : `<button type="button" class="enlace peligro" data-pedir-baja>${icono('trash')} Eliminar</button>`}</div>
+          <div class="baja carta alerta" hidden><div><b>¿Eliminar a ${esc(m.nombre)} de tu lista?</b>
+            <div class="suave">${proximosDe(m.id).length ? `Está en ${proximosDe(m.id).length} evento(s) próximo(s): su lugar quedará vacante. ` : ''}Los eventos pasados conservan su registro.</div>
+            <button type="button" class="rojo" data-baja="${m.id}">Sí, eliminar</button>
+            <button type="button" class="sec" data-cancelar-baja>Cancelar</button></div></div>
+        </form></details>`;
+
+// Puestos del tipo de grupo; quien es de planta ocupa uno de su instrumento
+function alineacionBase(){
+  const base = config.puestos[config.formato] || {}, fijos = activos().filter(m => dePlanta.includes(m.id));
+  const puestos = [...new Set([...Object.keys(base), ...fijos.map(m => m.inst)])].map(inst => {
+    const planta = fijos.filter(m => m.inst === inst);
+    return {inst, planta, cupo: Math.max(base[inst] || 0, planta.length)};
+  }).filter(x => x.cupo);
+  const total = puestos.reduce((n, x) => n + x.cupo, 0);
+  return {puestos, total, cubiertos: fijos.length};
+}
+
+const resumen = m => [esc(m.inst), dePlanta.includes(m.id) ? 'Planta' : ''].filter(Boolean).join(' · ');
+
+// Fila de un músico en el alta de evento, con su reemplazo si es de planta
+const wa = m => m.id === 'diego' ? '' : `<a class="wa" data-wa="${m.id}" target="_blank" rel="noopener" aria-label="Enviar invitación por WhatsApp a ${esc(m.nombre)}" title="Invitar por WhatsApp" hidden><i class="fa-brands fa-whatsapp"></i></a>`;
+// Tarjeta de músicos compartida por el alta y la edición del detalle
+const cuerpoMusicos = marcados => `
+        <div class="barra-musicos">
+          <div class="buscar-min">${icono('magnifying-glass')}<input type="search" id="buscar-musico" placeholder="Buscar músico" aria-label="Buscar músico por nombre o instrumento" autocomplete="off"></div>
+          ${config.tipos.length > 1 ? `<select name="formato" aria-label="Formato del evento">${config.tipos.map(t => `<option value="${t}" ${config.formato === t ? 'selected' : ''}>${tipos[t].nombre}</option>`).join('')}</select>` : ''}
+          <button type="button" class="sec" data-nuevo-musico-evento>${icono('user-plus')} <span>Agregar músico</span></button></div>
+        <div class="fila fila-planta"><label><input type="checkbox" id="todos" ${dePlanta.every(id => marcados.includes(id) || !activos().some(m => m.id === id)) ? 'checked' : ''}>Asignar músicos de planta</label><span id="cuenta-musicos" class="suave"></span></div>
+        <div class="g12 lista-musicos">${activos().map(m => filaMusico(m, marcados.includes(m.id))).join('')}</div>
+        <div id="sin-resultados" class="suave" hidden>Ningún músico coincide con la búsqueda.</div>
+        <div id="aviso-musicos" class="carta alerta aviso" role="status" hidden></div>`;
+const filaMusico = (m, marcado = dePlanta.includes(m.id)) => {
+  const planta = dePlanta.includes(m.id);
+  return `<div class="musico-item" data-q="${esc(llano(m.nombre + ' ' + m.inst))}"><div class="persona-fila"><label class="persona"><input type="checkbox" name="musicos" value="${m.id}" ${marcado ? 'checked' : ''}>
+    <span class="avatar">${esc(m.nombre[0])}</span><span class="nombre"><b>${esc(m.nombre)}</b><span class="suave">${esc(m.inst)} · ${planta ? 'planta' : 'suplente'}</span></span>
+    ${m.registrado ? '' : et('Sin registrar', '', 'user-clock')}</label>${wa(m)}</div>`
+    + (planta ? `<div class="reemplazo" hidden><input type="hidden" data-reemplazo="${m.id}"><button type="button" class="sec mini vacante" data-abrir-suplente="${m.id}"></button></div>` : '') + '</div>';
+};
+
+const iconosTipo = {norteno:'hat-cowboy', banda:'drum', versatil:'guitar', salsa:'fire', otro:'ellipsis'};
+// Mosaicos para elegir el tipo de agrupación
+const mosaicosTipo = (marcados=[]) => `<div class="mosaicos" role="group" aria-label="Tipos de agrupación">${Object.entries(tipos).map(([id, t]) => {
+  const n = Object.values(t.puestos).reduce((a, b) => a + b, 0);
+  return `<label class="mosaico"><input type="checkbox" name="tipo" value="${id}" ${marcados.includes(id) ? 'checked' : ''}>
+    ${icono(iconosTipo[id])}<b>${t.nombre}</b><span class="suave">${n ? n + ' elementos' : 'A tu medida'}</span></label>`;
+}).join('')}</div>`;
+
+// Campana de avisos del administrador, igual en Inicio y en Agenda
+function campanaAdmin(){
+    const prox = ordenados().filter(e => vivo(e) && e.fecha >= HOY);
+    const nSol = solicitudes.filter(x => x.grupo === adminActivo && x.situacion === 'pendiente').length;
+    const avisos = (nSol ? [`${nSol === 1 ? '1 músico pide' : nSol + ' músicos piden'} unirse a la agrupación. <a href="#musicos">Ver solicitudes</a>`] : []).concat(prox.flatMap(e => {
+      const a = [];
+      if (e.anticipoEstado === 'pendiente' && e.estado !== 'Confirmado' && !esConfiable(e)) a.push(`${esc(e.cliente)} aún no registra anticipo (${fecha(e.fecha)}). <a href="#evento-${e.id}">Ver evento</a>`);
+      const no = e.musicos.filter(id => e.asistencia[id] === 'no');
+      if (e.faltan?.length) a.push(`Falta ${e.faltan.join(', ')} el ${fecha(e.fecha)}.`);
+      no.forEach(id => a.push(`Vacante: ${musico(id).nombre} no puede el ${fecha(e.fecha)}.`));
+      return a;
+    }));
+    ordenados().forEach(e => {
+      if (porFinalizar(e)) avisos.push(`${esc(e.tipo)} del ${fecha(e.fecha)} está por finalizar. <a href="#finalizar-${e.id}">Finalizar</a>`);
+      else if (e.estado === 'Realizado' && (saldoDe(e) > 0 || deudores(e).length)) avisos.push(`Pagos pendientes: ${esc(e.tipo)} del ${fecha(e.fecha)}. <a href="#finalizar-${e.id}">Ver pagos</a>`);
+    });
+    const cruces = choques(), nCruces = cruces.split('class="carta alerta').length - 1, nAvisos = nCruces + avisos.length;
+    const campana = `<details class="avisos-musico" ${avisosAbiertos ? 'open' : ''}>
+      <summary aria-label="Notificaciones: ${nAvisos}">${icono('bell')}${nAvisos ? `<span class="globo ${nCruces ? 'rojo' : ''}">${nAvisos}</span>` : ''}</summary>
+      <div class="panel"><b>Avisos</b>${cruces}${avisos.map(a => `<div class="carta alerta aviso">${icono('circle-exclamation')}<div>${a}</div></div>`).join('') || (nCruces ? '' : '<div class="suave">Nada pendiente.</div>')}</div></details>`;
+    return campana;
+}
+const vistas = {
+  inicio(){
+    const prox = ordenados().filter(e => vivo(e) && e.fecha >= HOY);
+    const porCobrar = eventos.filter(e => (vivo(e) && e.fecha >= HOY && e.estado !== 'Cotizado') || cerrado(e)).reduce((s, e) => s + Math.max(0, saldoDe(e)), 0);
+    const num = (ico, valor, texto, clase='') => `<div class="carta ${clase}">${icono(ico)}<b>${valor}</b><span class="suave">${texto}</span></div>`;
+    return `<div class="suave">Panel del encargado</div><div class="fila"><h1>${esc(config.grupo)}</h1>
+        <div class="cabecera-mis">${campanaAdmin()}<a class="boton" href="#nuevo">${icono('plus')} Nuevo evento</a></div></div>
+      <div class="nums">${num('calendar-days', prox.length, 'eventos próximos')}${num('file-invoice-dollar', dinero(porCobrar), 'por cobrar')}
+        ${num('wallet', '$4,200', 'en caja · ejemplo', 'demo')}${num('triangle-exclamation', prox.filter(e => e.anticipoEstado === 'pendiente').length, 'anticipo pendiente', 'roja')}</div>
+      <section><div class="fila"><h2>Próximos eventos</h2><a href="#agenda">Ver agenda</a></div>
+        <div class="rejilla">${prox.slice(0, 3).map(e => tarjeta(e, `<div class="chips">${etiquetas(e)}</div>`)).join('')}</div></section>`;
+  },
+
+  agenda(){
+    const todos = deTodos(eventos);
+    return `<div class="fila"><h1>Agenda</h1><div class="cabecera-mis">${campanaAdmin()}<a class="boton" href="#nuevo">${icono('plus')} Nuevo evento</a></div></div>
+      <div class="fila">${selectorVista()}</div>${filtroGrupos()}
+      ${vistaAgenda === 'lista' ? `<div class="rejilla">${todos.map(deAdmin.tarjeta).join('')}</div>` : calendario(todos, deAdmin)}
+`;
+  },
+
+  nuevo(id){
+    if (!config.lista) return bloqueo('Alta de evento', pasosConfig());
+    return `<h1>Alta de evento</h1><form id="alta">
+      <div class="alta-layout">
+      <div class="anclas" role="navigation" aria-label="Secciones del evento"><b>Secciones</b>
+        ${[['cliente','Cliente','user'], ['evento','Fecha, lugar y horario','calendar-day'], ['ropa','Ropa','shirt'], ['cobro','Cobro','hand-holding-dollar'], ['desglose','Desglose','scale-balanced'], ['musicos','Músicos','users']]
+          .map(([id, t, i]) => `<button type="button" data-ir-seccion="${id}">${icono(i)}<span>${t}</span><i class="fa-solid fa-circle-check ok-sec" hidden aria-label="Completa"></i></button>`).join('')}</div>
+<div class="alta-cuerpo">
+      <section class="carta progreso-alta" aria-live="polite">
+        <div class="linea">
+          <div class="meta"><b id="progreso-titulo">Para publicar</b><span id="progreso-cuenta"></span></div>
+          <progress id="progreso-barra" max="100" value="0" aria-labelledby="progreso-titulo"></progress>
+          <div class="acciones-top"><button type="submit" value="borrador" class="fantasma" formnovalidate>Guardar borrador</button>
+            <button type="submit" value="continuar" disabled aria-describedby="progreso-faltan">Continuar ${icono('arrow-right')}</button></div></div>
+        <div id="progreso-faltan" class="faltan"></div><div id="error" class="mal" role="alert"></div></section>
+<div class="g12 alta-grid">
+      <div class="col c7">
+      <section class="carta" id="sec-cliente"><h2>Cliente</h2>
+        <div class="buscador"><label>Nombre del cliente<input name="cliente" autocomplete="off" placeholder="Escribe para buscar" required></label>
+        <div id="sugerencias" class="sugerencias" hidden></div></div>
+        <label><input type="checkbox" name="confianza">Cliente de confianza (verificado)</label>
+        <label><input type="checkbox" name="factura">Requiere factura</label></section>
+      <section class="carta" id="sec-evento"><h2>Fecha, lugar y horario</h2>
+        <div class="g12 interno">
+          <label>Fecha<input type="date" name="fecha" min="${HOY}" ${fechaInicial(id) ? `value="${fechaInicial(id)}"` : ''} required></label>
+          <label>Tipo de evento<select name="tipo"><option>Boda</option><option>XV años</option><option>Evento de empresa</option><option>Fiesta</option></select></label>
+          <label>Hora de llegada<input type="time" name="llegada" value="20:00" required></label>
+          <label>Hora de inicio<input type="time" name="inicio" value="21:00" required></label>
+          <div id="choque" class="suave i12"></div>
+          <label class="i12">Lugar<input name="lugar" placeholder="Salón o dirección" required></label></div></section>
+      <section class="carta" id="sec-ropa"><h2>Ropa</h2><textarea name="ropa" aria-label="Ropa" rows="3" placeholder="Pantalón, camisa, zapatos, saco…">Camisa negra</textarea></section>
+      </div>
+      <div class="col c5">
+      <section class="carta" id="sec-cobro"><h2>Cobro</h2><div class="dos">
+        <label>Horas contratadas<input type="number" name="horas" value="${config.modo === 'evento' ? config.horasEvento : 3}" min="0.5" step="0.5" required></label>
+        ${config.modo === 'hora' ? `<label>Precio por hora<input type="number" name="precioHora" min="1" value="${config.precioHora}" required></label>` : ''}</div>
+        <div id="nota-precio" class="suave" role="status"></div><div class="dos">
+        <label>Precio final<input type="number" name="precio" min="1" required></label>
+        <div><label>Anticipo<input type="number" name="anticipo" min="0" placeholder="20 % del precio" aria-describedby="nota-anticipo"></label>
+        <div id="nota-anticipo" class="suave">20 % del precio</div></div></div>
+        <label><input type="checkbox" name="pagado" disabled>Ya pagó el anticipo</label></section>
+      <section class="carta" id="sec-desglose"><div class="fila"><h2>Desglose</h2>${et('Solo interno', 'aviso', 'eye-slash')}</div>
+        <div id="desglose-ingreso"></div>
+        <div class="dos"><label>Logística<input type="number" name="logistica" min="0" value="0"></label>
+        <label>Otros gastos<input type="number" name="otros" min="0" value="0"></label></div>
+        <div id="desglose-saldo" role="status"></div></section>
+      </div>
+      <section class="carta c12 o-musicos" id="sec-musicos"><h2>Músicos</h2>
+        ${cuerpoMusicos(dePlanta)}
+      </section>
+      </div>
+      </div>
+</div>
+    </form>`;
+  },
+
+  finalizar(id){
+    const e = eventos.find(x => x.id === Number(id));
+    if (!e) return '<h1>Evento no encontrado</h1>';
+    const volver = `<a href="#evento-${e.id}">${icono('chevron-left')} Ver evento</a>`;
+    const listo = e.estado === 'Realizado';
+    if (!listo && !(e.estado === 'Confirmado' && e.fecha <= HOY)) return `<h1>Finalizar evento</h1><div class="carta">Solo se finaliza un evento confirmado, a partir de su fecha. ${volver}</div>`;
+    const saldo = saldoDe(e), deben = deudores(e);
+    const extras = e.extras.map((x, i) => `<div class="fila renglon-extra"><span>${x.horas} h extra${x.sin?.length ? `<span class="suave"> · sin ${esc(x.sin.map(m => musico(m).nombre).join(', '))}</span>` : ''}</span>
+      <span>${dinero(x.precio)} <button type="button" class="enlace" data-quitar-extra="${i}" data-id="${e.id}" aria-label="Quitar hora extra">${icono('trash')}</button></span></div>`).join('');
+    return `${volver}<div class="fila"><h1>Finalizar evento</h1>${listo ? et('Realizado', 'gris', 'flag-checkered') : et('Por finalizar', 'aviso', 'hourglass-end')}</div>
+      <div class="suave">${esc(e.tipo)} · ${esc(e.cliente)} · ${fecha(e.fecha)}</div>
+      <div class="partes" style="margin-top:12px"><div>
+        <section><div class="fila encabezado"><h2>Horas extra</h2></div><div class="carta">${extras || '<div class="suave">Sin horas extra.</div>'}
+          <details class="agregar-extra"><summary>${icono('plus')} Agregar</summary><form id="extra" data-id="${e.id}">
+            <label>Duración<select name="horas"><option value="1">1 hora</option><option value="0.5">Media hora</option></select></label>
+            <div class="dos"><label>Precio al cliente<input type="number" name="precio" min="0" value="${precioExtra() ?? ''}" required></label>
+              <label>Pago por músico<input type="number" name="pago" min="0" placeholder="Su tarifa"></label></div>
+            <div class="quedaron" role="group" aria-label="Se quedaron">${e.musicos.map(m => `<label><input type="checkbox" name="quedan" value="${m}" checked>${esc(musico(m).nombre)}</label>`).join('')}</div>
+            <button type="submit" class="ancho">Agregar hora extra</button></form></details></div></section>
+        <section><div class="fila encabezado"><h2>Cobro al cliente</h2></div><div class="carta">
+          ${fila('Total', dinero(total(e)))}${cobrado(e) ? fila('Anticipo', '– ' + dinero(cobrado(e))) : ''}${e.liquidado ? fila('Saldo pagado', '– ' + dinero(e.liquidado)) : ''}
+          ${fila(saldo < 0 ? 'Pagó de más' : 'Saldo', dinero(Math.abs(saldo)), 'total')}
+          ${saldo > 0 ? `<button type="button" class="sec ancho" data-liquidar="1" data-id="${e.id}">${icono('check')} Cliente pagó ${dinero(saldo)}</button>`
+            : `<div class="fila">${et('Liquidado', 'ok', 'circle-check')}${e.liquidado ? `<button type="button" class="enlace" data-liquidar="0" data-id="${e.id}">Deshacer</button>` : ''}</div>`}</div></section>
+      </div><div>
+        <section><div class="fila encabezado"><h2>Pago a músicos</h2>${deben.length > 1 ? `<button type="button" class="enlace" data-pagar-todos data-id="${e.id}">Marcar todos</button>` : ''}</div>
+          <div class="carta pagos">${e.musicos.map(m => { const falta = faltaPagar(e, m); return `<label class="fila"><span><input type="checkbox" data-pagar="${m}" data-id="${e.id}" ${falta <= 0 ? 'checked' : ''}>${esc(musico(m).nombre)}
+              <span class="suave">${horasDe(e, m)} h${falta > 0 && e.pagados[m] ? ` · falta ${dinero(falta)}` : ''}</span></span><b>${dinero(pagoDe(e, m))}</b></label>`; }).join('')}
+            ${fila('Por pagar', dinero(deben.reduce((n, m) => n + faltaPagar(e, m), 0)), 'total')}</div></section>
+        <div class="carta">${fila('A la caja', dinero(aCaja(e)), 'total ' + (aCaja(e) < 0 ? 'mal' : 'ok'))}</div>
+        ${listo ? '' : `<button type="button" class="ancho" data-finalizar="${e.id}">${icono('flag-checkered')} Finalizar evento</button>`}
+      </div></div>`;
+  },
+  evento(id){
+    const anulado = eventos.find(x => x.id === Number(id) && !vivo(x));
+    if (anulado && $('#rol').value !== 'musico') return `<h1>${esc(anulado.tipo)} · ${esc(anulado.cliente)}</h1>${etiquetas(anulado)}
+      <div class="partes" style="margin-top:12px"><div>${seccionDatos(anulado)}</div><div><section><div class="fila encabezado"><h2>Cancelación</h2></div><div class="carta">
+        ${anulado.anticipoEstado === 'pagado' ? fila('Anticipo recibido', dinero(anulado.anticipo)) + fila('Devuelto al cliente', dinero(anulado.devuelto || 0)) + fila('Queda en caja', dinero(anulado.anticipo - (anulado.devuelto || 0)), 'total') : '<div>Sin anticipo recibido.</div>'}
+        ${anulado.nota ? `<p class="suave lineas">${esc(anulado.nota)}</p>` : ''}</div></section></div></div>${accionesEvento(anulado)}`;
+    const ajeno = ajenos.find(x => x.id === Number(id));
+    if (ajeno) return hojaAjena(ajeno);
+    const e = eventos.find(x => x.id === Number(id));
+    if (!e) return '<h1>Evento no encontrado</h1>';
+    if ($('#rol').value === 'musico') return hoja(e);
+    const nombres = {si:'<span class="ok">Confirmó</span>', no:'<span class="mal">No puede</span>'};
+    const revision = e.publicado ? (ultimoPublicado === e.id ? `<div class="carta ok-banner">${icono('circle-check')}<div class="texto"><b>Evento publicado.</b>
+        <div class="suave">Envía el detalle al grupo para que confirmen asistencia.</div></div>
+        <a class="boton verde" href="${esc(whatsappEvento(e))}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Enviar al grupo</a></div>` : '')
+      : `<div class="carta revision"><div><b>${e.pendientes?.length ? 'Borrador incompleto' : 'Revisa el detalle'}</b>
+        <div class="suave">${e.pendientes?.length ? `Faltan: ${esc(e.pendientes.join(', '))}.` : 'Así quedará el evento. Aún no está publicado ni se ha avisado a nadie.'}</div></div>
+        <button data-publicar="${e.id}" ${e.pendientes?.length ? 'disabled' : ''}>Publicar</button></div>`;
+    const guardado = ultimoEditado === e.id ? `<div class="carta ok-banner">${icono('circle-check')}<div class="texto"><b>Cambios guardados.</b>${e.publicado ? ' <span class="suave">Se avisó a los músicos de los cambios.</span>' : ''}</div></div>` : '';
+    return `<h1>${esc(e.tipo)} · ${esc(e.cliente)}</h1>${etiquetas(e)}${guardado}${revision}
+      <div class="enviar">${cerrado(e) ? `<a class="boton" href="#finalizar-${e.id}">${icono('flag-checkered')} ${e.estado === 'Realizado' ? 'Ver pagos' : 'Finalizar evento'}</a></div>` : `${e.estado === 'Confirmado' && e.publicado && e.fecha === HOY ? `<a class="boton" href="#finalizar-${e.id}">${icono('flag-checkered')} Finalizar evento</a>` : ''}${e.publicado && ultimoPublicado !== e.id ? `<a class="boton verde" href="${esc(whatsappEvento(e))}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Enviar por WhatsApp</a>` : ''}
+        <button type="button" class="sec" data-contrato>${icono('file-arrow-down')} Descargar contrato</button></div>`}
+      ${e.faltan?.length ? `<div class="carta alerta aviso">${icono('triangle-exclamation')}<div><b>Puestos vacantes:</b> ${esc(e.faltan.join(', '))}</div></div>` : ''}
+      <div class="partes" style="margin-top:12px"><div>${seccionDatos(e)}
+      ${seccionCobro(e)}</div>
+      <div>${seccionMusicos(e)}
+      <section><h2>Reparto (solo administrador)</h2><div class="carta">
+        ${fila('Total del evento', dinero(total(e)))}${fila('Sueldos de músicos', '– ' + dinero(nomina(e)))}
+        ${fila('Cuota por administrar', '– ' + dinero(e.admin))}${fila('Logística y traslado', '– ' + dinero(logistica(e)))}${e.otros ? fila('Otros gastos', '– ' + dinero(e.otros)) : ''}
+        ${fila('A la caja', dinero(aCaja(e)), 'total ' + (aCaja(e) < 0 ? 'mal' : 'ok'))}</div></section></div></div>${accionesEvento(e)}`;
+  },
+
+  perfil(){
+    const admin = $('#rol').value === 'admin', yo = musico(admin ? 'diego' : YO);
+    const datos = `<h2>Mis datos <span class="estado" role="status"></span></h2>
+      <div class="dos"><label>Nombre<input name="nombre" value="${esc(yo.nombre.replace(' (tú)', ''))}" required></label>
+      <label>Teléfono<input type="tel" name="tel" value="${esc(yo.tel)}" required></label></div>
+      ${admin ? `<label>Nombre de tu agrupación<input name="grupo" value="${esc(config.grupo)}" required></label>
+      ${campoEstado(estadoGrupo(adminActivo))}<div class="aviso-nombre" role="status">${avisoNombre(config.grupo, estadoGrupo(adminActivo), adminActivo)}</div>` : ''}
+      ${campoInstrumento(admin ? '' : 'required').replace('name="inst"', `name="inst" value="${esc(yo.inst)}"`)}`;
+    if (!admin) return `<h1>Perfil</h1><form id="mis-datos" class="carta" data-sec="datos">${datos}</form>`;
+    const num = (nombre, valor, etiqueta, atributos='required') => `<label>${etiqueta}<input type="number" name="${nombre}" min="1" value="${valor ?? ''}" ${atributos}></label>`;
+    return `<h1>Perfil</h1><p class="suave">${esc(config.grupo)}</p>
+      <div class="chips-perfil" role="navigation" aria-label="Secciones del perfil">${[['datos','user','Datos'],['formatos','people-group','Formatos'],['cobro','hand-holding-dollar','Cobro'],['admin','briefcase','Admin'],['mensajes','brands fa-whatsapp','WhatsApp']].map(([k, i, t]) =>
+        `<button type="button" class="sec" data-ir-perfil="${k}">${i.includes('brands') ? `<i class="fa-${i}" aria-hidden="true"></i>` : icono(i)} ${t}</button>`).join('')}</div>
+      <div id="guardado" role="status"></div>
+      <form id="config"><div class="columnas">
+      <div><section class="carta" data-sec="datos">${datos}</section>
+        <section class="carta" data-sec="formatos"><h2>Agrupaciones que administro <span class="estado" role="status"></span></h2>
+          <div class="filas">${grupos.filter(g => g.rol === 'admin').map(g => `<div class="fila-grupo">
+            <span class="avatar">${esc(nombreGrupo(g.id)[0])}</span>
+            <span class="quien"><b>${esc(nombreGrupo(g.id))}</b><span class="suave">${nombresTipos(g) || 'Elige un formato'}</span></span>
+            ${g.id === adminActivo ? et('Abierta', 'ok', 'circle-check') : `<button type="button" class="sec mini" data-abrir-grupo="${g.id}">Abrir</button>`}</div>`).join('')}</div>
+          <h3>Formatos de «${esc(config.grupo)}»</h3>
+          ${mosaicosTipo(config.tipos)}
+          <div class="mal" role="alert" id="error-tipos"></div>
+          <a href="#grupos">+ Crear otra agrupación</a></section>
+      </div>
+      <div>
+        <section class="carta" data-sec="cobro"><h2>Cobro al cliente <span class="estado" role="status"></span></h2>
+          <div class="modo" role="radiogroup" aria-label="Forma de cobro">${[['hora','Por hora'], ['evento','Por evento']].map(([v, texto]) =>
+            `<label><input type="radio" name="modo" value="${v}" ${config.modo === v ? 'checked' : ''}>${texto}</label>`).join('')}</div>
+          <fieldset data-modo="hora" ${config.modo === 'hora' ? '' : 'hidden disabled'}>
+            ${num('precioHora', config.precioHora, 'Precio por hora', 'required data-sigue="extraHora"')}</fieldset>
+          <fieldset data-modo="evento" class="dos" ${config.modo === 'evento' ? '' : 'hidden disabled'}>
+            ${num('precioEvento', config.precioEvento, 'Precio por evento')}${num('horasEvento', config.horasEvento, 'Horas que incluye', 'step="0.5" required')}</fieldset>
+          ${num('extraHora', precioExtra(), 'Precio de la hora extra', config.extraHora ? 'data-manual="1"' : '')}
+</section>
+        <section class="carta" data-sec="admin"><h2>Administración <span class="estado" role="status"></span></h2>${num('cuotaAdmin', config.cuotaAdmin, 'Tu cuota por administrar (por evento)')}</section>
+        <div class="lista"><a class="renglon" href="#musicos"><span class="quien"><b>Músicos y sueldos</b><span class="suave">${activos().length} músicos · ${dePlanta.length} de planta</span></span>${icono('chevron-right')}</a></div>
+      </div></div>
+      <section class="carta mensajes" data-sec="mensajes"><h2>Mensaje de WhatsApp <span class="estado" role="status"></span></h2>
+        <p class="suave">${icono('shield-halved')} Sin precios ni pagos</p>
+        <div class="dos-col">
+          <div>
+            <label>Al grupo y detalle del evento<textarea name="msgGrupo" rows="7" data-msg>${esc(plantilla('grupo'))}</textarea></label>
+            <label>Invitación a un músico<textarea name="msgMusico" rows="6" data-msg>${esc(plantilla('musico'))}</textarea></label></div>
+          <div>
+            <div class="suave">Toca una variable para insertarla donde está el cursor:</div>
+            <div class="filtros variables">${variablesMensaje.map(([v, t]) => `<button type="button" class="sec" data-variable="{${v}}">${t}</button>`).join('')}</div>
+            <h3>Vista previa</h3><pre id="vista-msg" class="vista-msg"></pre></div></div>
+        <button type="button" class="sec" data-restablecer-msg>Restablecer mensajes</button></section>
+      </form>`;
+  },
+
+  grupos(){
+    const fila_ = g => {
+      const d = datosDe(g), propios = d?.eventos || [];
+      const suyos = g.rol === 'admin' ? propios : ajenos.filter(e => e.grupo === g.id);
+      const prox = [...suyos].sort((a, b) => a.fecha.localeCompare(b.fecha)).find(e => vivo(e) && e.fecha >= HOY);
+      const pendientes = g.id === 'banda' ? suyos.filter(e => !e.asistencia.diego).length : 0;
+      const sinAnticipo = g.rol === 'admin' ? propios.filter(e => e.anticipoEstado === 'pendiente').length : 0;
+      const inst = g.rol === 'admin' ? musico('diego').inst : g.inst;
+      const rol = g.rol === 'admin' ? `Administrador${nombresTipos(g) ? ' · ' + nombresTipos(g) : ''}` : 'Músico';
+      return `<button type="button" class="renglon" data-grupo="${g.id}" ${activo === g.id ? 'aria-current="true"' : ''}>
+        <span class="avatar">${esc(nombreGrupo(g.id)[0])}</span><span class="quien"><b>${esc(nombreGrupo(g.id))}</b>
+        <span class="suave">${[rol, esc(inst || '')].filter(Boolean).join(' · ')}</span>
+        <span class="suave">${prox ? 'Próximo: ' + fecha(prox.fecha) : 'Sin eventos'}</span>
+        ${pendientes ? et(pendientes + ' por confirmar', 'aviso', 'clock') : ''}${sinAnticipo ? et(sinAnticipo + ' anticipo pendiente', 'aviso', 'circle-exclamation') : ''}</span>
+        ${activo === g.id ? icono('check') : icono('chevron-right')}</button>`;
+    };
+    return `<h1>Mis agrupaciones</h1>
+      ${invitacion ? `<div class="carta"><b>${esc(invitacion)}</b> te invitó como músico.
+        <div class="pie-ficha"><button type="button" data-invitacion="si">Aceptar</button><button type="button" class="sec" data-invitacion="no">Rechazar</button></div></div>` : ''}
+      <div class="lista">${grupos.map(fila_).join('')}</div>
+      <div id="nota-grupo" class="suave" role="status"></div>
+      <details class="lista"><summary class="renglon nuevo-musico">${icono('plus')} Crear agrupación</summary>
+        <form id="grupo-nuevo" class="ficha">
+          <label>Nombre de la agrupación<input name="nombre" required></label>
+          ${campoEstado('')}<div class="aviso-nombre" role="status"></div>
+          <h3>Formatos de la agrupación</h3>${mosaicosTipo()}
+          <p class="suave">Serás su administrador.</p>
+          <div class="mal" role="alert"></div>
+          <button type="submit">Crear</button></form></details>`;
+  },
+
+  musicos(){
+    if (!config.tipos.length) return bloqueo('Músicos', pasosConfig().slice(0, 1));
+    const {puestos, total, cubiertos} = alineacionBase();
+    const suplentes = activos().filter(m => !dePlanta.includes(m.id));
+    const faltan = total - cubiertos;
+    const pend = solicitudes.filter(x => x.grupo === adminActivo && x.situacion === 'pendiente');
+    const filaSolicitud = x => `<form class="renglon solicitud" data-solicitud="${x.id}" novalidate><span class="avatar">${esc(x.nombre[0])}</span>
+      <span class="quien"><b>${esc(x.nombre)}</b><span class="suave">${esc(x.inst)}${x.edo ? ' · ' + esc(x.edo) : ''} · ${esc(x.tel)}</span></span>
+      <input type="number" name="tarifa" min="1" placeholder="$ por hora" aria-label="Sueldo por hora de ${esc(x.nombre)}">
+      <button type="submit">Aprobar</button><button type="button" class="enlace" data-rechazar-solicitud>Rechazar</button>
+      <div class="mal" role="alert"></div></form>`;
+    return `<div class="g12">
+      ${pend.length ? `<div class="c12"><h2>Solicitudes para unirse ${et(pend.length, 'aviso', 'user-clock')}</h2><div class="lista">${pend.map(filaSolicitud).join('')}</div></div>` : ''}
+      <div class="c12 fila"><h1>Músicos</h1>
+        <div class="acciones-top"><button type="button" data-abrir-musico>${icono('user-plus')} Agregar músico</button>
+          <button type="button" class="sec" data-abrir-instrumento>${icono('plus')} Agregar instrumento</button></div></div>
+      <div class="c12">${config.tipos.length > 1 ? `<div class="filtros" aria-label="Formato">${config.tipos.map(t => `<button type="button" class="${config.formato === t ? '' : 'sec'}" data-formato="${t}" aria-pressed="${config.formato === t}">${tipos[t].nombre}</button>`).join('')}</div>` : ''}
+        <div class="suave">${nombresTipos({id:adminActivo})} · <a href="#perfil">Cambiar formatos</a></div>
+        <div class="avance"><div class="fila"><b>Alineación</b><span>${cubiertos} de ${total} de planta</span></div>
+          <progress max="${total || 1}" value="${cubiertos}"></progress>
+          <div class="${faltan ? 'aviso' : 'ok'}">${!total ? 'Agrega los instrumentos de tu grupo.' : faltan ? `Faltan ${faltan} por asignar.` : 'Alineación completa'}</div></div></div>
+      ${puestos.map(x => `<div class="lista puesto">
+        <div class="cabeza"><span class="quien"><b>${esc(x.inst)}</b><span class="suave">${x.planta.length} de ${x.cupo}</span></span>
+          <button type="button" class="sec mini" data-puesto="-1" data-inst="${esc(x.inst)}" ${x.cupo > x.planta.length ? '' : 'disabled title="Primero quita a alguien de planta"'} aria-label="Quitar un lugar de ${esc(x.inst)}">−</button>
+          <button type="button" class="sec mini" data-puesto="1" data-inst="${esc(x.inst)}" aria-label="Agregar un lugar de ${esc(x.inst)}">+</button>
+          <button type="button" class="sec mini peligro" data-quitar-seccion="${esc(x.inst)}" aria-label="Quitar ${esc(x.inst)} de la alineación" title="Quitar ${esc(x.inst)}">${icono('trash')}</button></div>
+        <div class="baja carta alerta" hidden><div><b>¿Quitar ${esc(x.inst)} de la alineación?</b>
+          <div class="suave">${x.planta.map(m => esc(m.nombre.replace(' (tú)', ''))).join(', ')} pasará${x.planta.length === 1 ? '' : 'n'} a suplentes. No se elimina a nadie de tu lista.</div>
+          <button type="button" class="rojo" data-confirmar-quitar="${esc(x.inst)}">Sí, quitar</button>
+          <button type="button" class="sec" data-cancelar-baja>Cancelar</button></div></div>
+        ${x.planta.map(fichaMusico).join('')}
+        ${x.cupo > x.planta.length ? `<button type="button" class="renglon vacio" data-asignar="${esc(x.inst)}"><span class="avatar">+</span><span class="quien"><b>${x.cupo - x.planta.length === 1 ? '1 vacante' : `${x.cupo - x.planta.length} vacantes`}</b><span class="suave">Asignar músico</span></span>${icono('chevron-right')}</button>` : ''}
+      </div>`).join('')}
+      <div class="c12"><h2>Suplentes</h2>
+        <div class="lista">${suplentes.map(fichaMusico).join('') || '<div class="renglon suave">Sin suplentes.</div>'}</div></div></div>`;
+  },
+
+  mis(){
+    if (sinGrupo) {
+      const mias = solicitudes.filter(x => x.suya), nombreDe = x => directorio().find(g => g.id === x.grupo)?.nombre || '';
+      const marca = x => x.situacion === 'pendiente' ? et('Esperando aprobación', 'aviso', 'clock') : x.situacion === 'rechazada' ? et('No aceptada', 'mal', 'circle-xmark') : et('Aprobada', 'ok', 'circle-check');
+      const lugar = x => directorio().find(g => g.id === x.grupo)?.estado;
+      return `<h1>Mis eventos</h1><form id="buscar-grupo" class="carta sin-grupo" novalidate>
+        <h2>${icono('users')} Sin agrupación</h2>
+        ${mias.length ? `<div class="lista">${mias.map(x => `<div class="renglon"><span class="quien"><b>${esc(nombreDe(x))}</b><span class="suave">${esc(lugar(x) || '')}</span></span>${marca(x)}</div>`).join('')}</div>` : ''}
+        ${campoAgrupacion(true, sesionMusico.edo).replace('Estado (opcional)', 'Estado').replace('Tu agrupación (opcional)', 'Agrupación')}
+        <div class="mal" role="alert"></div><button type="submit">${icono('paper-plane')} Solicitar unirme</button>
+        <p class="suave">También puede agregarte tu administrador con tu teléfono.</p></form>`;
+    }
+    const mios = YO === 'nuevo' ? eventos.filter(e => e.publicado && e.musicos.includes(YO)) : deTodos(eventos.filter(e => e.publicado && e.musicos.includes(YO)));
+    const futuros = mios.filter(e => vivo(e) && e.fecha >= HOY), proximo = futuros.find(e => e.asistencia[YO] !== 'no'), pend = futuros.filter(e => !e.asistencia[YO]);
+    // Lo pendiente vive en un desplegable flotante: por más que crezca, no empuja el calendario
+    const cruces = choques(), nCruces = cruces.split('class="carta alerta').length - 1;
+    const campana = `<details class="avisos-musico" ${avisosAbiertos ? 'open' : ''}>
+      <summary aria-label="Notificaciones: ${nCruces} choques, ${pend.length} por confirmar">${icono('bell')}${pend.length || nCruces ? `<span class="globo ${nCruces ? 'rojo' : ''}">${pend.length || '!'}</span>` : ''}</summary>
+      <div class="panel">${cruces}<b>Por confirmar</b>${pend.map(e => `<div class="pend-fila"><a href="#evento-${e.id}"><b>${esc(e.tipo)}</b><span class="suave">${fechaCorta(e.fecha)} · ${e.inicio}</span></a>
+        ${enChoque(e) ? et('Choque', 'mal', 'triangle-exclamation') : botonesAsistencia(e)}</div>`).join('') || '<div class="suave">Nada pendiente.</div>'}</div></details>`;
+    const resumen = proximo && vistaAgenda === 'calendario' ? `<a class="carta proximo" ${porResponder(proximo) ? `data-decidir="${proximo.id}" aria-haspopup="dialog"` : ''} href="#evento-${proximo.id}"><span class="suave">Tu próximo evento</span>
+        <b>${esc(proximo.tipo)}</b><span>${icono('calendar-day')} ${fechaCorta(proximo.fecha)} · ${proximo.inicio}</span>
+        <span class="suave">${icono('location-dot')} ${esc(proximo.lugar)}</span>
+        <span>Tu pago: ${dinero(proximo.grupo ? proximo.pago : pagoDe(proximo, YO))}</span>${marcaMia(proximo)}</a>` : '';
+    return `<div class="fila"><h1>Mis eventos</h1><div class="cabecera-mis">${campana}${selectorVista()}</div></div>${resumen}${filtroGrupos()}
+      ${vistaAgenda === 'lista' ? `<div class="rejilla">${mios.map(deMusico.tarjeta).join('')}</div>` : calendario(mios, deMusico)}`;
+  },
+
+  login(){
+    return acceso('Inicia sesión', '', `${botonGoogle('login')}
+      <div class="separador">o</div>
+      <label>Correo o teléfono<input name="usuario" autocomplete="username" autocapitalize="none" placeholder="correo@ejemplo.com o 55 0000 0000"></label>
+      <label>Contraseña<input type="password" name="clave" autocomplete="current-password"></label>
+      <div class="mal" role="alert"></div>
+      <button type="submit" class="ancho">Entrar</button>`,
+      `¿No tienes cuenta? <a href="#registro">Regístrate</a><br><a class="suave" href="#invitacion">Ver ejemplo de invitación</a>`);
+  },
+
+  // Lo que ve un músico al abrir el enlace que le mandó su administrador
+  invitacion(){
+    const m = musico('raul');
+    return acceso('Te invitaron', `${esc(nombreGrupo('versatil'))} te agregó como ${esc(m.inst.toLowerCase())}.`,
+      `<p><b>${esc(m.nombre)}</b><span class="suave"> · ${esc(m.tel)}</span></p>${botonGoogle('invitacion')}`,
+      '¿No eres tú? <a href="#registro">Crea tu cuenta</a>');
+  },
+
+  registro(){
+    rolNuevo = 'admin';
+    const opcion = (rol, ico, titulo, texto) => `<button type="button" class="opcion" data-elegir-rol="${rol}">
+      ${icono(ico)}<span><b>${titulo}</b><span class="suave">${texto}</span></span>${icono('chevron-right')}</button>`;
+    return acceso('Crea tu cuenta', 'Primero dinos cómo vas a usar la app.', `
+      <h2 id="titulo-rol"></h2>
+      <div class="con-clave">${botonGoogle('registro')}<div class="separador">o</div></div>
+      <p class="cuenta-google" hidden><i class="fa-brands fa-google" aria-hidden="true"></i> alex@example.com</p>
+      <label>Nombre<input name="nombre" autocomplete="name" placeholder="Tu nombre"></label>
+      <label>Teléfono<input type="tel" name="tel" autocomplete="tel" placeholder="55 0000 0000"></label>
+      <div class="con-clave"><label>Correo (opcional)<input type="email" name="correo" autocomplete="email" autocapitalize="none" placeholder="correo@ejemplo.com"></label>
+        <label>Contraseña<input type="password" name="clave" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label></div>
+      <label class="solo-admin">Nombre de tu agrupación<input name="grupo" placeholder="Ej. Grupo versátil"></label>
+      ${campoEstado('')}<div class="aviso-nombre solo-admin" role="status"></div>
+      <div class="solo-musico" hidden>${campoAgrupacion()}</div>
+      <label class="solo-admin"><input type="checkbox" name="toca">Toco un instrumento</label>
+      <div class="instrumento">${campoInstrumento()}</div>
+      <div class="mal" role="alert"></div>
+      <button type="submit" class="ancho">Registrarme</button>
+      <button type="button" class="sec ancho" data-cambiar-rol>Cambiar rol</button>`,
+      '¿Ya tienes cuenta? <a href="#login">Inicia sesión</a>',
+      `<div class="paso-rol">${opcion('musico', 'guitar', 'Soy músico', 'Veo mis eventos, horarios, ropa y mi pago.')}
+        ${opcion('admin', 'clipboard-list', 'Soy administrador', 'Organizo la agrupación: eventos, músicos y pagos.')}</div>`);
+  }
+};
+
+// En el prototipo no se conecta con Google: el botón simula que la cuenta ya se autorizó
+const botonGoogle = paso => `<button type="button" class="sec ancho google" data-google="${paso}"><i class="fa-brands fa-google" aria-hidden="true"></i> Continuar con Google</button>`;
+// Marco común de las pantallas de acceso
+function acceso(titulo, texto, campos, pie, antes=''){
+  return `<div class="acceso">
+    <span class="logo">${icono('music')}</span><div class="marca-acceso">Ensamble</div><h1>${titulo}</h1>${texto ? `<p class="suave">${texto}</p>` : ''}
+    ${antes}<form class="carta paso-datos" ${antes ? 'hidden' : ''}>${campos}</form>
+    <p class="pie">${pie}</p></div>`;
+}
+
+function hoja(e){
+  if (!e.publicado || !e.musicos.includes(YO)) return '<h1>Sin acceso a este evento</h1>';
+  const extra = horasDe(e, YO) - e.horas, traslado = e.traslado[YO] || 0;
+  const dato = (a, b) => `<div class="dato"><span class="suave">${a}</span><b>${b}</b></div>`;
+  return `<h1>Hoja del evento</h1><div class="partes"><div>
+    <section class="carta" style="border-top:4px solid var(--acento)"><b class="suave">${fecha(e.fecha).toUpperCase()}</b>
+      <h1>${esc(e.tipo)}</h1><div class="fila"><span>${icono('location-dot')} ${esc(e.lugar)}</span>
+      <a class="boton sec mini" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.lugar)}" target="_blank" rel="noopener">${icono('map-location-dot')} Ver mapa</a></div></section>
+    <section class="carta"><h2>Horario</h2><div class="tres">${dato('Llegada', e.llegada)}${dato('Inicio', e.inicio)}${dato('Duración', (e.horas + extra) + ' h')}</div>
+      ${extra ? `<div class="suave">${e.horas} h contratadas + ${extra} h extra</div>` : ''}
+      <div class="fila"><span>${icono('shirt')} Ropa</span><b class="lineas">${esc(e.ropa)}</b></div></section>
+    </div><div>
+    ${vivo(e) ? '' : `<div class="carta">${etiquetas(e)} Este evento se canceló.</div>`}
+    <section class="carta" ${vivo(e) ? '' : 'hidden'}><div class="fila"><h2>Tu pago</h2>${faltaPagar(e, YO) <= 0 ? et('Pagado', 'ok', 'circle-check') : et('Pendiente', 'aviso', 'clock')}</div>
+      ${fila('Sueldo', dinero(sueldo(e, YO)))}${traslado ? fila('Transporte (auto particular)', dinero(traslado)) : ''}
+      <div class="fila total"><span>Total</span><span class="grande">${dinero(pagoDe(e, YO))}</span></div></section>
+    ${cerrado(e) || !vivo(e) ? '' : asistencia(e)}
+    <button class="sec ancho" data-reclamo>${icono('flag')} Hacer un reclamo</button>
+    </div></div>`;
+}
+
+// El total sale de horas × precio por hora; cambiar cualquiera de los dos lo recalcula
+function cotizar(f, campo){
+  if (config.modo === 'evento') {  // el paquete tiene precio fijo; las horas no lo cambian solas
+    if (!campo) f.precio.value = config.precioEvento;
+    $('#nota-precio').textContent = `Por evento: ${dinero(config.precioEvento)} incluye ${config.horasEvento} h.`
+      + (Number(f.horas.value) === config.horasEvento ? '' : ' Cambiaste las horas: revisa el precio.');
+  } else {
+  const calculado = Math.round(Number(f.horas.value) * Number(f.precioHora.value));
+  if (campo !== 'precio') f.precio.value = calculado || '';
+  const horas = `${Number(f.horas.value)} h × ${dinero(Number(f.precioHora.value))}`;
+  $('#nota-precio').textContent = !calculado ? '' : Number(f.precio.value) === calculado
+    ? `${horas} = ${dinero(calculado)}` : `Precio ajustado a mano. ${horas} serían ${dinero(calculado)}.`;
+  }
+  if (!f.dataset.manual) f.anticipo.value = f.confianza.checked ? 0 : f.precio.value ? Math.round(f.precio.value * 0.2) : '';
+}
+
+// Del precio final se restan músicos, administración, logística y otros; lo que queda va a la caja
+function desglosar(f){
+  const precio = Number(f.precio.value), horas = Number(f.horas.value);
+  const marcados = [...f.querySelectorAll('[name=musicos]:checked')].map(c => musico(c.value));
+  const sueldos = marcados.reduce((s, m) => s + m.tarifa * horas, 0);
+  const caja = precio - sueldos - config.cuotaAdmin - Number(f.logistica.value) - Number(f.otros.value);
+  $('#desglose-ingreso').innerHTML = fila(`Precio final (${horas} h)`, dinero(precio), 'total')
+    + fila(`Músicos asignados (${marcados.length})`, '– ' + dinero(sueldos)) + fila('Cuota por administrar', '– ' + dinero(config.cuotaAdmin));
+  $('#desglose-saldo').innerHTML = !precio ? '<div class="suave">Escribe el precio final para ver lo que queda.</div>'
+    : fila('A la caja', (caja < 0 ? '– ' : '') + dinero(Math.abs(caja)), 'total ' + (caja < 0 ? 'mal' : 'ok'))
+      + (caja < 0 ? '<div class="mal">El precio no cubre los costos.</div>' : '');
+}
+['input', 'change'].forEach(tipo => addEventListener(tipo, ev => {
+  if (ev.target.form?.id === 'alta') desglosar(ev.target.form);
+}));
+
+function pintar(){
+  const rol = $('#rol').value;
+  const menu = rol === 'admin'
+    ? [['inicio','Inicio','house'], ['agenda','Agenda','calendar-days'], ['nuevo','Nuevo','circle-plus'], ['musicos','Músicos','users'], ['perfil','Perfil','circle-user']]
+    : [['mis','Mis eventos','calendar-check'], ['perfil','Perfil','circle-user']];
+  let [nombre, id] = location.hash.slice(1).split('-');
+  if (nombre === 'evento' && id?.includes('~')) {  // evento de otra agrupación que administro: se abre esa agrupación
+    const [gid, real] = id.split('~');
+    entrarGrupo(gid, 'admin'); id = real; history.replaceState(null, '', '#evento-' + real);
+  }
+  const acceder = ['login','registro','invitacion'];
+  const permitidas = menu.map(m => m[0]).concat('evento', 'grupos', acceder, rol === 'admin' ? 'finalizar' : []);
+  if (!nombre) nombre = 'login';  // sin ruta, el sitio abre en el inicio de sesión
+  if (!permitidas.includes(nombre)) nombre = menu[0][0];
+  document.body.classList.toggle('publico', acceder.includes(nombre));
+  if (nombre !== 'evento') { ultimoPublicado = null; ultimoEditado = null; editando = null; }
+  $('#vista').innerHTML = vistas[nombre](id);
+  vistaMensaje();
+  $('.grupo-actual').innerHTML = `${esc(sinGrupo && rol === 'musico' ? 'Sin agrupación' : nombreGrupo(activo))} ${icono('chevron-down')}`;
+  $('.grupo-actual').hidden = rol === 'musico' && nombre === 'mis';  // ahí ya están los filtros por agrupación (o no hay agrupación)
+  if ($('#alta')) { revisarMusicos($('#alta')); cotizar($('#alta')); desglosar($('#alta')); progresoAlta($('#alta')); }
+  if ($('#editar-musicos')) revisarMusicos($('#editar-musicos'));
+  $('#menu').innerHTML = menu.map(([h, t, i]) => `<a href="#${h}" class="${h === nombre ? 'activo' : ''} ${h === 'perfil' ? 'aparte' : ''}">${icono(i)}<span>${t}</span></a>`).join('')
+    + `<a href="#login" class="salir">${icono('right-from-bracket')}<span class="largo">Cerrar sesión</span><span class="corto">Salir</span></a>`;
+}
+
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.name === 'horas' && t.form.id === 'extra') t.form.precio.value = t.value === '0.5' ? '' : precioExtra() ?? '';
+  if (t.id === 'que-anticipo') $('#monto-devuelto').hidden = t.value !== 'devolver';
+  if (t.name === 'toca') $('.instrumento').hidden = !t.checked;
+  else if (t.id === 'todos') {
+    t.form.querySelectorAll('[name=musicos]').forEach(c => { if (dePlanta.includes(c.value)) c.checked = t.checked; });
+  } else if (t.name === 'musicos') {
+    $('#todos').checked = [...t.form.querySelectorAll('[name=musicos]')].every(c => c.checked || !dePlanta.includes(c.value));
+  }
+  if (t.name === 'formato') config.formato = t.value;
+  if (t.name === 'musicos' || t.id === 'todos' || t.name === 'formato') revisarMusicos(t.form);
+});
+
+addEventListener('hashchange', () => { pintar(); scrollTo(0, 0); });
+$('#rol').addEventListener('change', () => { location.hash = $('#rol').value === 'admin' ? 'inicio' : 'mis'; pintar(); });
+
+document.addEventListener('input', ev => {
+  const f = ev.target.form;
+  if (!f || f.id !== 'alta') return;
+  const campo = ev.target.name, antes = f.confianza.checked;
+  if (campo === 'cliente') sugerir(f);
+  if (campo === 'cliente') f.confianza.checked = !!clientes[f.cliente.value];
+  if (campo === 'anticipo') f.dataset.manual = '1';  // lo escrito a mano no se recalcula con el precio
+  const cambioConfianza = campo === 'confianza' || antes !== f.confianza.checked;
+  if (cambioConfianza) delete f.dataset.manual;
+  if (['horas','precioHora','precio'].includes(campo)) cotizar(f, campo);
+  if (cambioConfianza || (campo === 'precio' && !f.dataset.manual)) {
+    f.anticipo.value = f.confianza.checked ? 0 : f.precio.value ? Math.round(f.precio.value * 0.2) : '';
+    $('#nota-anticipo').textContent = f.confianza.checked
+      ? 'Cliente de confianza: opcional' : '20 % del precio';
+  }
+  invitaciones(f);
+  if (ev.target.name === 'fecha') {
+    const otro = eventos.concat(ajenos).find(e => e.fecha === f.fecha.value);
+    $('#choque').innerHTML = !f.fecha.value ? '' : otro
+      ? `<span class="aviso">Ya tienes ${esc(otro.tipo)}${otro.grupo ? ' con ' + esc(nombreGrupo(otro.grupo)) : ''} ese día a las ${otro.inicio}.</span>`
+      : '<span class="ok">Fecha libre</span>';
+  }
+});
+
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.dataset.sigue) {
+    const extra = t.form.elements[t.dataset.sigue];
+    if (!extra.dataset.manual) extra.value = t.value;
+  } else if (t.name === 'extra' || t.name === 'extraHora') t.value ? t.dataset.manual = '1' : delete t.dataset.manual;
+});
+
+// Al cambiar la forma de cobro o el paquete, la hora extra sigue al nuevo precio por hora
+['input', 'change'].forEach(tipo => document.addEventListener(tipo, ev => {
+  const t = ev.target, f = t.form;
+  if (f?.id !== 'config' || !['modo','precioEvento','horasEvento'].includes(t.name)) return;
+  const modo = f.elements.modo.value;
+  f.querySelectorAll('[data-modo]').forEach(x => x.hidden = x.disabled = x.dataset.modo !== modo);
+  if (f.extraHora.dataset.manual) return;
+  const horas = Number(f.horasEvento.value);
+  f.extraHora.value = modo === 'hora' ? f.precioHora.value : horas ? Math.round(f.precioEvento.value / horas) || '' : '';
+}));
+
+// Las sugerencias se abren al entrar al campo y se cierran al salir de él o con Escape
+document.addEventListener('focusin', ev => {
+  cerrarSugerencias(ev.target);
+  if (ev.target.name === 'cliente') sugerir(ev.target.form);
+  if (ev.target.name === 'inst') sugerirInstrumento(ev.target);
+  if (ev.target.name === 'agrupacion') buscarAgrupacion(ev.target);
+});
+document.addEventListener('change', ev => { if (ev.target.name === 'estado' && ev.target.form?.agrupacion) buscarAgrupacion(ev.target.form.agrupacion); });
+document.addEventListener('input', ev => {
+  if (ev.target.name === 'inst') sugerirInstrumento(ev.target);
+  if (ev.target.name === 'agrupacion') buscarAgrupacion(ev.target);
+  if (ev.target.name === 'buscarSuplente') listarSuplentes();
+});
+document.addEventListener('pointerdown', ev => cerrarSugerencias(ev.target));
+// Notificaciones del músico: se recuerda si están abiertas y se cierran al tocar fuera o con Escape
+const cerrarAvisos = () => { avisosAbiertos = false; const d = document.querySelector('.avisos-musico'); if (d) d.open = false; };
+document.addEventListener('toggle', ev => { if (ev.target.matches?.('.avisos-musico')) avisosAbiertos = ev.target.open; }, true);
+document.addEventListener('pointerdown', ev => { if (!ev.target.closest('.avisos-musico, dialog')) cerrarAvisos(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarAvisos(); });
+addEventListener('hashchange', cerrarAvisos);
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') cerrarSugerencias();
+  if (ev.key === 'Enter' && ev.target.name === 'buscarSuplente') {  // Enter elige la primera coincidencia
+    ev.preventDefault();
+    $('#modal-musico .resultados button')?.click();
+  }
+});
+
+document.addEventListener('submit', ev => {
+  ev.preventDefault();
+  const f = ev.target, d = new FormData(f);
+  if (f.id === 'alta') {
+    const pendientes = requisitosAlta(f).filter(x => !x[2]).map(x => x[1]);
+    if (ev.submitter.value === 'continuar' && pendientes.length) return $('#error').textContent = 'Todavía faltan datos para continuar.';
+    const precio = Number(d.get('precio'));
+    const anticipo = d.get('anticipo') !== '' ? Number(d.get('anticipo')) : d.get('confianza') ? 0 : Math.round(precio * 0.2);
+    const borrador = ev.submitter.value === 'borrador';   // el borrador solo exige la fecha
+    if (borrador && !d.get('fecha')) return $('#error').textContent = 'Para guardar el borrador falta la fecha.';
+    if (!borrador && anticipo > precio) return $('#error').textContent = 'El anticipo no puede ser mayor que el precio.';
+    if (!borrador && !anticipo && !d.get('confianza')) return $('#error').textContent = 'Sin anticipo solo se aparta con un cliente de confianza.';
+    const nuevo = evento({id: Math.max(0, ...eventos.map(x => x.id)) + 1, cliente:d.get('cliente'), fecha:d.get('fecha'), tipo:d.get('tipo'),
+      lugar:d.get('lugar'), llegada:d.get('llegada'), inicio:d.get('inicio'), horas:Number(d.get('horas')),
+      precio, anticipo, logistica:Number(d.get('logistica')), otros:Number(d.get('otros')), traslado:{}, ropa:d.get('ropa'), musicos:d.getAll('musicos'),
+      estado: d.get('pagado') && anticipo > 0 ? 'Confirmado' : 'Apartado', anticipoEstado: d.get('pagado') && anticipo > 0 ? 'pagado' : anticipo > 0 ? 'pendiente' : 'nada', factura:!!d.get('factura'), publicado:false, pendientes, confianza:!!d.get('confianza'), faltan:[...huecos(f).map(m => m.inst), ...vacantesBase(f).map(x => x.n > 1 ? `${x.inst} ×${x.n}` : x.inst)]});
+    eventos.push(nuevo);
+    location.hash = 'evento-' + nuevo.id;
+  } else if (f.id === 'editar-datos' || f.id === 'editar-cobro' || f.id === 'editar-musicos') {
+    const e = eventos.find(x => x.id === Number(f.dataset.id)), error = t => f.querySelector('[role=alert]').textContent = t;
+    if (f.id === 'editar-datos') {
+      if (d.get('llegada') > d.get('inicio')) return error('La llegada no puede ser después del inicio.');
+      if (d.get('fecha') < HOY) return error('La fecha debe ser futura.');
+      Object.assign(e, {cliente:d.get('cliente').trim(), fecha:d.get('fecha'), tipo:d.get('tipo'), lugar:d.get('lugar').trim(), llegada:d.get('llegada'), inicio:d.get('inicio'), ropa:d.get('ropa'), factura:!!d.get('factura')});
+    } else if (f.id === 'editar-cobro') {
+      const precio = Number(d.get('precio')), anticipo = Number(d.get('anticipo'));
+      if (anticipo > precio) return error('El anticipo no puede ser mayor que el precio.');
+      if (!anticipo && !(e.confianza || clientes[e.cliente] === true)) return error('Sin anticipo solo se aparta con un cliente de confianza.');
+      Object.assign(e, {horas:Number(d.get('horas')), precio, anticipo});
+      if (!anticipo) e.anticipoEstado = 'nada'; else if (e.anticipoEstado === 'nada') e.anticipoEstado = 'pendiente';
+    } else {
+      e.musicos = d.getAll('musicos');
+      if (!e.musicos.length && e.publicado) return error('Un evento publicado necesita al menos un músico.');
+    }
+    guardarEdicion(e);
+  } else if (f.id === 'extra') {
+    const e = eventos.find(x => x.id === Number(f.dataset.id));
+    e.extras.push({horas:Number(d.get('horas')), precio:Number(d.get('precio')), sin:e.musicos.filter(m => !d.getAll('quedan').includes(m)),
+      pago:d.get('pago') === '' ? null : Number(d.get('pago'))});
+    pintar();
+  } else if (f.id === 'mis-datos' || f.id === 'config') {
+    // se guarda solo, por sección, al detectar cambios
+  } else if (f.classList.contains('ficha') && f.dataset.id) {
+    const m = musico(f.dataset.id), i = dePlanta.indexOf(m.id);
+    m.tarifa = Number(d.get('tarifa'));
+    m.extra = distinto(d.get('extra'), m.tarifa);
+    if (d.has('planta') && i < 0) dePlanta.push(m.id);
+    if (!d.has('planta') && i >= 0) dePlanta.splice(i, 1);
+    if (d.has('planta') !== (i >= 0)) {
+      pintar();
+      const nueva = $(`form.ficha[data-id="${m.id}"]`);
+      nueva.parentElement.open = true;
+      return nueva.querySelector('[role=status]').textContent = 'Guardado';
+    }
+    // se actualiza el renglón sin repintar, para que la ficha siga abierta
+    const renglon = f.parentElement.querySelector('summary');
+    renglon.querySelector('.quien .suave').innerHTML = resumen(m);
+    renglon.querySelector('.sueldo').innerHTML = `${dinero(m.tarifa)}<span class="suave"> /h</span>`;
+    f.querySelector('[role=status]').textContent = 'Guardado';
+  } else if (f.id === 'grupo-nuevo') {
+    const nombre = d.get('nombre').trim(), ya = grupos.find(g => llano(nombreGrupo(g.id)) === llano(nombre));
+    if (!nombre) return f.querySelector('[role=alert]').textContent = 'Escribe el nombre.';
+    if (ya) return f.querySelector('[role=alert]').textContent = `Ya perteneces a ${nombreGrupo(ya.id)}. Elígela en la lista.`;
+    if (!d.getAll('tipo').length) return f.querySelector('[role=alert]').textContent = 'Elige al menos un tipo de agrupación.';
+    const nuevoG = nuevoGrupo(nombre, d.getAll('tipo')); nuevoG.estado = d.get('estado') || '';
+    grupos.push(nuevoG);
+    pintar();
+  } else if (f.id === 'puesto-nuevo') {
+    const inst = enCatalogo(d.get('inst'));
+    if (!inst) return f.querySelector('.error-inst').textContent = 'Elige un instrumento de la lista o agrégalo.';
+    const actual = alineacionBase().puestos.find(x => x.inst === inst);
+    config.puestos[config.formato][inst] = (actual ? actual.cupo : 0) + 1;
+    $('#modal-musico').close();
+    pintar();
+  } else if (f.id === 'musico') {
+    if (!enCatalogo(d.get('inst'))) return f.querySelector('.error-inst').textContent = 'Elige un instrumento de la lista o agrégalo.';
+    musicos.push({id:'m' + musicos.length, nombre:d.get('nombre'), inst:enCatalogo(d.get('inst')),
+      tarifa:Number(d.get('tarifa')), tel:d.get('tel'), registrado:false});
+    pintar();
+  } else if (f.id === 'musico-rapido') {
+    const nombre = d.get('nombre').trim(), tel = d.get('tel').trim(), inst = enCatalogo(d.get('inst')), tarifa = Number(d.get('tarifa'));
+    const error = texto => $('#error-musico').textContent = texto;
+    if (!nombre || !tel || !(tarifa > 0)) return error('Escribe el nombre, el teléfono y el sueldo por hora.');
+    if (!inst) return error('Elige un instrumento de la lista o agrégalo.');
+    const repetido = activos().find(m => m.tel.replace(/\D/g, '') === tel.replace(/\D/g, ''));
+    if (repetido) return error(`Ese teléfono ya es de ${repetido.nombre}. Búscalo en la lista.`);
+    const m = {id:'m' + musicos.length, nombre, inst, tarifa, tel, registrado:false};
+    musicos.push(m);
+    trasAgregar(m);
+  } else if (f.id === 'buscar-grupo') {
+    const gid = d.get('agrupacionId'), error = t => f.querySelector('[role=alert]').textContent = t;
+    if (!gid) return error('Busca y elige una agrupación de la lista.');
+    if (solicitudes.some(x => x.suya && x.grupo === gid && x.situacion === 'pendiente')) return error('Ya enviaste una solicitud a esa agrupación.');
+    solicitar(gid, {...sesionMusico, edo:d.get('estado') || sesionMusico.edo});
+    pintar();
+  } else if (f.classList.contains('solicitud')) {
+    const sol = solicitudes.find(x => x.id === Number(f.dataset.solicitud)), tarifa = Number(d.get('tarifa'));
+    if (!(tarifa > 0)) return f.querySelector('[role=alert]').textContent = 'Escribe el sueldo por hora.';
+    musicos.push({id: sol.suya ? 'nuevo' : 'm' + musicos.length, nombre:sol.nombre, inst:sol.inst, tarifa, tel:sol.tel, registrado:true});
+    sol.situacion = 'aprobada'; if (sol.suya) sinGrupo = false;
+    pintar();
+  } else if (f.id === 'nuevo-cliente') {
+    const nombre = d.get('nombre').trim(), tel = d.get('tel').trim();
+    if (!nombre || !tel) return $('#error-cliente').textContent = 'Escribe el nombre y el teléfono.';
+    if (Object.keys(clientes).some(c => llano(c) === llano(nombre))) return $('#error-cliente').textContent = 'Ese cliente ya existe.';
+    clientes[nombre] = false;
+    telefonos[nombre] = tel;
+    $('#modal').close();
+    elegir(nombre);
+  } else if (f.querySelector('[name=usuario]')) {
+    // En el prototipo no se comprueba la cuenta: solo que los datos tengan forma válida
+    const usuario = d.get('usuario').trim(), aviso = f.querySelector('[role=alert]');
+    if (!/^\S+@\S+\.\S+$/.test(usuario) && usuario.replace(/[\s-]/g, '').search(/^\d{10}$/) < 0) return aviso.textContent = 'Escribe un correo o un teléfono de 10 dígitos.';
+    if (!d.get('clave')) return aviso.textContent = 'Escribe tu contraseña.';
+    entrarGrupo('versatil', 'admin'); location.hash = 'inicio';
+  } else if (f.classList.contains('paso-datos')) {
+    if (!$('.paso-rol')) rolNuevo = 'admin';
+    if (!f.dataset.google) {  // cuenta con contraseña
+      const aviso = f.querySelector('[role=alert]'), tel = (d.get('tel') || '').replace(/[\s-]/g, '');
+      if (!d.get('nombre').trim()) return aviso.textContent = 'Escribe tu nombre.';
+      if (!d.get('correo').trim() && !/^\d{10}$/.test(tel)) return aviso.textContent = 'Escribe un teléfono de 10 dígitos o un correo.';
+      if (d.get('clave').length < 8) return aviso.textContent = 'La contraseña necesita al menos 8 caracteres.';
+    }
+    datosRegistro = {nombre:(d.get('nombre') || '').trim(), tel:(d.get('tel') || '').trim(), inst:(d.get('inst') || '').trim(), edo:d.get('estado') || '', grupo:d.get('agrupacionId') || ''};
+    entrarGrupo('versatil', rolNuevo);
+    if (rolNuevo === 'musico') {  // un músico nuevo no pertenece a nada hasta que un admin lo apruebe
+      const r = datosRegistro;
+      sesionMusico = {id:'nuevo', nombre:r.nombre || 'Nuevo músico', inst:r.inst, tel:r.tel, edo:r.edo, tarifa:null, registrado:true};
+      for (let i = solicitudes.length - 1; i >= 0; i--) if (solicitudes[i].suya) solicitudes.splice(i, 1);  // cuenta nueva: sin solicitudes de una anterior
+      sinGrupo = true; YO = 'nuevo'; $('#rol').hidden = false;
+      if (r.grupo) solicitar(r.grupo, sesionMusico);
+    }
+    location.hash = rolNuevo === 'admin' ? 'inicio' : 'mis';
+  }
+});
+
+// Aviso (sin bloquear) si el nombre de la agrupación ya existe en el mismo estado
+['input', 'change'].forEach(t => document.addEventListener(t, ev => {
+  const f = ev.target.form; if (!f || !f.estado) return;
+  const nombre = (f.grupo || f.nombre)?.value || '', aviso = f.querySelector('.aviso-nombre');
+  if (aviso && (f.grupo || f.id === 'grupo-nuevo') && ev.target.matches('[name=grupo],[name=nombre],[name=estado]'))
+    aviso.innerHTML = avisoNombre(nombre, f.estado.value, f.id === 'config' ? adminActivo : null);
+}));
+
+// Perfil: cada sección se guarda sola al detectar cambios
+// Pasos de la configuración inicial; los usan las pantallas bloqueadas
+const pasosConfig = () => [
+  ['Elige el formato de tu agrupación', 'Norteño, banda, versátil… define cuántos músicos necesitas.', config.tipos.length > 0],
+  ['Define tu precio de cobro', config.modo === 'evento' ? 'Precio por evento y horas que incluye.' : 'Precio por hora al cliente.',
+    config.modo === 'hora' ? config.precioHora > 0 : config.precioEvento > 0 && config.horasEvento > 0],
+  ['Fija tu cuota por administrar', 'Lo que te toca por evento como administrador. Puede ser 0.', config.cuotaAdmin != null]];
+const bloqueo = (titulo, pasos) => `<h1>${titulo}</h1><div class="carta pasos"><b>${icono('lock')} Antes de empezar, ${pasos.filter(p => !p[2]).length === 1 ? 'falta 1 paso' : `faltan ${pasos.filter(p => !p[2]).length} pasos`}</b>
+  <ol>${pasos.map(([t, d, ok]) => `<li class="${ok ? 'hecho' : ''}"><a href="#perfil">${icono(ok ? 'circle-check' : 'circle')}<span><b>${t}</b></span>${ok ? '' : icono('chevron-right')}</a></li>`).join('')}</ol></div>
+  <a class="boton ancho" href="#perfil">${icono('gear')} Ir a mi perfil</a>`;
+const configCompleta = () => config.tipos.length > 0 && config.cuotaAdmin != null &&
+  (config.modo === 'hora' ? config.precioHora > 0 : config.precioEvento > 0 && config.horasEvento > 0);
+function guardarPerfil(sec, alSalir){
+  const f = sec.closest('form'), d = new FormData(f), admin = f.id === 'config', antes = config.lista;
+  const estado = (texto, mal) => { const e = sec.querySelector('.estado'); e.textContent = texto; e.className = 'estado ' + (mal ? 'mal' : 'ok'); };
+  const num = k => d.get(k) === '' || d.get(k) === null ? null : Number(d.get(k));
+  switch (sec.dataset.sec) {
+    case 'datos': {
+      const yo = musico(admin ? 'diego' : YO), inst = d.get('inst').trim(), nombre = d.get('nombre').trim(), tel = d.get('tel').trim();
+      if (!nombre || !tel) return estado('Falta el nombre o el teléfono', true);
+      if (admin && !d.get('grupo').trim()) return estado('Falta el nombre de la agrupación', true);
+      if ((inst || !admin) && !enCatalogo(inst)) {
+        if (alSalir) f.querySelector('.error-inst').textContent = 'Elige un instrumento de la lista o agrégalo.';
+        return estado('Elige un instrumento de la lista', true);
+      }
+      f.querySelector('.error-inst').textContent = '';
+      Object.assign(yo, {nombre: nombre + (yo.id === 'diego' ? ' (tú)' : ''), tel, inst: inst && enCatalogo(inst)});
+      if (admin) { grupoAdmin(adminActivo).estado = d.get('estado') || ''; config.grupo = d.get('grupo').trim(); $('.grupo-actual').innerHTML = `${esc(nombreGrupo(activo))} ${icono('chevron-down')}`; }
+      break;
+    }
+    case 'formatos': {
+      const elegidos = d.getAll('tipo');
+      if (!elegidos.length) { $('#error-tipos').textContent = 'Elige al menos un tipo de agrupación.'; return estado('Elige al menos un tipo', true); }
+      $('#error-tipos').textContent = '';
+      config.puestos = Object.fromEntries(elegidos.map(t => [t, config.puestos[t] || {...tipos[t].puestos}]));
+      config.tipos = elegidos;
+      if (!elegidos.includes(config.formato)) config.formato = elegidos[0];
+      break;
+    }
+    case 'cobro':
+      config.modo = d.get('modo');
+      // los campos de la otra forma de cobro van deshabilitados: se conserva su valor
+      ['precioHora', 'precioEvento', 'horasEvento'].forEach(k => { if (d.has(k)) config[k] = num(k); });
+      config.extraHora = distinto(d.get('extraHora'), precioBase());
+      break;
+    case 'admin': config.cuotaAdmin = num('cuotaAdmin'); break;
+    case 'mensajes': config.mensajes = {grupo:d.get('msgGrupo'), musico:d.get('msgMusico')}; break;
+  }
+  if (admin) config.lista = configCompleta();
+  estado('Guardado');
+  if (admin && config.lista && !antes) $('#guardado').innerHTML = `<div class="carta alerta">${icono('circle-check')}<div><b>Listo.</b> Ya puedes <a href="#nuevo">dar de alta un evento</a>.</div></div>`;
+  if (admin && !config.lista) $('#guardado').innerHTML = '';
+}
+function autoGuardar(el, ahora){
+  const sec = el.closest('#config [data-sec], #mis-datos[data-sec]');
+  if (!sec) return;
+  clearTimeout(sec.temporizador);  // un temporizador por sección, para no perder cambios de otra
+  const inmediato = ahora || el.matches('input[type=checkbox], input[type=radio], select');
+  sec.temporizador = setTimeout(() => guardarPerfil(sec, ahora), inmediato ? 0 : 600);
+}
+document.addEventListener('input', ev => autoGuardar(ev.target, false));
+document.addEventListener('change', ev => autoGuardar(ev.target, true));
+
+// Vista previa del mensaje de WhatsApp en Perfil
+let campoMsg = null;
+function accionesEvento(e){
+  const botones = (puedeCancelar(e) ? `<button type="button" class="enlace peligro" data-cancelar-evento="${e.id}">${icono('ban')} Cancelar evento</button>` : '')
+    + (puedeBorrar(e) ? `<button type="button" class="enlace peligro" data-borrar-evento="${e.id}">${icono('trash')} Borrar evento</button>` : '');
+  return botones ? `<div class="acciones-evento">${botones}</div>` : '';
+}
+function abrirCancelar(e){
+  const m = $('#modal-musico');
+  m.innerHTML = `<h2 id="titulo-musico">¿Cancelar el evento?</h2><p>${esc(e.tipo)} · ${fecha(e.fecha)}. Se avisa a los músicos y no cobran.</p>
+    ${cobrado(e) ? `<label>Anticipo recibido: ${dinero(e.anticipo)}<select id="que-anticipo"><option value="caja">No devolver (queda en caja)</option><option value="devolver">Devolver</option></select></label>
+      <label id="monto-devuelto" hidden>Monto a devolver<input type="number" id="devuelto" min="1" max="${e.anticipo}" value="${e.anticipo}"></label>` : ''}
+    <label>Observación (opcional)<textarea id="nota-cancelacion" rows="2"></textarea></label>
+    <div class="acciones"><button type="button" class="sec" data-no-finalizar>Volver</button><button type="button" data-confirmar-cancelar="${e.id}">Cancelar evento</button></div>`;
+  m.showModal();
+}
+function abrirBorrar(e){
+  const m = $('#modal-musico');
+  m.innerHTML = `<h2 id="titulo-musico">¿Borrar el evento?</h2><p>${esc(e.tipo)} · ${fecha(e.fecha)}. Se elimina del calendario y no se puede recuperar.${e.publicado ? ' Se avisa a los músicos.' : ''}</p>
+    <div class="acciones"><button type="button" class="sec" data-no-finalizar>Volver</button><button type="button" data-confirmar-borrar="${e.id}">Borrar</button></div>`;
+  m.showModal();
+}
+function confirmarFinal(e){
+  const saldo = saldoDe(e), deben = deudores(e).length, m = $('#modal-musico');
+  const deudas = [saldo > 0 ? `el cliente debe ${dinero(saldo)}` : '', deben ? `falta pagar a ${deben} ${deben === 1 ? 'músico' : 'músicos'}` : ''].filter(Boolean);
+  m.innerHTML = `<h2 id="titulo-musico">¿Finalizar el evento?</h2><p>${deudas.length ? `Quedará como deuda: ${deudas.join(' y ')}.` : 'Todo está pagado.'}</p>
+    <p class="suave">Después solo podrás editar pagos, horas extra y liquidación.</p>
+    <div class="acciones"><button type="button" class="sec" data-no-finalizar>Cancelar</button><button type="button" data-cerrar-evento="${e.id}">Finalizar</button></div>`;
+  m.showModal();
+}
+function vistaMensaje(){
+  const f = $('#config'); if (!f || !f.msgGrupo) return;
+  const probar = (k, t) => t.replace(/\{(\w+)\}/g, (x, v) => v in ejemploMensaje ? ejemploMensaje[v] : x);
+  $('#vista-msg').textContent = probar('grupo', f.msgGrupo.value) + '\n\n— Al músico —\n' + probar('musico', f.msgMusico.value);
+}
+document.addEventListener('focusin', ev => { if (ev.target.matches('[data-msg]')) campoMsg = ev.target; });
+document.addEventListener('input', ev => { if (ev.target.matches('[data-msg]')) vistaMensaje(); });
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button, input[data-pagar]');
+  if (!b) return;
+  const d = b.dataset, e = eventos.concat(ajenos).find(x => x.id === Number(d.id));
+  if (d.pagar) { e.pagados[d.pagar] = b.checked ? pagoDe(e, d.pagar) : 0; pintar(); }
+  else if ('pagarTodos' in d) { deudores(e).forEach(m => e.pagados[m] = pagoDe(e, m)); pintar(); }
+  else if (d.liquidar) { e.liquidado = d.liquidar === '1' ? (e.liquidado || 0) + saldoDe(e) : 0; pintar(); }
+  else if (d.quitarExtra) { e.extras.splice(Number(d.quitarExtra), 1); pintar(); }
+  else if (d.finalizar) confirmarFinal(eventos.find(x => x.id === Number(d.finalizar)));
+  else if (d.cerrarEvento) { eventos.find(x => x.id === Number(d.cerrarEvento)).estado = 'Realizado'; $('#modal-musico').close(); pintar(); }
+  else if ('noFinalizar' in d) $('#modal-musico').close();
+  else if (d.cancelarEvento) abrirCancelar(eventos.find(x => x.id === Number(d.cancelarEvento)));
+  else if (d.borrarEvento) abrirBorrar(eventos.find(x => x.id === Number(d.borrarEvento)));
+  else if (d.confirmarCancelar) {
+    const ev2 = eventos.find(x => x.id === Number(d.confirmarCancelar));
+    const monto = $('#que-anticipo')?.value === 'devolver' ? Number($('#devuelto').value) : 0;
+    if (monto < 0 || monto > ev2.anticipo || ($('#que-anticipo')?.value === 'devolver' && !monto)) return $('#devuelto').focus();
+    Object.assign(ev2, {estado:'Cancelado', devuelto:monto, nota:$('#nota-cancelacion').value.trim()});
+    editando = null; $('#modal-musico').close(); pintar();
+  }
+  else if (d.confirmarBorrar) {
+    eventos.splice(eventos.findIndex(x => x.id === Number(d.confirmarBorrar)), 1);
+    $('#modal-musico').close(); location.hash = 'agenda';
+  }
+  else if (d.quitarSeccion) {
+    const hay = activos().some(m => dePlanta.includes(m.id) && m.inst === d.quitarSeccion);
+    if (hay) b.closest('.lista').querySelector('.baja').hidden = false;
+    else { delete config.puestos[config.formato][d.quitarSeccion]; pintar(); }
+  }
+  else if (d.confirmarQuitar) {
+    delete config.puestos[config.formato][d.confirmarQuitar];
+    activos().filter(m => m.inst === d.confirmarQuitar).forEach(m => { const i = dePlanta.indexOf(m.id); if (i >= 0) dePlanta.splice(i, 1); });
+    pintar();
+  }
+  else if (d.puesto) {
+    const x = alineacionBase().puestos.find(y => y.inst === d.inst);
+    config.puestos[config.formato][d.inst] = x.cupo + Number(d.puesto);
+    pintar();
+  }
+  else if (d.elegir) elegir(d.elegir);
+  else if ('agregar' in d) {
+    const f = $('#nuevo-cliente');
+    f.reset();
+    f.nombre.value = $('#alta').cliente.value.trim();
+    $('#error-cliente').textContent = '';
+    $('#sugerencias').hidden = true;
+    $('#modal').showModal();
+    f.tel.focus();
+  }
+  else if ('cerrar' in d) b.closest('dialog').close();
+  else if ('pedirBaja' in d) b.closest('form').querySelector('.baja').hidden = false;
+  else if ('cancelarBaja' in d) b.closest('.baja').hidden = true;
+  else if (d.baja) {
+    const m = musico(d.baja), planta = dePlanta.indexOf(m.id);
+    proximosDe(m.id).forEach(x => {
+      x.musicos = x.musicos.filter(id => id !== m.id);
+      x.faltan = [...(x.faltan || []), m.inst];
+    });
+    if (planta >= 0) dePlanta.splice(planta, 1);
+    m.baja = true;
+    pintar();
+  }
+  else if (d.abrirSuplente) abrirSuplente(d.abrirSuplente);
+  else if (d.suplente) elegirSuplente(d.suplente);
+  else if ('quitarSuplente' in d) elegirSuplente('');
+  else if ('agregarMusico' in d) abrirMusico($('#modal-musico [name=buscarSuplente]').value.trim(), musico(suplenteDe).inst, m => {
+    $('.lista-musicos').insertAdjacentHTML('beforeend', filaMusico(m));
+    elegirSuplente(m.id);
+  });
+  else if (d.asignar) abrirAsignar(d.asignar);
+  else if (d.fijo) { dePlanta.push(d.fijo); $('#modal-musico').close(); pintar(); }
+  else if (d.nuevoFijo) abrirMusico('', d.nuevoFijo, m => {
+    if (m.inst === d.nuevoFijo) dePlanta.push(m.id);
+    $('#modal-musico').close();
+    pintar();
+  });
+  else if (d.elegirRol) {
+    rolNuevo = d.elegirRol;
+    const admin = rolNuevo === 'admin';
+    $('#titulo-rol').textContent = admin ? 'Datos del administrador' : 'Datos del músico';
+    document.querySelectorAll('.solo-admin').forEach(x => x.hidden = !admin);
+    document.querySelectorAll('.solo-musico').forEach(x => x.hidden = admin);
+    const fd = $('.paso-datos'), inst = $('.instrumento');  // músico: el instrumento va antes que los campos opcionales
+    if (admin) fd.insertBefore(inst, fd.querySelector('button[type=submit]'));
+    else fd.insertBefore(inst, fd.querySelector('select[name=estado]').closest('label'));
+    $('.instrumento').hidden = admin && !$('[name=toca]').checked;  // el músico siempre elige instrumento
+    $('.paso-rol').hidden = true;
+    fd.hidden = false;
+  }
+  else if (d.google === 'registro') {
+    const fd = $('.paso-datos'); fd.dataset.google = '1';
+    if (!fd.nombre.value) fd.nombre.value = 'Alex Ramírez';
+    fd.querySelectorAll('.con-clave').forEach(x => x.hidden = true);
+    $('.cuenta-google').hidden = false; fd.querySelector('[role=alert]').textContent = '';
+  }
+  else if (d.google === 'login') { entrarGrupo('versatil', 'admin'); location.hash = 'inicio'; }
+  else if (d.google === 'invitacion') {  // la cuenta queda ligada a la ficha que ya existía
+    entrarGrupo('versatil', 'musico'); YO = 'raul'; musico('raul').registrado = true; location.hash = 'mis';
+  }
+  else if (d.instrumento) elegirInstrumento(b.closest('.buscador'), d.instrumento);
+  else if (d.agrupacion) elegirAgrupacion(b, d.agrupacion);
+  else if ('quitarAgrupacion' in d) { const f = b.closest('form'); f.agrupacion.value = ''; f.agrupacionId.value = ''; b.closest('.elegida').hidden = true; f.agrupacion.focus(); }
+  else if ('rechazarSolicitud' in d) { solicitudes.find(x => x.id === Number(b.closest('form').dataset.solicitud)).situacion = 'rechazada'; pintar(); }
+  else if ('nuevoInstrumento' in d) elegirInstrumento(b.closest('.buscador'), b.closest('.buscador').querySelector('input').value.trim());
+  else if ('cambiarRol' in d) { $('.paso-datos').hidden = true; $('.paso-rol').hidden = false; }
+  else if (d.agenda) { vistaAgenda = d.agenda; pintar(); }
+  else if (d.filtro) { filtro = d.filtro; pintar(); }
+  else if (d.variable) {
+    const c = campoMsg || $('#config').msgGrupo, a = c.selectionStart, z = c.selectionEnd;
+    c.setRangeText(d.variable, a, z, 'end'); c.focus(); vistaMensaje(); autoGuardar(c, true);
+  }
+  else if ('restablecerMsg' in d) { const f = $('#config'); f.msgGrupo.value = mensajeBase.grupo; f.msgMusico.value = mensajeBase.musico; vistaMensaje(); autoGuardar(f.msgGrupo, true); }
+  else if ('abrirMusico' in d) abrirMusico('', '', () => { $('#modal-musico').close(); pintar(); });
+  else if ('abrirInstrumento' in d) abrirInstrumento();
+  else if (d.irPerfil) document.querySelector(`[data-sec="${d.irPerfil}"]`).scrollIntoView({behavior:'smooth', block:'start'});
+  else if (d.irSeccion) { $('#sec-' + d.irSeccion).scrollIntoView({behavior:'smooth', block:'start'}); }
+  else if (d.irCampo) { const c = b.closest('form')[d.irCampo]; const el = c.length && !c.tagName ? c[0] : c; el.scrollIntoView({block:'center'}); el.focus({preventScroll:true}); }
+  else if ('nuevoMusicoEvento' in d) abrirMusico('', '', m => {
+    $('#modal-musico').close();
+    const lista = $('.lista-musicos'), f = formMusicos();
+    lista.insertAdjacentHTML('beforeend', filaMusico(m));
+    lista.lastElementChild.querySelector('[name=musicos]').checked = true;  // se agrega para este evento
+    $('#buscar-musico').value = ''; $('#buscar-musico').dispatchEvent(new Event('input', {bubbles:true}));
+    revisarMusicos(f); if (f.id === 'alta') desglosar(f);
+    lista.lastElementChild.scrollIntoView({block:'nearest'});
+  });
+  else if (d.formato) { config.formato = d.formato; pintar(); }
+  else if (d.abrirGrupo) { entrarGrupo(d.abrirGrupo, 'admin'); pintar(); }
+  else if (d.invitacion) {
+    if (d.invitacion === 'si') grupos.push({id:'g' + grupos.length, nombre:invitacion, rol:'musico'});
+    invitacion = '';
+    pintar();
+  }
+  else if (d.grupo) {
+    const g = grupos.find(x => x.id === d.grupo);
+    if (g.rol === 'musico' && g.id !== 'banda') return $('#nota-grupo').textContent = 'En el prototipo esta agrupación todavía no tiene datos.';
+    entrarGrupo(g.id, g.rol);
+    location.hash = g.rol === 'admin' ? 'agenda' : 'mis';
+  }
+  else if (d.mes) {
+    const [anio, num] = mes.split('-').map(Number), otro = new Date(anio, num - 1 + Number(d.mes), 1);
+    mes = `${otro.getFullYear()}-${String(otro.getMonth() + 1).padStart(2, '0')}`;
+    pintar();
+  }
+  else if ('contrato' in d) { b.textContent = 'Contrato pendiente de desarrollar'; b.disabled = true; }
+  else if (d.anticipoEstado) {
+    const e = eventos.find(x => x.id === Number(d.id));
+    if (d.anticipoEstado === 'nada' && !esConfiable(e)) return;
+    if (d.anticipoEstado !== 'nada' && !e.anticipo) e.anticipo = Math.round(e.precio * 0.2);  // sin monto pactado: se sugiere el 20 %
+    if (d.anticipoEstado === 'nada') e.anticipo = 0;
+    e.anticipoEstado = d.anticipoEstado;
+    if (d.anticipoEstado === 'pagado' && e.estado === 'Apartado') e.estado = 'Confirmado';  // confirmado = anticipo recibido
+    if (d.anticipoEstado === 'pendiente' && e.estado === 'Confirmado' && !esConfiable(e)) e.estado = 'Apartado';
+    pintar();
+  }
+  else if (d.editar) { editando = {id:Number(d.id), sec:d.editar}; ultimoEditado = null; pintar(); }
+  else if ('cancelarEdicion' in d) { editando = null; pintar(); }
+  else if (d.npAbrir) cerrarAvisos(), abrirNoPuedo(eventos.concat(ajenos).find(x => x.id === Number(d.npAbrir)));
+  else if (d.npProponer) proponerSuplente(npEvento, {nombre:musico(d.npProponer).nombre, inst:musico(d.npProponer).inst, nuevo:false});
+  else if ('npEnviarNuevo' in d) {
+    const m = $('#modal-musico'), nombre = m.querySelector('[name=nombre]').value.trim(), tel = m.querySelector('[name=tel]').value.trim(), inst = enCatalogo(m.querySelector('[name=inst]').value);
+    const error = m.querySelector('#error-np');
+    if (!nombre || !tel) return error.textContent = 'Escribe el nombre y el teléfono.';
+    if (!inst) return error.textContent = 'Elige un instrumento de la lista o agrégalo.';
+    proponerSuplente(npEvento, {nombre, inst, nuevo:true, tel});
+  }
+  else if (d.asistir) {
+    if (d.asistir === 'si') {
+      delete e.suplente;
+      const otros = encimados(e);
+      otros.forEach(o => o.asistencia[quien()] = 'no');
+      e.liberados = otros.map(conGrupo).join(', ');
+    } else delete e.suplente;
+    e.asistencia[quien()] = d.asistir;
+    if (b.closest('dialog')) b.closest('dialog').close();
+    pintar();
+  }
+  else if (d.publicar) { const e = eventos.find(x => x.id === Number(d.publicar)); e.publicado = true; e.pendientes = []; ultimoPublicado = e.id; scrollTo(0, 0); pintar(); }
+  else if (d.invitar) { b.textContent = 'Invitación simulada, no se envió'; b.disabled = true; }
+  else if ('reclamo' in d) { b.textContent = 'Reclamo registrado (simulado)'; b.disabled = true; }
+});
+
+pintar();
+</script>
+</body>
+</html>
