@@ -13,6 +13,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/navigation/sidebar";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import { Brand } from "./brand";
 import { isActive, navItems, type NavItem } from "./nav-items";
 
@@ -33,18 +34,25 @@ function Item({ href, label, icon: Icon, active }: NavItem & { active: boolean }
   );
 }
 
-/** Menú lateral (computadora). Perfil y salir van abajo. */
-function SidebarView({ role, pathname }: { role: Role; pathname: string }) {
+type Props = { role: Role; children: React.ReactNode };
+
+/** Menú lateral (computadora). Arriba la campana y la agrupación; perfil y salir van abajo. */
+function SidebarView({ role, children, pathname }: Props & { pathname: string }) {
   const items = navItems[role];
   const profile = items[items.length - 1];
   return (
     <Sidebar>
-      <SidebarHeader className="p-4">
-        <Brand />
+      <SidebarHeader className="gap-3 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <Brand />
+          <NotificationBell count={0} />
+        </div>
+        {children}
       </SidebarHeader>
       <SidebarContent className="px-2">
         <SidebarMenu>
-          {items.slice(0, -1).map((item) => (
+          {/* "Nuevo" solo va en el menú inferior: en computadora se crea desde la página */}
+          {items.slice(0, -1).filter((item) => item.href !== "/events/new").map((item) => (
             <Item key={item.href} {...item} active={isActive(pathname, item.href)} />
           ))}
         </SidebarMenu>
@@ -64,11 +72,11 @@ function SidebarView({ role, pathname }: { role: Role; pathname: string }) {
   );
 }
 
-export function AppSidebar({ role }: { role: Role }) {
-  return <SidebarView role={role} pathname={usePathname()} />;
+export function AppSidebar(props: Props) {
+  return <SidebarView {...props} pathname={usePathname()} />;
 }
 
 /** Mismo menú sin sección marcada, mientras se conoce la ruta. */
-export function AppSidebarFallback({ role }: { role: Role }) {
-  return <SidebarView role={role} pathname="" />;
+export function AppSidebarFallback(props: Props) {
+  return <SidebarView {...props} pathname="" />;
 }

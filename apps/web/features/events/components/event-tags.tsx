@@ -1,0 +1,39 @@
+import { CircleAlertIcon, CircleCheckIcon, CircleMinusIcon, ClockIcon, FlagIcon, HandCoinsIcon, PencilIcon, TriangleAlertIcon, XCircleIcon, type LucideIcon } from "lucide-react";
+import { depositStatus, eventStatus, type DepositStatus, type EventStatus, type EventSummary } from "@ensamble/shared";
+import { Badge } from "@/components/ui/display/badge";
+
+// Un significado por color: verde = confirmado, ámbar = falta algo, rojo = choque, gris = neutro
+type Tag = { label: string; icon: LucideIcon; variant: "success" | "warning" | "destructive" | "neutral" };
+
+const statusTags: Record<EventStatus, Tag> = {
+  [eventStatus.enum.quoted]: { label: "Cotizado", icon: ClockIcon, variant: "neutral" },
+  [eventStatus.enum.held]: { label: "Apartado", icon: ClockIcon, variant: "neutral" },
+  [eventStatus.enum.confirmed]: { label: "Confirmado", icon: CircleCheckIcon, variant: "success" },
+  [eventStatus.enum.completed]: { label: "Realizado", icon: FlagIcon, variant: "neutral" },
+  [eventStatus.enum.cancelled]: { label: "Cancelado", icon: XCircleIcon, variant: "neutral" },
+};
+
+const depositTags: Record<DepositStatus, Tag> = {
+  [depositStatus.enum.pending]: { label: "Anticipo pendiente", icon: CircleAlertIcon, variant: "warning" },
+  [depositStatus.enum.paid]: { label: "Con anticipo", icon: HandCoinsIcon, variant: "neutral" },
+  [depositStatus.enum.not_required]: { label: "Sin anticipo", icon: CircleMinusIcon, variant: "neutral" },
+};
+
+const draftTag: Tag = { label: "Borrador", icon: PencilIcon, variant: "neutral" };
+const clashTag: Tag = { label: "Choque", icon: TriangleAlertIcon, variant: "destructive" };
+
+type Props = Pick<EventSummary, "status" | "depositStatus" | "isDraft" | "hasClash">;
+
+export function EventTags({ status, depositStatus: deposit, isDraft, hasClash }: Props) {
+  const tags = [...(hasClash ? [clashTag] : []), statusTags[status], depositTags[deposit], ...(isDraft ? [draftTag] : [])];
+  return (
+    <span className="mt-1.5 flex flex-wrap gap-1.5">
+      {tags.map(({ label, icon: Icon, variant }) => (
+        <Badge key={label} variant={variant}>
+          <Icon data-icon="inline-start" aria-hidden="true" />
+          {label}
+        </Badge>
+      ))}
+    </span>
+  );
+}

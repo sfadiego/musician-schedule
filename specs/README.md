@@ -1,0 +1,20 @@
+# Especificaciones (SDD)
+
+Primero se aprueba **qué** se construye, después **cómo**, luego las tareas, y solo entonces el código. Si algo cambia, se corrige la spec antes que el código.
+
+| Paso | Comando | Produce | Se aprueba antes de |
+|---|---|---|---|
+| 1 | `/sdd-specify <feature>` | `spec.md` | planear |
+| 2 | `/sdd-plan NNN` | `plan.md` | dividir en tareas |
+| 3 | `/sdd-tasks NNN` | `tasks.md` | programar |
+| 4 | `/sdd-implement NNN` | código, fase por fase | la fase siguiente |
+
+- Una carpeta por feature: `specs/NNN-nombre-en-ingles/`, con `contracts/` cuando haya API.
+- Las reglas de negocio se **citan** por sección de `docs/reglas-de-negocio.md`, no se copian.
+- Estado en cada archivo: borrador, aprobado (con fecha) o terminado.
+
+| Spec | Estado |
+|---|---|
+| [001-auth](001-auth/spec.md) | terminada el 2026-12-15 (frontend simulado) |
+| [002-ui-standards](002-ui-standards/spec.md) | terminada el 2026-12-15 (frontend simulado) |
+| [003-reusable-components](003-reusable-components/spec.md) | terminada el 2026-12-16 (frontend simulado) |

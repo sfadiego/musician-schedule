@@ -5,16 +5,22 @@ Estado: **inicio de desarrollo**. El esqueleto está creado: las pantallas muest
 
 Quien desarrolla toca en un grupo versátil, del que es la persona encargada, y en una banda: son el primer caso de prueba. Hay dos roles **por agrupación**: **administrador** (organiza) y **músico** (consulta y confirma).
 
+## Memoria y seguridad
+@memory.md
+
 ## Dónde está cada cosa
 | Qué | Dónde |
 |---|---|
 | Constitution: principios, parámetros y organización del código (manda sobre lo demás) | `docs/constitution.md` |
 | Reglas de negocio por pantalla (fuente de verdad) | `docs/reglas-de-negocio.md` |
 | Especificación de la cotización | `docs/cotizacion.md` |
+| Specs por feature (SDD) y su flujo | `specs/`, `specs/README.md` |
 | Modelo de datos y permisos por rol | `docs/modelo-de-datos.md` (**por escribir**) |
 | Prototipo y cómo trabajar con él | `prototipo.html`, `docs/prototipo.md` |
 
 Toda regla nueva o cambiada se anota en `docs/reglas-de-negocio.md`, con su marca **[C]**, **[P]**, **[?]** o **[Falta]**, no aquí. Si el código y las reglas no coinciden, preguntar antes de decidir.
+
+**Se trabaja con SDD:** no se programa sin spec, plan y tareas aprobados (`/sdd-specify`, `/sdd-plan`, `/sdd-tasks`, `/sdd-implement`).
 
 ## Alcance de la fase 1
 Para cualquier género: eventos (con aviso de choques), cotización y anticipos, contratos en PDF y pago a músicos.
@@ -70,6 +76,7 @@ Desde la raíz: `pnpm install`, `pnpm dev` (puerto 3000), `pnpm typecheck`, `pnp
 - Los tipos se derivan de los esquemas de Zod (`z.infer`); no se duplican.
 - Los errores de la API responden `{ error: "mensaje" }` con su código HTTP.
 - "Por finalizar" no se guarda: es un evento confirmado cuya fecha ya pasó.
+- Componentes de React: cumplir la lista de `.claude/commands/best-practices-react.md` (sin prop drilling, sin `useEffect` para derivar datos, sin estado redundante, sin componentes que mezclen todo, red solo vía `api.ts` con errores manejados y sin `any` ni `as` forzados).
 
 ## Reglas que el código siempre debe cumplir
 - El permiso se comprueba en el servidor y por agrupación.
@@ -86,10 +93,11 @@ Pasan `pnpm typecheck`, `pnpm lint` y `pnpm build`, y las pruebas cuando existan
 
 ## Límites
 - Los secretos van en `.env.local`, nunca en el repositorio (`apps/web/.env.example` lista las variables).
-- No hacer commit, desplegar ni migrar producción sin que se pida.
+- **No hacer commit ni push sin consentimiento previo**; tampoco desplegar ni migrar producción.
+- **Prohibido borrar registros de base de datos** o tocar información sensible (claves, `.env*`, datos reales). Detalle en `memory.md`, sección 1.
 
 ## Git y hospedaje
-La carpeta **todavía no es un repositorio**. Previsto: ramas `develop` (pruebas) y `main` (producción), cada una con su proyecto de Supabase; Vercel y Supabase en planes gratuitos (Vercel Hobby es solo para uso no comercial).
+Repositorio con remoto `origin`, por ahora solo la rama `main`. Previsto: ramas `develop` (pruebas) y `main` (producción), cada una con su proyecto de Supabase; Vercel y Supabase en planes gratuitos (Vercel Hobby es solo para uso no comercial).
 
 ## Diseño
 - **No usar UX Pilot** (decisión del 2026-12-10), aunque exista la skill `ui-design`. El diseño se trabaja en el prototipo.
@@ -98,10 +106,9 @@ La carpeta **todavía no es un repositorio**. Previsto: ramas `develop` (pruebas
 - Los avisos van en la campana, nunca apilados en la pantalla. Las decisiones se toman en ventanas; las tarjetas no llevan botones.
 
 ## Siguiente paso
-1. Crear el repositorio y el primer commit.
-2. Resolver: qué funciona sin conexión; desde qué hora cuenta un choque (llegada o inicio, con extras o traslado); recuperación de contraseña, invitación con contraseña y quién hereda una agrupación.
-3. Escribir `docs/modelo-de-datos.md`, con la tabla de permisos.
-4. Primer flujo completo: entrar, crear agrupación y dar de alta músicos.
-5. Eventos y agenda; después, el orden de la sección 6 de las reglas.
+1. Resolver: qué funciona sin conexión; desde qué hora cuenta un choque (llegada o inicio, con extras o traslado); recuperación de contraseña, invitación con contraseña y quién hereda una agrupación.
+2. Escribir `docs/modelo-de-datos.md`, con la tabla de permisos.
+3. Primer flujo completo: entrar, crear agrupación y dar de alta músicos.
+4. Eventos y agenda; después, el orden de la sección 6 de las reglas.
 
 Faltan por diseñar: contrato, cambio de fecha, recordatorios de cobro, mis pagos, caja y aprobación de reemplazos.

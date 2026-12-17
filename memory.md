@@ -1,0 +1,48 @@
+# Memoria del proyecto Ensamble
+
+Estado y contexto entre sesiones. No repite las reglas: apunta a ellas. Sin datos personales, claves ni datos reales de clientes.
+
+## 1. Reglas de seguridad (obligatorias)
+
+1. **Sin commit ni push sin consentimiento previo y explícito.** Se pide cada vez; aprobar uno no autoriza el siguiente. Tampoco merge, rebase, reescribir historial, borrar ramas, abrir PR o desplegar.
+2. **Prohibido borrar registros de base de datos,** en cualquier entorno: ni `DELETE`, `TRUNCATE`, `DROP`, reinicio de base, ni migraciones que eliminen tablas o columnas. Si hiciera falta, se explica y lo ejecuta una persona.
+3. **Prohibido tocar información sensible sin autorización:** no leer, mostrar, copiar ni modificar `.env*`, claves o tokens; no usar datos reales de clientes o músicos; no enviarlos a servicios externos ni escribirlos en logs, pruebas, documentos o commits.
+4. **Ante la duda, preguntar antes.** Esto incluye migraciones, cambios de permisos o de autenticación y cualquier cosa que no se pueda deshacer.
+
+Estas reglas son sobre lo que hace quien desarrolla (persona o asistente) sobre el proyecto y sus datos. Las funciones de la app, como borrar un borrador, se rigen por `docs/reglas-de-negocio.md`.
+
+## 2. Qué es
+App para administrar grupos musicales que tocan en eventos (México). Nombre provisional: **Ensamble**. Roles por agrupación: administrador y músico.
+
+## 3. Dónde mirar
+| Tema | Archivo |
+|---|---|
+| Instrucciones, stack, estructura y comandos | `CLAUDE.md` |
+| Principios, parámetros y organización del código | `docs/constitution.md` |
+| Reglas de negocio | `docs/reglas-de-negocio.md` |
+| Cotización | `docs/cotizacion.md` |
+| Specs por feature (SDD): comandos `/sdd-specify`, `/sdd-plan`, `/sdd-tasks`, `/sdd-implement` | `specs/`, `.claude/commands/` |
+| Prototipo (referencia visual y de flujo) | `prototipo.html`, `docs/prototipo.md` |
+
+## 4. Estado actual (2026-12-16)
+- **Hecho:** prototipo navegable; constitution aprobada (v1.1); esqueleto en Next.js por módulos; shadcn/ui con el tema del proyecto, separado por tipo en `components/ui`; layout con menú lateral e inferior, encabezado y campana (vacía). Desde el 2026-12-16 (ajustes sin spec, a petición de quien desarrolla): campana y nombre de la agrupación en el menú lateral; Inicio con indicadores y "Próximos eventos" (datos simulados); pantallas de entrada como en el prototipo. Spec 002 (estándares de interfaz, 2026-12-15): bordes y áreas táctiles de 44 px, pantallas de error y de dirección inexistente, títulos de pestaña y "Saltar al contenido". Spec 001: pantallas de inicio de sesión, registro, invitación y aviso del músico sin agrupación, con datos simulados.
+- **Funciona:** `/api/health`. Salvo las de entrada e Inicio, las pantallas muestran "Pendiente" y el resto de la API responde 501.
+- **Sin instalar:** Supabase, Drizzle, Vitest y PDF.
+- **Provisional:** el rol de la sesión sale de la cookie `ensamble-role` (y `ensamble-no-band` para el músico sin agrupación), que escriben el inicio de sesión y el registro simulados (`server/auth/session.ts`, `features/auth/api.ts`); sin cookie es administrador. `/` redirige a `/login` desde `next.config.ts`.
+- **Git:** repositorio con un primer commit en `main` y remoto `origin`.
+
+## 5. Decisiones clave
+- Todo en Next.js (pantallas y API); sin servidor aparte.
+- Código y rutas en inglés; interfaz y documentos en español.
+- Entrada con Google o con correo y contraseña; invitación por enlace. Sin SMS ni WhatsApp de pago.
+- Costo cero mientras no haya ingresos (Vercel Hobby es solo para uso no comercial).
+- No usar UX Pilot.
+- SDD (2026-12-14): no se programa sin spec, plan y tareas aprobados.
+- Componentes reutilizables (2026-12-16): las pantallas y los componentes de negocio se arman con componentes, sin HTML en crudo; lo que se repite o tiene identidad propia es un componente. No se crean piezas sin uso.
+
+## 6. Pendientes
+- **Por decidir:** qué funciona sin conexión; desde qué hora cuenta un choque; recuperación de contraseña; si la invitación admite contraseña; quién hereda una agrupación.
+- **Por hacer:** spec 003 (componentes reutilizables) terminada el 2026-12-16; (de la spec 001 quedan pendientes en `specs/001-auth/tasks.md`) `docs/modelo-de-datos.md` con la tabla de permisos; primer flujo completo (entrar, crear agrupación, dar de alta músicos).
+
+## 7. Cómo actualizar este archivo
+Al terminar un cambio que modifique el estado, una decisión o un pendiente: actualizar las secciones 4 a 6, con fecha. Las reglas de negocio nuevas van en su documento, no aquí.

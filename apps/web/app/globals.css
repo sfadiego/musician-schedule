@@ -68,7 +68,7 @@
   --warning: #78350f;
   --warning-muted: #fef3c7;
   --border: #e2e8f0;
-  --input: #cbd5e1;
+  --input: #7a889d;
   --ring: #5b3fd6;
   --radius: 0.75rem;
   --sidebar: #ffffff;
@@ -87,8 +87,21 @@
   }
   body {
     @apply bg-background text-foreground;
+    touch-action: manipulation;
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Sin movimiento si el sistema lo pide. Se acorta en vez de quitar: las ventanas esperan el fin de la animación para cerrarse */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Ensamble",
+  title: { default: "Ensamble", template: "%s · Ensamble" },
   description: "Agenda y pagos para grupos musicales",
 };
 

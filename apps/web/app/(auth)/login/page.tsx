@@ -1,5 +1,14 @@
-import { Placeholder } from "@/components/layout/placeholder";
+import type { Metadata } from "next";
+import { AuthHeader } from "@/features/auth/components/auth-header";
+import { LoginForm } from "@/features/auth/components/login-form";
+
+export const metadata: Metadata = { title: "Inicia sesión" };
 
 export default function LoginPage() {
-  return <Placeholder title="Inicia sesión" rules="2.1" />;
+  return (
+    <>
+      <AuthHeader title="Inicia sesión" />
+      <LoginForm />
+    </>
+  );
 }

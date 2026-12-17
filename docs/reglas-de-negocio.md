@@ -134,26 +134,31 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 ## 2. Pantallas
 
 ### 2.1 Inicio de sesión (`#login`)
+- **[C]** (2026-12-16) Si falla entrar, crear la cuenta o enviar una solicitud, se avisa en la misma pantalla, se conserva lo escrito y se puede reintentar. Si falla una búsqueda, se puede continuar.
 - **[C]** Inicio de sesión y registro muestran el nombre de la app junto al logotipo; las opciones de rol llevan una flecha gris.
 - **[C]** Se entra con la **cuenta de Google** (2026-12-14), porque no tiene costo y no envía mensajes. Sustituye a teléfono y código. En el prototipo el botón **Continuar con Google** es simulado.
 - **[P]** Más adelante se puede agregar el código por correo, cuando haya un dominio propio. WhatsApp y SMS quedan descartados por cobrar por mensaje.
-- **[C]** (2026-12-14) También se puede entrar con **correo y contraseña**, debajo del botón de Google. El teléfono no sirve para entrar. **[Falta]** El prototipo todavía acepta teléfono.
+- **[C]** (2026-12-14) También se puede entrar con **correo y contraseña**, debajo del botón de Google. El teléfono no sirve para entrar. El prototipo todavía acepta teléfono; la app web ya no (spec 001).
+- **[C]** (2026-12-15) Mientras no haya backend, el inicio de sesión de la app web trae un **selector simulado de rol** (administrador o músico) para ver cada vista con datos de ejemplo. Se quita al conectar las cuentas reales.
 - **[?]** Cómo recuperar la contraseña: enviar el correo necesita un dominio propio. **[?]** Si la invitación también permite contraseña (hoy solo Google).
 - Enlace a registro.
 
 ### 2.1b Enlace de invitación
-- **[C]** (2026-12-14) Un músico que el admin ya agregó se vincula con un **enlace de invitación**: el admin lo manda desde su propio WhatsApp, el músico lo abre, entra con Google y su cuenta queda ligada a su ficha. En el prototipo hay una pantalla de ejemplo (`#invitacion`, enlazada desde el inicio de sesión). **[Falta]** Generar el enlace e incluirlo en el mensaje de WhatsApp.
+- **[C]** (2026-12-14) Un músico que el admin ya agregó se vincula con un **enlace de invitación**: el admin lo manda desde su propio WhatsApp, el músico lo abre, entra con Google y su cuenta queda ligada a su ficha. (2026-12-15) El enlace también lo puede mandar **otro músico o el administrador por WhatsApp**: al abrirlo, la persona llega al **registro** (o al **inicio de sesión** si ya tiene cuenta). En el inicio de sesión no hay enlace a la invitación: solo se entra por el enlace recibido. En el prototipo hay una pantalla de ejemplo (`#invitacion`, enlazada desde el inicio de sesión). **[Falta]** Generar el enlace e incluirlo en el mensaje de WhatsApp.
 - **[P]** El enlace es de un solo uso y vence a los 7 días; el admin puede generar otro. No comprueba el número de teléfono.
 - **[P]** Lo mismo sirve para invitar a otro administrador.
 
 ### 2.2 Registro (`#registro`)
-- **[C]** Primero se elige el rol (músico o administrador) y aparece el formulario completo. Se puede usar **Continuar con Google** (llena el nombre y ya no pide contraseña) o crear la cuenta con **correo y contraseña** de al menos 8 caracteres (**[Falta]** en el prototipo el correo aún es opcional). En ambos casos se capturan los datos de siempre (teléfono, instrumento, estado y agrupación).
-- **[C]** Músico, en este orden: nombre, teléfono, instrumento (obligatorio), **estado** (opcional) y **agrupación** (opcional, con búsqueda).
+- **[C]** Primero se elige el rol (músico o administrador) y aparece el formulario completo. Se puede usar **Continuar con Google** (llena el nombre y ya no pide contraseña) o crear la cuenta con **correo y contraseña** de al menos 8 caracteres (en el prototipo el correo aún es opcional; la app web ya lo exige). En ambos casos se capturan los datos de siempre (teléfono, instrumentos, estado y agrupación).
+- **[C]** (2026-12-15) El **teléfono es obligatorio** (10 dígitos) en el registro de ambos roles; es solo dato de contacto y no sirve para entrar.
+- **[C]** Músico, en este orden: nombre, teléfono, **instrumentos** (al menos uno), **estado** (opcional) y **agrupación** (opcional, con búsqueda).
 - **[C]** Búsqueda de agrupación (2026-12-12): se escribe el nombre y la lista muestra nombre y estado; el estado elegido filtra los resultados. Al elegir una se crea una **solicitud para unirse** que el administrador aprueba o rechaza (ver 2.8). La búsqueda nunca muestra músicos, eventos ni pagos de la agrupación.
-- **[C]** Si la agrupación no existe: aviso compacto "No la encontramos. Puedes seguir sin agrupación" con dos salidas: **seguir sin agrupación** (el registro continúa; cuando un admin lo agregue, le manda su enlace de invitación) e **invitar a mi administrador** (mensaje de WhatsApp sin número con la invitación a la app). Un músico no puede crear agrupaciones: si en realidad organiza, cambia de rol.
+- **[C]** Si la agrupación no existe: aviso compacto "No la encontramos. Puedes seguir sin agrupación" con dos salidas: **seguir sin agrupación** (el registro continúa; cuando un admin lo agregue, le manda su enlace de invitación) e **invitar a mi administrador** (mensaje de WhatsApp sin número con la invitación a la app). **[C]** (2026-12-15) Un músico **sí puede crear una agrupación** (antes se le pedía cambiar de rol), porque los roles son por agrupación. **[P]** Al crearla queda como administrador de esa agrupación y sigue siendo músico en las demás.
+- **[C]** (2026-12-15) Un músico **sin agrupación** ve en sus eventos un aviso: "Espera a que un administrador te agregue", con dos salidas: **unirme a una agrupación** (búsqueda y solicitud) o **crear una agrupación**.
 - **[C]** Si el administrador ya agregó al músico, no necesita buscar ni solicitar: entra con su enlace de invitación (ver 2.1b). El teléfono por sí solo no vincula cuentas.
-- **[C]** Administrador: nombre, teléfono, nombre de su agrupación y **estado** (de la república) donde trabaja, que es **opcional**. Marca "Toco un instrumento" para mostrar el selector; el instrumento es opcional.
-- **[C]** El instrumento se elige de un catálogo con búsqueda (muestra coincidencias al escribir); si no existe, se agrega. El mismo catálogo se usa al agregar un músico.
+- **[C]** Administrador: nombre, teléfono, nombre de su agrupación y **estado** (de la república) donde trabaja, que es **opcional**. Marca "Toco un instrumento" para mostrar el selector; los instrumentos son opcionales.
+- **[C]** Los instrumentos se eligen de un catálogo con búsqueda (muestra coincidencias al escribir); si no existe, se agrega. El mismo catálogo se usa al agregar un músico.
+- **[C]** (2026-12-15) Una persona puede tocar **varios instrumentos**: se marcan en un selector múltiple y el **primero es el principal**. **[P]** Fuera del registro (perfil, alta de músico, solicitudes, búsqueda de suplentes y alineación) todavía se usa uno solo; falta definirlo: la búsqueda de suplentes debería encontrar a quien lo toca aunque no sea su principal, y en cada puesto el músico ocupa un solo instrumento. El sueldo sigue siendo uno por agrupación.
 - Se puede cambiar el rol antes de enviar.
 - **[C]** El nombre de la agrupación **nunca se bloquea** (2026-12-12): puede haber grupos con el mismo nombre en estados distintos. Si se eligió estado y ya existe una agrupación con ese nombre **en el mismo estado**, solo se muestra un aviso (ámbar) y se puede continuar; sin estado no hay aviso. Misma regla al cambiar el nombre o el estado en Perfil y al crear otra agrupación. El prototipo ya lo hace (datos de ejemplo: "Grupo versátil" en Colima).
 
@@ -165,14 +170,14 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 
 ### 2.4 Inicio (`#inicio`, solo administrador)
 - Muestra cuatro indicadores: eventos próximos, total por cobrar (descuenta solo anticipos pagados), dinero en caja y eventos con anticipo pendiente (en ámbar). Debajo, los tres próximos eventos a todo el ancho.
-- **[C]** Encabezado: la **campana** y el botón **Nuevo evento**. No hay avisos sueltos en la pantalla.
+- **[C]** (2026-12-16) La **campana** va en el menú lateral, junto al logo y sobre el nombre de la agrupación (en celular, arriba a la derecha), en todas las pantallas y para ambos roles. El botón **Nuevo evento** va en el encabezado de la sección **Próximos eventos**. El menú lateral no tiene "Nuevo"; el inferior del celular sí. No hay avisos sueltos en la pantalla. Las tarjetas de evento en choque llevan, además del borde rojo, la etiqueta **"Choque"**. **[Falta]** en el prototipo.
 - **[C]** Avisos de la campana (2026-12-13): choques de horario; solicitudes para unirse (con enlace a Músicos); cliente que **no es de confianza** con el anticipo **pendiente** mientras el evento no esté confirmado (con enlace al evento); puestos faltantes por evento; músicos que no pueden y dejan vacante. Un cliente de confianza sin anticipo no genera aviso. El número cuenta todos los avisos y es rojo si hay algún choque; sin avisos dice "Nada pendiente".
 - **[Falta]** El monto de caja es un dato de ejemplo (atenuado); depende de la pantalla de caja.
 
 ### 2.5 Agenda (`#agenda`, administrador)
 - **[C]** Vista de calendario mensual y vista de lista; se alternan con un botón.
 - **[C]** Junta los eventos de todas las agrupaciones que administra, indicando de cuál es cada uno, con filtro por grupo. Abrir un evento cambia a su agrupación.
-- **[C]** Tiene la misma **campana** que Inicio, con los mismos avisos, junto a "Nuevo evento"; las tarjetas en choque llevan borde rojo.
+- **[C]** (2026-12-16) La **campana** es la del menú (ver 2.4); "Nuevo evento" va en el encabezado de la pantalla. Las tarjetas en choque llevan borde rojo.
 - **[C]** Al tocar un día futuro del calendario se abre el alta con esa fecha; el botón "Nuevo evento" está arriba.
 - Código de color: ver sección 4.
 - **[C]** La vista inicial es la **lista** en celular y el **calendario** en computadora. En la vista de calendario en celular, primero van los eventos del mes y el calendario va plegado; en computadora el calendario va arriba.
@@ -262,7 +267,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 
 ### 2.9 Perfil (`#perfil`)
 **Ambos roles**
-- **[C]** Datos propios: nombre, teléfono e instrumento. **[Falta]** El músico no puede cambiar aquí el estado que puso al registrarse.
+- **[C]** Datos propios: nombre, teléfono e instrumento. **[P]** Pasará a ser instrumentos (ver 2.2). **[Falta]** El músico no puede cambiar aquí el estado que puso al registrarse.
 
 **Administrador**
 - **[C]** Sin botón de guardar: cada sección (datos, agrupaciones y formatos, cobro, administración, mensaje de WhatsApp) se guarda sola al detectar cambios y muestra "Guardado". Si falta un dato lo indica y no guarda esa sección.
@@ -279,7 +284,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - En celular hay accesos rápidos a cada sección.
 
 ### 2.10 Mis eventos y hoja del evento del músico (`#mis`, `#evento-N`)
-- **[C]** Arriba (2026-12-13): una **campana de notificaciones** junto a los botones de vista. Solo en la vista de **calendario** hay además una tarjeta compacta **Tu próximo evento** (en la lista no, para no repetirlo); si falta responderlo, abre la ventana de decisión. La campana despliega un panel **flotante** con desplazamiento propio (en celular sale desde abajo) con los **avisos de choque** arriba y la lista "Por confirmar", cuyos eventos llevan **Confirmo**, **No puedo** y **Proponer reemplazo** (si chocan, solo la etiqueta "Choque"). El número cuenta **solo los pendientes** y es rojo si hay algún choque. El panel sigue abierto al confirmar y se cierra al tocar fuera o con Escape. Sin pendientes dice "Nada pendiente".
+- **[C]** La **campana de notificaciones** va en el menú (2026-12-16, ver 2.4). Solo en la vista de **calendario** hay además una tarjeta compacta **Tu próximo evento** (en la lista no, para no repetirlo); si falta responderlo, abre la ventana de decisión. La campana despliega un panel **flotante** con desplazamiento propio (en celular sale desde abajo) con los **avisos de choque** arriba y la lista "Por confirmar", cuyos eventos llevan **Confirmo**, **No puedo** y **Proponer reemplazo** (si chocan, solo la etiqueta "Choque"). El número cuenta **solo los pendientes** y es rojo si hay algún choque. El panel sigue abierto al confirmar y se cierra al tocar fuera o con Escape. Sin pendientes dice "Nada pendiente".
 - **[C]** Las tarjetas del músico muestran solo el estado como etiqueta, **sin botones**: "Confirmado" (verde), "Responder ›" (ámbar), "No puedes" (gris) o "Reemplazo pendiente" (ámbar). Un evento sin responder, al tocarlo **en la tarjeta o en el calendario**, abre una **ventana de decisión** con el texto "Evento el {fecha} a las {hora} en {lugar}, {horas} h.", debajo la agrupación y tu pago, y los botones **Confirmo**, **No puedo**, **Proponer reemplazo**, "Ver detalles" (hoja del evento) y Cerrar; si choca con otro lo avisa y el primer botón pasa a "Confirmo este y dejo el otro". Los ya respondidos abren la hoja del evento. Al elegir **Calendario**, este se muestra desplegado arriba de la lista del mes, también en celular.
 - **[C]** La vista inicial es la **lista** en celular y el **calendario** en computadora. En esta pantalla no se muestra el selector de agrupación del encabezado: los filtros por agrupación ya cubren esa función.
 - **[C]** Calendario y lista con los eventos publicados en los que toca, de todas sus agrupaciones, con filtro por grupo. Los choques van en la campana. Sin datos de cobro al cliente.

@@ -1,8 +1,14 @@
-import type { Role } from "@ensamble/shared";
+import { cookies } from "next/headers";
+import { NO_BAND_COOKIE, ROLE_COOKIE, role, type Role } from "@ensamble/shared";
 
-export type Session = { role: Role; bandName: string };
+export type Session = { role: Role; bandName: string; hasBand: boolean };
 
-// Provisional hasta conectar Supabase. Cambia `role` a "musician" para ver su menú.
+const bandNames: Record<Role, string> = { admin: "Grupo versátil", musician: "Banda La Estrella" };
+
+// Provisional hasta conectar Supabase: el registro y el inicio de sesión simulados escriben estas cookies.
 export async function getSession(): Promise<Session> {
-  return { role: "admin", bandName: "Grupo versátil" };
+  const store = await cookies();
+  const current = role.safeParse(store.get(ROLE_COOKIE)?.value).data ?? role.enum.admin;
+  const hasBand = store.get(NO_BAND_COOKIE)?.value !== "1";
+  return { role: current, hasBand, bandName: hasBand ? bandNames[current] : "Sin agrupación" };
 }

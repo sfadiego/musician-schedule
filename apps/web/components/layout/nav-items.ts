@@ -16,4 +16,7 @@ export const navItems: Record<Role, NavItem[]> = {
   musician: [{ href: "/my-events", label: "Mis eventos", icon: CalendarCheckIcon }, profile],
 };
 
+/** Primera pantalla de cada rol al entrar. */
+export const homePath = (role: Role) => navItems[role][0].href;
+
 export const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);

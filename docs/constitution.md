@@ -1,6 +1,6 @@
 # Constitution de Ensamble
 
-**Aprobada el 2026-12-14.** Versión 1.1 (2026-12-14: componentes genéricos separados por tipo).
+**Aprobada el 2026-12-14.** Versión 1.2 (2026-12-14: desarrollo guiado por especificaciones).
 
 Son las reglas que no cambian de una pantalla a otra. El detalle de cada pantalla está en `reglas-de-negocio.md`. Si se contradicen, manda este documento; después las reglas de negocio; el prototipo es solo referencia visual y de flujo.
 
@@ -77,6 +77,12 @@ Son las reglas que no cambian de una pantalla a otra. El detalle de cada pantall
 - Se probó en ancho de celular y de computadora.
 - Si cambió una regla, el documento quedó actualizado.
 
-## 7. Cómo se cambia
+## 7. Método de trabajo (SDD)
+1. **No se programa sin `spec.md`, `plan.md` y `tasks.md` aprobados**, en `specs/NNN-nombre/`.
+2. Cada paso se aprueba antes del siguiente, y la implementación avanza fase por fase.
+3. Si cambia algo, se corrige primero la spec o el plan.
+4. Las specs citan las reglas de negocio; no las copian.
+
+## 8. Cómo se cambia
 - No se programa una regla marcada **[?]**. Una **[P]** se confirma antes de programarla.
 - Cambiar este documento requiere una decisión explícita, con fecha y nueva versión.
