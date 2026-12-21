@@ -4,9 +4,9 @@ Componentes genéricos sobre shadcn/ui: no conocen eventos ni músicos (eso va e
 |---|---|
 | `forms/` | input, label, textarea, native-select, checkbox, field, input-group, combobox, text-field (propio: etiqueta, campo y error enlazados) |
 | `actions/` | button |
-| `display/` | card, badge, separator, skeleton |
+| `display/` | card, badge, separator, skeleton, month-calendar (cuadrícula del mes con `renderDay`), disclosure (bloque plegable) |
 | `overlays/` | dialog, popover, sheet, tooltip |
-| `navigation/` | sidebar |
+| `navigation/` | sidebar, month-navigator (mes con anterior, "Hoy" y siguiente), link-toggle (alternar vistas con enlaces) |
 
 `pnpm dlx shadcn@latest add <nombre>` (desde `apps/web`) deja el archivo suelto aquí: muévelo a su carpeta y actualiza sus imports.
 

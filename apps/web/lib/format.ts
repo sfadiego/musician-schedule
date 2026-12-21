@@ -11,3 +11,18 @@ export function formatDateParts(iso: string, timeZone: string) {
 
 export const formatTime = (iso: string, timeZone: string) =>
   new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone }).format(new Date(iso));
+
+const weekday = new Intl.DateTimeFormat("es-MX", { weekday: "short", timeZone: "UTC" });
+/** Nombres cortos de los días, de lunes a domingo */
+export const weekdayNames = Array.from({ length: 7 }, (_, index) => weekday.format(new Date(Date.UTC(2026, 0, 5 + index))).replace(".", ""));
+
+const longDay = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+/** "sábado 19 de diciembre", a partir de AAAA-MM-DD */
+export const formatLongDay = (day: string) => longDay.format(new Date(`${day}T00:00:00Z`));
+
+const monthTitle = new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric", timeZone: "UTC" });
+/** "Diciembre 2026", a partir de AAAA-MM */
+export function formatMonthTitle(month: string) {
+  const text = monthTitle.format(new Date(`${month}-01T00:00:00Z`)).replace(" de ", " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

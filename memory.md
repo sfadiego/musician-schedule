@@ -25,10 +25,10 @@ App para administrar grupos musicales que tocan en eventos (México). Nombre pro
 | Prototipo (referencia visual y de flujo) | `prototipo.html`, `docs/prototipo.md` |
 
 ## 4. Estado actual (2026-12-16)
-- **Hecho:** prototipo navegable; constitution aprobada (v1.1); esqueleto en Next.js por módulos; shadcn/ui con el tema del proyecto, separado por tipo en `components/ui`; layout con menú lateral e inferior, encabezado y campana (vacía). Desde el 2026-12-16 (ajustes sin spec, a petición de quien desarrolla): campana y nombre de la agrupación en el menú lateral; Inicio con indicadores y "Próximos eventos" (datos simulados); pantallas de entrada como en el prototipo. Spec 002 (estándares de interfaz, 2026-12-15): bordes y áreas táctiles de 44 px, pantallas de error y de dirección inexistente, títulos de pestaña y "Saltar al contenido". Spec 001: pantallas de inicio de sesión, registro, invitación y aviso del músico sin agrupación, con datos simulados.
-- **Funciona:** `/api/health`. Salvo las de entrada e Inicio, las pantallas muestran "Pendiente" y el resto de la API responde 501.
+- **Hecho:** prototipo navegable; constitution aprobada (v1.1); esqueleto en Next.js por módulos; shadcn/ui con el tema del proyecto, separado por tipo en `components/ui`; layout con menú lateral e inferior, encabezado y campana (vacía). Desde el 2026-12-16 (ajustes sin spec, a petición de quien desarrolla): campana y nombre de la agrupación en el menú lateral; Inicio con indicadores y "Próximos eventos" (datos simulados); pantallas de entrada como en el prototipo. Spec 002 (estándares de interfaz, 2026-12-15): bordes y áreas táctiles de 44 px, pantallas de error y de dirección inexistente, títulos de pestaña y "Saltar al contenido". Spec 004 (2026-12-18): Agenda del administrador con calendario mensual propio (piezas genéricas en `components/ui`), lista, historial por meses, filtros por estado y agrupación, borradores y cambio de agrupación, con datos simulados. Spec 001: pantallas de inicio de sesión, registro, invitación y aviso del músico sin agrupación, con datos simulados.
+- **Funciona:** `/api/health`. Salvo las de entrada, Inicio y Agenda, las pantallas muestran "Pendiente" y el resto de la API responde 501.
 - **Sin instalar:** Supabase, Drizzle, Vitest y PDF.
-- **Provisional:** el rol de la sesión sale de la cookie `ensamble-role` (y `ensamble-no-band` para el músico sin agrupación), que escriben el inicio de sesión y el registro simulados (`server/auth/session.ts`, `features/auth/api.ts`); sin cookie es administrador. `/` redirige a `/login` desde `next.config.ts`.
+- **Provisional:** la agrupación activa del administrador sale de la cookie `ensamble-band` (la escribe una acción de servidor al abrir un evento de otra agrupación); el rol de la sesión sale de la cookie `ensamble-role` (y `ensamble-no-band` para el músico sin agrupación), que escriben el inicio de sesión y el registro simulados (`server/auth/session.ts`, `features/auth/api.ts`); sin cookie es administrador. `/` redirige a `/login` desde `next.config.ts`.
 - **Git:** repositorio con un primer commit en `main` y remoto `origin`.
 
 ## 5. Decisiones clave
@@ -42,7 +42,7 @@ App para administrar grupos musicales que tocan en eventos (México). Nombre pro
 
 ## 6. Pendientes
 - **Por decidir:** qué funciona sin conexión; desde qué hora cuenta un choque; recuperación de contraseña; si la invitación admite contraseña; quién hereda una agrupación.
-- **Por hacer:** spec 003 (componentes reutilizables) terminada el 2026-12-16; (de la spec 001 quedan pendientes en `specs/001-auth/tasks.md`) `docs/modelo-de-datos.md` con la tabla de permisos; primer flujo completo (entrar, crear agrupación, dar de alta músicos).
+- **Por hacer:** specs 003 y 004 terminadas (2026-12-16 y 2026-12-18); se construyen las pantallas antes del modelo de datos (decisión de quien desarrolla, 2026-12-17); mismo calendario para el músico (Mis eventos, regla 2.10), Google Calendar, bitácora de cambios del evento y vistas de semana y día quedan para specs futuras; (de la spec 001 quedan pendientes en `specs/001-auth/tasks.md`) `docs/modelo-de-datos.md` con la tabla de permisos; primer flujo completo (entrar, crear agrupación, dar de alta músicos).
 
 ## 7. Cómo actualizar este archivo
 Al terminar un cambio que modifique el estado, una decisión o un pendiente: actualizar las secciones 4 a 6, con fecha. Las reglas de negocio nuevas van en su documento, no aquí.

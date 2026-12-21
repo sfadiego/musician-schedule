@@ -183,6 +183,12 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **[C]** La vista inicial es la **lista** en celular y el **calendario** en computadora. En la vista de calendario en celular, primero van los eventos del mes y el calendario va plegado; en computadora el calendario va arriba.
 - Cada tarjeta muestra fecha, tipo, hora, lugar, agrupación y estados (confirmado/apartado, con/sin anticipo, borrador).
 - **[C]** Los borradores aparecen en el calendario y en la lista, en su fecha, con estado "Borrador"; al abrirlos se puede continuar o eliminar el evento.
+- **[C]** (2026-12-18, spec 004) **Historial:** la Agenda no tiene un modo "pasados"; se navega por meses sin límite y los eventos realizados y cancelados aparecen en su fecha. Un solo filtro por **estado** (borrador, cotizado, apartado, confirmado, por finalizar, realizado, cancelado) y, solo con dos agrupaciones o más, otro por **agrupación**. Los filtros y el mes se conservan al cambiar de vista.
+- **[C]** (2026-12-18) **Color** de un evento, por prioridad: rojo si choca (con la etiqueta "Choque"), ámbar si falta el anticipo, verde si está confirmado y gris el resto. El cancelado va siempre gris y tachado. **[P]** Un evento de otra agrupación va gris salvo que choque.
+- **[C]** (2026-12-18) Un evento que termina otro día aparece en su día de inicio con "hasta HH:MM". Cada evento se coloca en el día y la hora de la zona de su agrupación.
+- **[C]** (2026-12-18) Al tocar un día vacío de hoy o posterior se abre el alta con esa fecha; al tocar un día con eventos se ve la lista de ese día, con "Nuevo evento" si es de hoy o posterior. En celular, el calendario va plegado debajo de la lista del mes y cada día con eventos lleva un punto.
+- **[C]** (2026-12-18) Al tocar un **borrador** se abre una ventana con "Continuar" y "Eliminar" (con confirmación). Al tocar un evento de **otra agrupación** se cambia la agrupación activa y se abre su detalle. **[Falta]** "Eliminar" borrador y el cambio real de agrupación dependen del servidor; hoy están simulados.
+- **[P]** (2026-12-18) "Por finalizar" se calcula cuando ya pasó la **hora de fin** del evento confirmado (la regla 1.2 habla de la fecha).
 
 ### 2.6 Alta de evento (`#nuevo`)
 **Requisitos previos**

@@ -1,16 +1,17 @@
 import { CircleAlertIcon, CircleCheckIcon, CircleMinusIcon, ClockIcon, FlagIcon, HandCoinsIcon, PencilIcon, TriangleAlertIcon, XCircleIcon, type LucideIcon } from "lucide-react";
 import { depositStatus, eventStatus, type DepositStatus, type EventStatus, type EventSummary } from "@ensamble/shared";
 import { Badge } from "@/components/ui/display/badge";
+import { statusLabels } from "../status-labels";
 
 // Un significado por color: verde = confirmado, ámbar = falta algo, rojo = choque, gris = neutro
 type Tag = { label: string; icon: LucideIcon; variant: "success" | "warning" | "destructive" | "neutral" };
 
 const statusTags: Record<EventStatus, Tag> = {
-  [eventStatus.enum.quoted]: { label: "Cotizado", icon: ClockIcon, variant: "neutral" },
-  [eventStatus.enum.held]: { label: "Apartado", icon: ClockIcon, variant: "neutral" },
-  [eventStatus.enum.confirmed]: { label: "Confirmado", icon: CircleCheckIcon, variant: "success" },
-  [eventStatus.enum.completed]: { label: "Realizado", icon: FlagIcon, variant: "neutral" },
-  [eventStatus.enum.cancelled]: { label: "Cancelado", icon: XCircleIcon, variant: "neutral" },
+  [eventStatus.enum.quoted]: { label: statusLabels.quoted, icon: ClockIcon, variant: "neutral" },
+  [eventStatus.enum.held]: { label: statusLabels.held, icon: ClockIcon, variant: "neutral" },
+  [eventStatus.enum.confirmed]: { label: statusLabels.confirmed, icon: CircleCheckIcon, variant: "success" },
+  [eventStatus.enum.completed]: { label: statusLabels.completed, icon: FlagIcon, variant: "neutral" },
+  [eventStatus.enum.cancelled]: { label: statusLabels.cancelled, icon: XCircleIcon, variant: "neutral" },
 };
 
 const depositTags: Record<DepositStatus, Tag> = {
@@ -19,7 +20,7 @@ const depositTags: Record<DepositStatus, Tag> = {
   [depositStatus.enum.not_required]: { label: "Sin anticipo", icon: CircleMinusIcon, variant: "neutral" },
 };
 
-const draftTag: Tag = { label: "Borrador", icon: PencilIcon, variant: "neutral" };
+const draftTag: Tag = { label: statusLabels.draft, icon: PencilIcon, variant: "neutral" };
 const clashTag: Tag = { label: "Choque", icon: TriangleAlertIcon, variant: "destructive" };
 
 type Props = Pick<EventSummary, "status" | "depositStatus" | "isDraft" | "hasClash">;

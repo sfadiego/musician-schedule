@@ -1,11 +1,17 @@
 import { z } from "zod";
 import { depositStatus, eventStatus } from "./statuses";
 
-/** Un evento dentro de una lista. La fecha lleva zona; el choque lo marca el servidor. */
+/** Agrupación de un evento, con su zona horaria (la zona es de cada agrupación) */
+export const bandRef = z.object({ id: z.string(), name: z.string(), timeZone: z.string() });
+export type BandRef = z.infer<typeof bandRef>;
+
+/** Un evento dentro de una lista. Inicio y fin llevan zona (el fin puede ser otro día); el choque lo marca el servidor. */
 export const eventSummary = z.object({
   id: z.string(),
   type: z.string(),
   startsAt: z.iso.datetime({ offset: true }),
+  endsAt: z.iso.datetime({ offset: true }),
+  band: bandRef,
   place: z.string(),
   status: eventStatus,
   depositStatus,
@@ -16,8 +22,6 @@ export type EventSummary = z.infer<typeof eventSummary>;
 
 /** Resumen de Inicio del administrador (reglas 2.4). El dinero va en centavos. */
 export const dashboardSummary = z.object({
-  /** Zona horaria de la agrupación */
-  timeZone: z.string(),
   upcomingCount: z.number().int(),
   receivableCents: z.number().int(),
   cashCents: z.number().int(),
@@ -26,3 +30,43 @@ export const dashboardSummary = z.object({
   nextEvents: z.array(eventSummary).max(3),
 });
 export type DashboardSummary = z.infer<typeof dashboardSummary>;
+
+/** Estado que ve la Agenda: los guardados más "borrador" y "por finalizar", que se calculan (reglas 1.2). */
+export const agendaStatus = z.enum(["draft", "quoted", "held", "confirmed", "to_close", "completed", "cancelled"]);
+export type AgendaStatus = z.infer<typeof agendaStatus>;
+
+export function agendaStatusOf(event: Pick<EventSummary, "status" | "isDraft" | "endsAt">, now: Date): AgendaStatus {
+  if (event.isDraft) return agendaStatus.enum.draft;
+  if (event.status === eventStatus.enum.confirmed && Date.parse(event.endsAt) <= now.getTime()) return agendaStatus.enum.to_close;
+  return event.status;
+}
+
+const monthKey = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+const dayKey = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/);
+
+/** Filtros de la Agenda. Un valor inválido en la URL se ignora y queda el predeterminado. */
+export const agendaFilters = z.object({
+  month: monthKey.optional().catch(undefined),
+  status: agendaStatus.optional().catch(undefined),
+  bandId: z.string().optional().catch(undefined),
+});
+export type AgendaFilters = z.infer<typeof agendaFilters>;
+
+/** Todo lo que lleva la URL de la Agenda */
+export const agendaQuery = agendaFilters.extend({
+  view: z.enum(["calendar", "list"]).optional().catch(undefined),
+  day: dayKey.optional().catch(undefined),
+});
+export type AgendaQuery = z.infer<typeof agendaQuery>;
+
+/** Respuesta de la Agenda (reglas 2.5). Los eventos son del mes y ya vienen filtrados y ordenados por inicio. */
+export const agenda = z.object({
+  /** Mes mostrado, AAAA-MM */
+  month: z.string(),
+  /** Hoy en la zona de la agrupación activa, AAAA-MM-DD */
+  today: z.string(),
+  bands: z.array(bandRef),
+  activeBandId: z.string(),
+  events: z.array(eventSummary),
+});
+export type Agenda = z.infer<typeof agenda>;

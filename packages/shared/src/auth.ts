@@ -6,6 +6,8 @@ import { stateName } from "./states";
 export const ROLE_COOKIE = "ensamble-role";
 /** Provisional: marca al músico que todavía no pertenece a ninguna agrupación. */
 export const NO_BAND_COOKIE = "ensamble-no-band";
+/** Provisional: agrupación activa del administrador (id de prueba) hasta que exista la sesión real. */
+export const ACTIVE_BAND_COOKIE = "ensamble-band";
 
 const email = z.email("Escribe un correo válido");
 const required = (message: string) => z.string().trim().min(1, message);

@@ -10,7 +10,7 @@ export function DashboardOverview({ summary }: { summary: DashboardSummary }) {
     <>
       <DashboardStats {...summary} />
       <Section title="Próximos eventos" action={<NewEventButton />}>
-        <EventList events={summary.nextEvents} timeZone={summary.timeZone} />
+        <EventList events={summary.nextEvents} empty="No hay eventos próximos." />
       </Section>
     </>
   );
