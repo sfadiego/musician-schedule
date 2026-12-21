@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import type { BandSummary } from "@ensamble/shared";
 import { MessageScreen } from "@/components/layout/message-screen";
-import { Button, buttonVariants } from "@/components/ui/actions/button";
+import { Button } from "@/components/ui/actions/button";
+import { ButtonLink } from "@/components/ui/actions/button-link";
 import { FieldError } from "@/components/ui/forms/field";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/overlays/dialog";
 import { requestToJoin } from "../api";
@@ -63,9 +63,9 @@ export function NoBandNotice() {
           )}
         </DialogContent>
       </Dialog>
-      <Link href="/bands" className={buttonVariants({ variant: "outline", className: "w-full" })}>
+      <ButtonLink href="/bands" variant="outline" className="w-full">
         Crear una agrupación
-      </Link>
+      </ButtonLink>
     </MessageScreen>
   );
 }

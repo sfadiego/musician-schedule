@@ -1,13 +1,12 @@
-import Link from "next/link";
 import { PlusIcon } from "lucide-react";
-import { buttonVariants } from "@/components/ui/actions/button";
+import { ButtonLink } from "@/components/ui/actions/button-link";
 
 /** Lleva al alta de evento. Con `date` (AAAA-MM-DD) la fecha ya va puesta. */
 export function NewEventButton({ date }: { date?: string }) {
   return (
-    <Link href={date ? `/events/new?date=${date}` : "/events/new"} className={buttonVariants()}>
+    <ButtonLink href={date ? `/events/new?date=${date}` : "/events/new"}>
       <PlusIcon />
       Nuevo evento
-    </Link>
+    </ButtonLink>
   );
 }

@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { buttonVariants } from "@/components/ui/actions/button";
+import { ButtonLink } from "@/components/ui/actions/button-link";
 
 type Props = { label: string; previousHref: string; nextHref: string; todayHref: string };
 
@@ -10,15 +9,15 @@ export function MonthNavigator({ label, previousHref, nextHref, todayHref }: Pro
     <div className="flex items-center justify-between gap-3">
       <h2 className="min-w-0 text-lg font-bold">{label}</h2>
       <nav aria-label="Cambiar de mes" className="flex shrink-0 gap-2">
-        <Link href={previousHref} aria-label="Mes anterior" className={buttonVariants({ variant: "outline", size: "icon" })}>
+        <ButtonLink href={previousHref} aria-label="Mes anterior" variant="outline" size="icon">
           <ChevronLeftIcon />
-        </Link>
-        <Link href={todayHref} className={buttonVariants({ variant: "outline" })}>
+        </ButtonLink>
+        <ButtonLink href={todayHref} variant="outline">
           Hoy
-        </Link>
-        <Link href={nextHref} aria-label="Mes siguiente" className={buttonVariants({ variant: "outline", size: "icon" })}>
+        </ButtonLink>
+        <ButtonLink href={nextHref} aria-label="Mes siguiente" variant="outline" size="icon">
           <ChevronRightIcon />
-        </Link>
+        </ButtonLink>
       </nav>
     </div>
   );

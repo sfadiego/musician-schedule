@@ -56,7 +56,7 @@ export function InstrumentPicker({ label = "Instrumentos", value, onChange, erro
       >
         <ComboboxChips ref={anchor} className="min-h-11">
           {value.map((name, index) => (
-            <ComboboxChip key={name} aria-label={name}>
+            <ComboboxChip key={name} aria-label={name} removeLabel={`Quitar ${name}`}>
               <button
                 type="button"
                 onClick={() => onChange([name, ...value.filter((item) => item !== name)])}

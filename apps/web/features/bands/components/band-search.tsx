@@ -2,7 +2,8 @@
 
 import { useCallback, useId, useState } from "react";
 import type { BandSummary, StateName } from "@ensamble/shared";
-import { buttonVariants, Button } from "@/components/ui/actions/button";
+import { Button } from "@/components/ui/actions/button";
+import { ExternalButtonLink } from "@/components/ui/actions/button-link";
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/forms/combobox";
 import { Field, FieldLabel } from "@/components/ui/forms/field";
 import { useAsyncResult } from "@/hooks/use-async-result";
@@ -72,9 +73,9 @@ export function BandSearch({ state, value, onChange }: Props) {
             <Button type="button" variant="outline" onClick={() => setQuery("")}>
               Seguir sin agrupación
             </Button>
-            <a href={inviteAdminUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
+            <ExternalButtonLink href={inviteAdminUrl} variant="outline">
               Invitar a mi administrador
-            </a>
+            </ExternalButtonLink>
           </div>
         </div>
       )}

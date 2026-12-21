@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/actions/button";
+import { ButtonLink } from "@/components/ui/actions/button-link";
 import { MessageScreen } from "./message-screen";
 
 export function NotFoundScreen({ href, label }: { href: string; label: string }) {
@@ -7,9 +6,9 @@ export function NotFoundScreen({ href, label }: { href: string; label: string })
     <>
       <title>No encontramos esta página · Ensamble</title>
       <MessageScreen heading="h1" title="No encontramos esta página" description="Revisa la dirección o vuelve al inicio.">
-        <Link href={href} className={buttonVariants({ className: "w-full" })}>
+        <ButtonLink href={href} className="w-full">
           {label}
-        </Link>
+        </ButtonLink>
       </MessageScreen>
     </>
   );

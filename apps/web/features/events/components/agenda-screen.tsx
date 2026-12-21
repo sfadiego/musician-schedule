@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { agendaQuery } from "@ensamble/shared";
 import { MessageScreen } from "@/components/layout/message-screen";
-import { buttonVariants } from "@/components/ui/actions/button";
+import { ButtonLink } from "@/components/ui/actions/button-link";
 import { Skeleton } from "@/components/ui/display/skeleton";
 import { agendaHref } from "../agenda-url";
 import { getSession } from "@/server/auth/session";
@@ -21,9 +20,7 @@ export async function AgendaScreen({ searchParams }: { searchParams: SearchParam
   if (!agenda) {
     return (
       <MessageScreen role="status" heading="h2" title="No pudimos cargar la agenda" description="Revisa tu conexión e inténtalo de nuevo.">
-        <Link href={agendaHref(query)} className={buttonVariants()}>
-          Reintentar
-        </Link>
+        <ButtonLink href={agendaHref(query)}>Reintentar</ButtonLink>
       </MessageScreen>
     );
   }

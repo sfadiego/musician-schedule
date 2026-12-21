@@ -19,3 +19,4 @@ Primero se aprueba **qué** se construye, después **cómo**, luego las tareas, 
 | [002-ui-standards](002-ui-standards/spec.md) | terminada el 2026-12-15 (frontend simulado) |
 | [003-reusable-components](003-reusable-components/spec.md) | terminada el 2026-12-16 (frontend simulado) |
 | [004-agenda](004-agenda/spec.md) | terminada el 2026-12-18 (frontend simulado) |
+| [005-component-review](005-component-review/spec.md) | terminada el 2026-12-21 (sin cambios visibles) |

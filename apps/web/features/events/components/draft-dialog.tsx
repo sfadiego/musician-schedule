@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { Button, buttonVariants } from "@/components/ui/actions/button";
+import { Button } from "@/components/ui/actions/button";
+import { WrapButton } from "@/components/ui/actions/wrap-button";
+import { ButtonLink } from "@/components/ui/actions/button-link";
 import { FieldError } from "@/components/ui/forms/field";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/overlays/dialog";
-import { cn } from "@/lib/utils";
 import { useDeleteDraft } from "../hooks/use-delete-draft";
 
 type Props = { draft: { id: string; type: string }; className?: string; children: React.ReactNode };
@@ -14,7 +14,7 @@ export function DraftDialog({ draft, className, children }: Props) {
   const { step, failure, pending, ask, back, reset, confirm } = useDeleteDraft(draft.id);
   return (
     <Dialog onOpenChange={(open) => !open && reset()}>
-      <DialogTrigger render={<button type="button" className={cn("w-full text-left", className)} />}>{children}</DialogTrigger>
+      <DialogTrigger render={<WrapButton className={className} />}>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{step === "confirm" ? "¿Eliminar este borrador?" : `Borrador: ${draft.type}`}</DialogTitle>
@@ -31,9 +31,7 @@ export function DraftDialog({ draft, className, children }: Props) {
               <Button type="button" variant="destructive" onClick={ask}>
                 Eliminar
               </Button>
-              <Link href={`/events/new?draft=${encodeURIComponent(draft.id)}`} className={buttonVariants()}>
-                Continuar
-              </Link>
+              <ButtonLink href={`/events/new?draft=${encodeURIComponent(draft.id)}`}>Continuar</ButtonLink>
             </>
           )}
           {step === "confirm" && (

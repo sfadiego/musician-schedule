@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { EventSummary } from "@ensamble/shared";
-import { cn } from "@/lib/utils";
+import { WrapButton } from "@/components/ui/actions/wrap-button";
 import { switchBandAndOpenEvent } from "@/features/bands/server/switch-band";
 import { DraftDialog } from "./draft-dialog";
 
@@ -24,9 +24,9 @@ export function EventLink({ event, activeBandId, className, children }: Props) {
   if (activeBandId && event.band.id !== activeBandId) {
     return (
       <form action={switchBandAndOpenEvent.bind(null, event.band.id, event.id)}>
-        <button type="submit" className={cn("w-full text-left", className)}>
+        <WrapButton type="submit" className={className}>
           {children}
-        </button>
+        </WrapButton>
       </form>
     );
   }

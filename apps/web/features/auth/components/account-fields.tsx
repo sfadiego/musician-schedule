@@ -1,9 +1,8 @@
 import { FieldSeparator } from "@/components/ui/forms/field";
 import { TextField } from "@/components/ui/forms/text-field";
-import { cn } from "@/lib/utils";
 import type { RegisterFormState } from "../hooks/use-register-form";
 import { GoogleButton } from "./google-button";
-import { textLinkClass } from "./text-link";
+import { TextButton } from "./text-link";
 
 /** Botón de Google o, si ya se conectó, la cuenta elegida. */
 export function GoogleAccess({ form }: { form: RegisterFormState }) {
@@ -11,9 +10,7 @@ export function GoogleAccess({ form }: { form: RegisterFormState }) {
   return (
     <p className="text-sm text-muted-foreground">
       Cuenta de Google: {form.google}{" "}
-      <button type="button" onClick={form.forgetGoogle} className={cn("block", textLinkClass)}>
-        Usar correo y contraseña
-      </button>
+      <TextButton onClick={form.forgetGoogle}>Usar correo y contraseña</TextButton>
     </p>
   );
 }

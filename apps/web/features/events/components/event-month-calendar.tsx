@@ -6,6 +6,7 @@ import { formatLongDay } from "@/lib/format";
 import { eventTone, toneClasses } from "../event-tone";
 import { eventsByDay } from "../events-by-day";
 import { DayChip } from "./day-chip";
+import { DayLink } from "./day-link";
 
 // Con más eventos que estos no caben en la casilla: se muestran dos y "+N más"
 const MAX_CHIPS = 3;
@@ -33,19 +34,15 @@ export function EventMonthCalendar({ month, today, label, events, activeBandId, 
         if (dayEvents.length === 0) {
           // Un día de hoy o posterior vacío abre el alta con esa fecha
           return date >= today ? (
-            <Link href={`/events/new?date=${date}`} className="absolute inset-0 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
-              <span className="sr-only">Nuevo evento el {formatLongDay(date)}</span>
-            </Link>
+            <DayLink href={`/events/new?date=${date}`}>Nuevo evento el {formatLongDay(date)}</DayLink>
           ) : null;
         }
         const shown = dayEvents.length > MAX_CHIPS ? dayEvents.slice(0, MAX_CHIPS - 1) : dayEvents;
         return (
           <>
-            <Link href={dayHref(date)} className="absolute inset-0 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none md:hidden">
-              <span className="sr-only">
-                {dayEvents.length} {dayEvents.length === 1 ? "evento" : "eventos"} el {formatLongDay(date)}
-              </span>
-            </Link>
+            <DayLink href={dayHref(date)} className="md:hidden">
+              {dayEvents.length} {dayEvents.length === 1 ? "evento" : "eventos"} el {formatLongDay(date)}
+            </DayLink>
             <span className="mt-1 flex justify-center gap-0.5 md:hidden" aria-hidden="true">
               {dayEvents.slice(0, 3).map((event) => (
                 <i key={event.id} className={cn("size-1.5 rounded-full", toneClasses[eventTone(event, activeBandId)].dot)} />
