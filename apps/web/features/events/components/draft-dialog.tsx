@@ -1,5 +1,6 @@
 "use client";
 
+import { deleteDraftStep } from "@ensamble/shared";
 import { Button } from "@/components/ui/actions/button";
 import { WrapButton } from "@/components/ui/actions/wrap-button";
 import { ButtonLink } from "@/components/ui/actions/button-link";
@@ -17,16 +18,16 @@ export function DraftDialog({ draft, className, children }: Props) {
       <DialogTrigger render={<WrapButton className={className} />}>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{step === "confirm" ? "¿Eliminar este borrador?" : `Borrador: ${draft.type}`}</DialogTitle>
+          <DialogTitle>{step === deleteDraftStep.enum.confirm ? "¿Eliminar este borrador?" : `Borrador: ${draft.type}`}</DialogTitle>
           <DialogDescription>
-            {step === "choose" && "Todavía no está publicado. Puedes seguir editándolo o eliminarlo."}
-            {step === "confirm" && "El borrador desaparecerá de la agenda."}
-            {step === "simulated" && "Esto es una simulación: el borrador no se eliminó. Se podrá eliminar cuando exista el servidor."}
+            {step === deleteDraftStep.enum.choose && "Todavía no está publicado. Puedes seguir editándolo o eliminarlo."}
+            {step === deleteDraftStep.enum.confirm && "El borrador desaparecerá de la agenda."}
+            {step === deleteDraftStep.enum.simulated && "Esto es una simulación: el borrador no se eliminó. Se podrá eliminar cuando exista el servidor."}
           </DialogDescription>
         </DialogHeader>
         <FieldError>{failure}</FieldError>
         <DialogFooter>
-          {step === "choose" && (
+          {step === deleteDraftStep.enum.choose && (
             <>
               <Button type="button" variant="destructive" onClick={ask}>
                 Eliminar
@@ -34,7 +35,7 @@ export function DraftDialog({ draft, className, children }: Props) {
               <ButtonLink href={`/events/new?draft=${encodeURIComponent(draft.id)}`}>Continuar</ButtonLink>
             </>
           )}
-          {step === "confirm" && (
+          {step === deleteDraftStep.enum.confirm && (
             <>
               <Button type="button" variant="outline" onClick={back} disabled={pending}>
                 Cancelar
@@ -44,7 +45,7 @@ export function DraftDialog({ draft, className, children }: Props) {
               </Button>
             </>
           )}
-          {step === "simulated" && <DialogClose render={<Button type="button" />}>Entendido</DialogClose>}
+          {step === deleteDraftStep.enum.simulated && <DialogClose render={<Button type="button" />}>Entendido</DialogClose>}
         </DialogFooter>
       </DialogContent>
     </Dialog>

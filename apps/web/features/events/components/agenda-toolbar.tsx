@@ -1,5 +1,5 @@
 import { CalendarDaysIcon, ListIcon } from "lucide-react";
-import type { Agenda, AgendaQuery } from "@ensamble/shared";
+import { agendaView, type Agenda, type AgendaQuery } from "@ensamble/shared";
 import { LinkToggle } from "@/components/ui/navigation/link-toggle";
 import { MonthNavigator } from "@/components/ui/navigation/month-navigator";
 import { shiftMonth } from "@/lib/calendar";
@@ -12,8 +12,8 @@ type Props = { query: AgendaQuery; agenda: Agenda };
 /** Mes, vista y filtros. Sin `view` en la URL, la vista inicial depende del tamaño: lista en celular, calendario en computadora. */
 export function AgendaToolbar({ query, agenda }: Props) {
   const options = [
-    { value: "calendar", label: "Calendario", href: agendaHref(query, { view: "calendar" }), icon: CalendarDaysIcon },
-    { value: "list", label: "Lista", href: agendaHref(query, { view: "list" }), icon: ListIcon },
+    { value: agendaView.enum.calendar, label: "Calendario", href: agendaHref(query, { view: agendaView.enum.calendar }), icon: CalendarDaysIcon },
+    { value: agendaView.enum.list, label: "Lista", href: agendaHref(query, { view: agendaView.enum.list }), icon: ListIcon },
   ];
   return (
     <div className="flex flex-col gap-3">
@@ -29,10 +29,10 @@ export function AgendaToolbar({ query, agenda }: Props) {
         ) : (
           <>
             <div className="md:hidden">
-              <LinkToggle label="Vista" options={options} value="list" />
+              <LinkToggle label="Vista" options={options} value={agendaView.enum.list} />
             </div>
             <div className="hidden md:block">
-              <LinkToggle label="Vista" options={options} value="calendar" />
+              <LinkToggle label="Vista" options={options} value={agendaView.enum.calendar} />
             </div>
           </>
         )}

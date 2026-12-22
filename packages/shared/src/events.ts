@@ -26,10 +26,22 @@ export const dashboardSummary = z.object({
   receivableCents: z.number().int(),
   cashCents: z.number().int(),
   pendingDepositCount: z.number().int(),
-  /** Ya filtrados y ordenados por inicio; máximo tres */
-  nextEvents: z.array(eventSummary).max(3),
+  /** Primer bloque de próximos eventos, ya filtrados y ordenados por inicio */
+  nextEvents: z.array(eventSummary),
+  /** Cuántos próximos faltan por cargar después del primer bloque */
+  moreNext: z.number().int().min(0),
 });
 export type DashboardSummary = z.infer<typeof dashboardSummary>;
+
+/** Una página de una lista de eventos y cuántos quedan después de ella. */
+export const eventPage = z.object({
+  events: z.array(eventSummary),
+  remaining: z.number().int().min(0),
+});
+export type EventPage = z.infer<typeof eventPage>;
+
+/** Desde qué posición pide su página "Cargar más" */
+export const pageOffset = z.number().int().min(0);
 
 /** Estado que ve la Agenda: los guardados más "borrador" y "por finalizar", que se calculan (reglas 1.2). */
 export const agendaStatus = z.enum(["draft", "quoted", "held", "confirmed", "to_close", "completed", "cancelled"]);
@@ -52,9 +64,13 @@ export const agendaFilters = z.object({
 });
 export type AgendaFilters = z.infer<typeof agendaFilters>;
 
+/** Vista de la Agenda */
+export const agendaView = z.enum(["calendar", "list"]);
+export type AgendaView = z.infer<typeof agendaView>;
+
 /** Todo lo que lleva la URL de la Agenda */
 export const agendaQuery = agendaFilters.extend({
-  view: z.enum(["calendar", "list"]).optional().catch(undefined),
+  view: agendaView.optional().catch(undefined),
   day: dayKey.optional().catch(undefined),
 });
 export type AgendaQuery = z.infer<typeof agendaQuery>;

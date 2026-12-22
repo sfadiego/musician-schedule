@@ -169,16 +169,18 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **[C]** Al crear una agrupación se elige también el formato.
 
 ### 2.4 Inicio (`#inicio`, solo administrador)
-- Muestra cuatro indicadores: eventos próximos, total por cobrar (descuenta solo anticipos pagados), dinero en caja y eventos con anticipo pendiente (en ámbar). Debajo, los tres próximos eventos a todo el ancho.
+- Muestra cuatro indicadores: eventos próximos, total por cobrar (descuenta solo anticipos pagados), dinero en caja y eventos con anticipo pendiente (en ámbar). Debajo, los próximos eventos a todo el ancho: los tres primeros y, si hay más, "Cargar más" (ver abajo).
 - **[C]** (2026-12-16) La **campana** va en el menú lateral, junto al logo y sobre el nombre de la agrupación (en celular, arriba a la derecha), en todas las pantallas y para ambos roles. El botón **Nuevo evento** va en el encabezado de la sección **Próximos eventos**. El menú lateral no tiene "Nuevo"; el inferior del celular sí. No hay avisos sueltos en la pantalla. Las tarjetas de evento en choque llevan, además del borde rojo, la etiqueta **"Choque"**. **[Falta]** en el prototipo.
 - **[C]** Avisos de la campana (2026-12-13): choques de horario; solicitudes para unirse (con enlace a Músicos); cliente que **no es de confianza** con el anticipo **pendiente** mientras el evento no esté confirmado (con enlace al evento); puestos faltantes por evento; músicos que no pueden y dejan vacante. Un cliente de confianza sin anticipo no genera aviso. El número cuenta todos los avisos y es rojo si hay algún choque; sin avisos dice "Nada pendiente".
 - **[Falta]** El monto de caja es un dato de ejemplo (atenuado); depende de la pantalla de caja.
+- **[C]** (2026-12-21) **Cargar más:** "Próximos eventos" muestra los tres primeros y, si hay más, un botón "Cargar más (N restantes)" que agrega tres en tres hasta agotarlos (sin scroll infinito: la persona decide cuándo cargar). El indicador "eventos próximos" cuenta todos los próximos, también los que aún no se cargaron. Spec 006.
 
 ### 2.5 Agenda (`#agenda`, administrador)
 - **[C]** Vista de calendario mensual y vista de lista; se alternan con un botón.
 - **[C]** Junta los eventos de todas las agrupaciones que administra, indicando de cuál es cada uno, con filtro por grupo. Abrir un evento cambia a su agrupación.
 - **[C]** (2026-12-16) La **campana** es la del menú (ver 2.4); "Nuevo evento" va en el encabezado de la pantalla. Las tarjetas en choque llevan borde rojo.
 - **[C]** Al tocar un día futuro del calendario se abre el alta con esa fecha; el botón "Nuevo evento" está arriba.
+- **[C]** (2026-12-21) **Cargar más en la lista del mes:** la lista "Eventos del mes" muestra los primeros 10 y, si hay más, "Cargar más (N restantes)" agrega 10 en 10. El calendario siempre muestra todos los eventos del mes. Cambiar de mes, de estado, de agrupación o de vista vuelve al primer bloque; abrir o cerrar un día no. La lista de un día no se recorta. Al volver con "Atrás" la lista vuelve al primer bloque (lo cargado no se recuerda). Spec 006.
 - Código de color: ver sección 4.
 - **[C]** La vista inicial es la **lista** en celular y el **calendario** en computadora. En la vista de calendario en celular, primero van los eventos del mes y el calendario va plegado; en computadora el calendario va arriba.
 - Cada tarjeta muestra fecha, tipo, hora, lugar, agrupación y estados (confirmado/apartado, con/sin anticipo, borrador).

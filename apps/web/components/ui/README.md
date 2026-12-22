@@ -4,7 +4,7 @@ Componentes genéricos sobre shadcn/ui: no conocen eventos ni músicos (eso va e
 |---|---|
 | `forms/` | input, label, textarea, native-select, checkbox, field, input-group, combobox, text-field (propio: etiqueta, campo y error enlazados) |
 | `actions/` | button, button-link (enlace con aspecto de botón; `ExternalButtonLink` para otro sitio), wrap-button (botón que envuelve una tarjeta o bloque) |
-| `display/` | badge, separator, skeleton, month-calendar (cuadrícula del mes con `renderDay`), disclosure (bloque plegable) |
+| `display/` | badge, separator, skeleton, month-calendar (cuadrícula del mes con `renderDay`), disclosure (bloque plegable), load-more-list (lista con botón "Cargar más"; recibe elementos ya dibujados y una función que pide el siguiente bloque; su estado está en `hooks/use-load-more.ts`) |
 | `overlays/` | dialog, popover, sheet, tooltip |
 | `navigation/` | sidebar, month-navigator (mes con anterior, "Hoy" y siguiente), link-toggle (alternar vistas con enlaces) |
 

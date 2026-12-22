@@ -1,18 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { deleteDraftStep, type DeleteDraftStep } from "@ensamble/shared";
 import { deleteDraft } from "../api";
-
-type Step = "choose" | "confirm" | "simulated";
 
 /** Pasos para eliminar un borrador: elegir, confirmar y avisar el resultado. */
 export function useDeleteDraft(id: string) {
-  const [step, setStep] = useState<Step>("choose");
+  const [step, setStep] = useState<DeleteDraftStep>(deleteDraftStep.enum.choose);
   const [failure, setFailure] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   function reset() {
-    setStep("choose");
+    setStep(deleteDraftStep.enum.choose);
     setFailure(null);
   }
 
@@ -21,7 +20,7 @@ export function useDeleteDraft(id: string) {
     setFailure(null);
     try {
       await deleteDraft(id);
-      setStep("simulated");
+      setStep(deleteDraftStep.enum.simulated);
     } catch {
       setFailure("No pudimos eliminar el borrador. Inténtalo de nuevo.");
     } finally {
@@ -29,5 +28,5 @@ export function useDeleteDraft(id: string) {
     }
   }
 
-  return { step, failure, pending, ask: () => setStep("confirm"), back: reset, reset, confirm };
+  return { step, failure, pending, ask: () => setStep(deleteDraftStep.enum.confirm), back: reset, reset, confirm };
 }

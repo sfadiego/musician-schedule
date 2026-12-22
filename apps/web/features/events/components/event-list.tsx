@@ -1,7 +1,5 @@
-import { Suspense } from "react";
 import type { EventSummary } from "@ensamble/shared";
-import { Skeleton } from "@/components/ui/display/skeleton";
-import { EventCard } from "./event-card";
+import { EventItem } from "./event-item";
 
 type Props = {
   events: EventSummary[];
@@ -17,10 +15,7 @@ export function EventList({ events, empty, activeBandId }: Props) {
     <ul className="flex flex-col gap-2.5">
       {events.map((event) => (
         <li key={event.id}>
-          {/* La tarjeta se calcula en cada visita (usa la fecha de hoy) */}
-          <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
-            <EventCard event={event} activeBandId={activeBandId} />
-          </Suspense>
+          <EventItem event={event} activeBandId={activeBandId} />
         </li>
       ))}
     </ul>
