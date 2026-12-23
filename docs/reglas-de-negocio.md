@@ -65,6 +65,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **[C]** Cobro al cliente **por hora** (precio final = horas × precio por hora) o **por evento** (un precio con las horas que incluye, p. ej. $10,000 por 4 h). Se elige en la configuración. En ambos casos el total se puede ajustar a mano.
 - **[C]** El evento tiene horas contratadas y horas extra; las extra se agregan después (p. ej. 3 contratadas + 2 en la fiesta).
 - **[C]** La hora extra (precio al cliente y pago al músico) es variable: no es obligatoria y toma el valor de la hora normal salvo que se escriba otro. Puede variar, p. ej. según la hora en que cae; el admin decide.
+- **[C]** (2026-12-22) Cobrando por evento, la hora normal es el precio del evento entre sus horas incluidas, redondeado al peso. Los montos de la configuración se capturan en pesos enteros.
 - **[C]** Se permiten medias horas con precio propio (no tiene que ser la mitad). No tiene precio en la configuración: se captura al agregarla al evento.
 - **[C]** Las horas extra las registra el admin en el evento, el día del evento. Cada extra es un renglón: duración (media o una hora), precio al cliente y pago por músico; se sugiere la tarifa normal y todo es editable. Suman al cobro y al pago de cada músico presente; el admin puede quitar a quien no se quedó.
 - **[P]** El precio de la hora extra al cliente queda en la cotización y el contrato.
@@ -158,7 +159,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **[C]** Si el administrador ya agregó al músico, no necesita buscar ni solicitar: entra con su enlace de invitación (ver 2.1b). El teléfono por sí solo no vincula cuentas.
 - **[C]** Administrador: nombre, teléfono, nombre de su agrupación y **estado** (de la república) donde trabaja, que es **opcional**. Marca "Toco un instrumento" para mostrar el selector; los instrumentos son opcionales.
 - **[C]** Los instrumentos se eligen de un catálogo con búsqueda (muestra coincidencias al escribir); si no existe, se agrega. El mismo catálogo se usa al agregar un músico.
-- **[C]** (2026-12-15) Una persona puede tocar **varios instrumentos**: se marcan en un selector múltiple y el **primero es el principal**. **[P]** Fuera del registro (perfil, alta de músico, solicitudes, búsqueda de suplentes y alineación) todavía se usa uno solo; falta definirlo: la búsqueda de suplentes debería encontrar a quien lo toca aunque no sea su principal, y en cada puesto el músico ocupa un solo instrumento. El sueldo sigue siendo uno por agrupación.
+- **[C]** (2026-12-15) Una persona puede tocar **varios instrumentos**: se marcan en un selector múltiple y el **primero es el principal**. **[C]** (2026-12-22) En Perfil también se eligen varios. **[P]** En las demás pantallas (alta de músico, solicitudes, búsqueda de suplentes y alineación) todavía se usa uno solo; falta definirlo: la búsqueda de suplentes debería encontrar a quien lo toca aunque no sea su principal, y en cada puesto el músico ocupa un solo instrumento. El sueldo sigue siendo uno por agrupación.
 - Se puede cambiar el rol antes de enviar.
 - **[C]** El nombre de la agrupación **nunca se bloquea** (2026-12-12): puede haber grupos con el mismo nombre en estados distintos. Si se eligió estado y ya existe una agrupación con ese nombre **en el mismo estado**, solo se muestra un aviso (ámbar) y se puede continuar; sin estado no hay aviso. Misma regla al cambiar el nombre o el estado en Perfil y al crear otra agrupación. El prototipo ya lo hace (datos de ejemplo: "Grupo versátil" en Colima).
 
@@ -274,19 +275,25 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **[C]** **Solicitudes para unirse** (arriba, solo si hay pendientes): nombre, instrumento, estado y teléfono del músico. **Aprobar** (botón principal) exige escribir su **sueldo por hora** (lo fija el admin) y lo agrega a la lista como suplente registrado; **Rechazar** (texto discreto) la cierra sin motivo. La campana avisa con un enlace cuando hay solicitudes pendientes.
 
 ### 2.9 Perfil (`#perfil`)
+*En la app web (`/profile`) está construido con datos simulados desde el 2026-12-23 (spec 007): todavía no hay servidor y lo guardado se pierde al recargar. Las marcas **[Falta]** de esta sección se refieren al prototipo.*
+
 **Ambos roles**
-- **[C]** Datos propios: nombre, teléfono e instrumento. **[P]** Pasará a ser instrumentos (ver 2.2). **[Falta]** El músico no puede cambiar aquí el estado que puso al registrarse.
+- **[C]** Datos propios: nombre, teléfono e instrumentos. (2026-12-22) Se pueden elegir varios y el primero es el principal, como en el registro (ver 2.2). **[Falta]** en el prototipo.
+- **[C]** (2026-12-22) El músico puede cambiar o quitar aquí el estado que puso al registrarse. **[Falta]** en el prototipo.
 
 **Administrador**
 - **[C]** Sin botón de guardar: cada sección (datos, agrupaciones y formatos, cobro, administración, mensaje de WhatsApp) se guarda sola al detectar cambios y muestra "Guardado". Si falta un dato lo indica y no guarda esa sección.
 - **Agrupaciones que administra:** se ven todas, se abre una y se crea otra nueva (con su formato).
 - **Formatos:** se marcan uno o varios (norteño, banda, versátil, salsa, otro), al menos uno. Cada formato tiene su alineación.
+- **[C]** (2026-12-22) Desmarcar un formato conserva su alineación para cuando se vuelva a marcar.
 - **Cobro al cliente:** por hora o por evento; precio por hora (o precio y horas del paquete); precio de la hora extra (opcional, toma el normal).
 - **Agrupación:** nombre y estado (opcional), con el aviso de nombre repetido en el mismo estado (ver 2.2).
 - **Administración:** cuota por administrar por evento (puede ser 0).
 - **Mensaje de WhatsApp:** dos plantillas con variables, vista previa y "Restablecer mensajes". Se guarda por agrupación.
-- **Logotipo:** **[C]** la agrupación tiene logotipo (imagen), que se ve en la cotización. Se configura en Perfil. **[Falta]** en el prototipo.
+- **[C]** (2026-12-22) Las plantillas no pueden quedar vacías. La pantalla dice "Sin precios ni pagos"; lo que la persona escriba no se revisa.
+- **Logotipo:** **[C]** la agrupación tiene logotipo (imagen), que se ve en la cotización. Se configura en Perfil. (2026-12-22) PNG o JPG de hasta 2 MB, sin recorte. **[Falta]** en el prototipo.
 - **Cotización:** **[C]** vigencia en días (por defecto 7) y bloque de condiciones (texto corto, editable). Se guardan por agrupación. **[Falta]** en el prototipo.
+- **[C]** (2026-12-22) Las condiciones admiten hasta 600 caracteres y pueden quedar vacías.
 - Acceso a "Músicos y sueldos".
 - La configuración está completa cuando hay formato, precio de cobro y cuota por administrar.
 - En celular hay accesos rápidos a cada sección.
@@ -330,7 +337,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **[C]** Evento: cliente, tipo, fecha, lugar, horario y formato (p. ej. "Banda · 16 elementos").
 - **[C]** Precio: horas contratadas, **precio total** y, aparte, el **precio de la hora extra**.
 - **[C]** Anticipo: monto (20 % por defecto, el pactado en el evento) y saldo, que se paga en una sola exhibición.
-- **[C]** Condiciones: bloque corto de texto, fijo por agrupación y editable en Perfil. Texto sugerido: el anticipo no se devuelve si el cliente cancela; el saldo se paga en una sola exhibición; las horas extra se cobran al precio indicado.
+- **[C]** Condiciones: bloque corto de texto, fijo por agrupación y editable en Perfil. Texto sugerido (2026-12-22): en caso de cancelación, la devolución del anticipo se acuerda con el administrador; el saldo se paga en una sola exhibición; las horas extra se cobran al precio indicado.
 - **[C]** Contacto del administrador.
 - **[C]** No incluye: músicos por nombre, sueldos, cuota por administrar, logística, caja ni ropa. Tampoco valida ni cobra IVA (ver 1.4).
 

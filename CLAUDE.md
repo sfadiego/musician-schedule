@@ -38,7 +38,7 @@ Todo en TypeScript.
 | Base de datos y acceso | PostgreSQL con Drizzle | pendiente |
 | Sesiones y archivos | Supabase (Google, o correo con contraseña) | pendiente |
 | PDF | `@react-pdf/renderer` | pendiente |
-| Pruebas | Vitest | pendiente |
+| Pruebas | Vitest | instalado en `packages/shared` |
 | Móvil | React Native con Expo | pendiente, después de la web |
 
 ## Estructura
@@ -69,7 +69,7 @@ La API vive dentro de Next.js; no hay servidor aparte.
 Antes de escribir código en `apps/web`, leer `apps/web/AGENTS.md`: esta versión de Next.js tiene cambios importantes.
 
 ## Comandos
-Desde la raíz: `pnpm install`, `pnpm dev` (puerto 3000), `pnpm typecheck`, `pnpm lint`, `pnpm build`.
+Desde la raíz: `pnpm install`, `pnpm dev` (puerto 3000), `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`.
 
 ## Convenciones de código
 - Código en inglés (`depositStatus`, `not_required`), con el glosario de `docs/constitution.md`; interfaz y documentos en español.

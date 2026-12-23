@@ -247,12 +247,17 @@ function ComboboxChip({
         className
       )}
       {...props}
+      onKeyDown={(event) => {
+        // Sin esto el chip se queda con el foco y Tab no puede salir de sus botones
+        if (event.key === "Tab") event.preventBaseUIHandler();
+        props.onKeyDown?.(event);
+      }}
     >
       {children}
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
           render={<Button variant="ghost" size="icon-xs" />}
-          className="relative -ml-1 opacity-50 after:absolute after:-inset-2.5 hover:opacity-100"
+          className="relative -ml-1 opacity-50 after:absolute after:-inset-[11px] hover:opacity-100"
           data-slot="combobox-chip-remove"
           aria-label={removeLabel}
         >

@@ -26,3 +26,6 @@ export function formatMonthTitle(month: string) {
   const text = monthTitle.format(new Date(`${month}-01T00:00:00Z`)).replace(" de ", " ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+/** Lo que muestra un campo de dinero: pesos sin símbolo, vacío si no hay monto. */
+export const centsToText = (cents: number | null | undefined) => (cents === null || cents === undefined || Number.isNaN(cents) ? "" : String(cents / 100));

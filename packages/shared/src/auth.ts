@@ -10,7 +10,8 @@ export const NO_BAND_COOKIE = "ensamble-no-band";
 export const ACTIVE_BAND_COOKIE = "ensamble-band";
 
 const email = z.email("Escribe un correo válido");
-const required = (message: string) => z.string().trim().min(1, message);
+/** Texto obligatorio, sin espacios a los lados */
+export const requiredText = (message: string) => z.string().trim().min(1, message);
 
 export const loginSchema = z.object({
   email,
@@ -26,10 +27,11 @@ export const credentialsSchema = z.object({
 export type Credentials = z.infer<typeof credentialsSchema>;
 
 // El primero es el principal
-const instruments = z.array(required("Escribe un instrumento")).max(10, "Máximo 10 instrumentos");
+export const instrumentList = z.array(requiredText("Escribe un instrumento")).max(10, "Máximo 10 instrumentos");
 
-const person = {
-  name: required("Escribe tu nombre"),
+/** Datos de una persona, comunes al registro y a Perfil */
+export const personFields = {
+  name: requiredText("Escribe tu nombre"),
   // contacto, no sirve para entrar
   phone: z
     .string()
@@ -40,16 +42,16 @@ const person = {
 
 export const profileSchema = z.discriminatedUnion("role", [
   z.object({
-    ...person,
+    ...personFields,
     role: z.literal(role.enum.musician),
-    instruments: instruments.min(1, "Elige al menos un instrumento"),
+    instruments: instrumentList.min(1, "Elige al menos un instrumento"),
     bandId: z.string().optional(),
   }),
   z.object({
-    ...person,
+    ...personFields,
     role: z.literal(role.enum.admin),
-    bandName: required("Escribe el nombre de tu agrupación"),
-    instruments: instruments.optional(),
+    bandName: requiredText("Escribe el nombre de tu agrupación"),
+    instruments: instrumentList.optional(),
   }),
 ]);
 export type Profile = z.infer<typeof profileSchema>;

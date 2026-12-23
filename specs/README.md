@@ -8,6 +8,7 @@ Primero se aprueba **qué** se construye, después **cómo**, luego las tareas, 
 | 2 | `/sdd-plan NNN` | `plan.md` | dividir en tareas |
 | 3 | `/sdd-tasks NNN` | `tasks.md` | programar |
 | 4 | `/sdd-implement NNN` | código, fase por fase | la fase siguiente |
+| 5 | `/sdd-revision-cel-computer NNN` | revisión en celular y computadora, al terminar todas las fases | dar la spec por terminada |
 
 - Una carpeta por feature: `specs/NNN-nombre-en-ingles/`, con `contracts/` cuando haya API.
 - Las reglas de negocio se **citan** por sección de `docs/reglas-de-negocio.md`, no se copian.
@@ -21,3 +22,4 @@ Primero se aprueba **qué** se construye, después **cómo**, luego las tareas, 
 | [004-agenda](004-agenda/spec.md) | terminada el 2026-12-18 (frontend simulado) |
 | [005-component-review](005-component-review/spec.md) | terminada el 2026-12-21 (sin cambios visibles) |
 | [006-load-more](006-load-more/spec.md) | terminada el 2026-12-21 (Cargar más en Agenda e Inicio) |
+| [007-profile](007-profile/spec.md) | terminada el 2026-12-23 (frontend simulado) |

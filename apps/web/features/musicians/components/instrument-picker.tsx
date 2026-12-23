@@ -31,7 +31,9 @@ export function InstrumentPicker({ label = "Instrumentos", value, onChange, erro
     ...(canAdd ? [{ value: newName, label: `Agregar “${newName}”` }] : []),
   ];
 
-  function change(selected: Option[]) {
+  function change(selected: Option[], details: { reason: string; cancel: () => void }) {
+    // Con la lista cerrada, Escape borraría todo lo elegido
+    if (details.reason === "escape-key") return details.cancel();
     const names = selected.map((option) => option.value);
     const added = names.find((name) => !value.includes(name) && !found.includes(name));
     // Si no se puede guardar en el catálogo, la persona conserva su instrumento

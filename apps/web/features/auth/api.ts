@@ -1,14 +1,13 @@
 // Simulado: no crea cuentas ni sesiones reales. Después llamará a /api y a Supabase.
-import { NO_BAND_COOKIE, ROLE_COOKIE, role, type Profile, type Role } from "@ensamble/shared";
-import { googleAccount } from "./mock";
+import { NO_BAND_COOKIE, ROLE_COOKIE, role, type MyData, type Profile, type Role } from "@ensamble/shared";
+import { simulatedDelay } from "@/lib/simulated-delay";
+import { googleAccount, myData } from "./mock";
 
 // Solo se llama desde el navegador. Las cookies sustituyen a la sesión hasta conectar Supabase.
 function setSession(value: Role, hasBand: boolean) {
   document.cookie = `${ROLE_COOKIE}=${value}; path=/; SameSite=Lax`;
   document.cookie = `${NO_BAND_COOKIE}=${hasBand ? "" : "1"}; path=/; SameSite=Lax; max-age=${hasBand ? 0 : 31536000}`;
 }
-
-const simulatedDelay = () => new Promise((resolve) => setTimeout(resolve, 500));
 
 export async function getGoogleAccount() {
   return googleAccount;
@@ -29,3 +28,15 @@ export async function register(profile: Profile): Promise<{ role: Role }> {
 }
 
 export const roleLabels: Record<Role, string> = { [role.enum.admin]: "Administrador", [role.enum.musician]: "Músico" };
+
+/** Mis datos de Perfil. Se conservan en el navegador hasta recargar. */
+export async function getMyData(current: Role): Promise<MyData> {
+  await simulatedDelay();
+  return structuredClone(myData[current]);
+}
+
+// Se escribe antes de esperar: así dos guardados quedan en el orden en que se pidieron
+export async function saveMyData(current: Role, data: MyData): Promise<void> {
+  myData[current] = structuredClone(data);
+  await simulatedDelay();
+}

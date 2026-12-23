@@ -49,7 +49,7 @@ Marcas: **[C]** confirmada, **[P]** propuesta.
 ## 6. Condiciones
 - **[C]** Bloque corto de texto, fijo por agrupación y editable en Perfil. No hay texto libre por cotización.
 - **[C]** Texto sugerido:
-  1. El anticipo no se devuelve si el cliente cancela.
+  1. En caso de cancelación, la devolución del anticipo se acuerda con el administrador.
   2. El saldo se paga en una sola exhibición.
   3. Las horas extra se cobran al precio indicado.
 - **[P]** Se guardan en la cotización al descargarla, para que un cambio en Perfil no modifique cotizaciones ya enviadas.
@@ -87,4 +87,7 @@ Se guardan solas, como el resto de Perfil, y muestran "Guardado".
 - Mismo diseño minimalista de la app: acento morado, Inter, sin textos de ayuda largos.
 
 ## 12. Preguntas abiertas
-- **[?]** Formato y tamaño permitidos del logotipo.
+Ninguna.
+
+**Resueltas**
+- **[C]** (2026-12-22) El logotipo es PNG o JPG de hasta 2 MB; no se recorta, se muestra completo.
