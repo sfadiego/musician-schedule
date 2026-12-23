@@ -5,7 +5,7 @@ Componentes genéricos sobre shadcn/ui: no conocen eventos ni músicos (eso va e
 | `forms/` | input, label, textarea, native-select, checkbox, field, input-group, combobox, text-field (propio: etiqueta, campo y error enlazados), segmented-radio (propio: una de pocas opciones en una fila), textarea-field (propio: como text-field, con ayuda), file-field (propio: botón para elegir un archivo, con ayuda y error) |
 | `actions/` | button, button-link (enlace con aspecto de botón; `ExternalButtonLink` para otro sitio), wrap-button (botón que envuelve una tarjeta o bloque) |
 | `display/` | badge, separator, skeleton, month-calendar (cuadrícula del mes con `renderDay`), disclosure (bloque plegable), settings-section (sección de ajustes: título y, si se guarda sola, estado y "Reintentar"), load-failure (no cargó, con "Reintentar"), load-more-list (lista con botón "Cargar más"; recibe elementos ya dibujados y una función que pide el siguiente bloque; su estado está en `hooks/use-load-more.ts`) |
-| `overlays/` | dialog, popover, sheet, tooltip |
+| `overlays/` | modal (propio: toda ventana se arma con ella; se le pasan título, contenido y botones), confirm-dialog (propio: pregunta antes de una acción), dialog (base de las dos), popover, sheet, tooltip |
 | `navigation/` | sidebar, month-navigator (mes con anterior, "Hoy" y siguiente), link-toggle (alternar vistas con enlaces) |
 
 `pnpm dlx shadcn@latest add <nombre>` (desde `apps/web`) deja el archivo suelto aquí: muévelo a su carpeta y actualiza sus imports.

@@ -6,7 +6,7 @@ import { MessageScreen } from "@/components/layout/message-screen";
 import { Button } from "@/components/ui/actions/button";
 import { ButtonLink } from "@/components/ui/actions/button-link";
 import { FieldError } from "@/components/ui/forms/field";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/overlays/dialog";
+import { Modal } from "@/components/ui/overlays/modal";
 import { requestToJoin } from "../api";
 import { BandSearch } from "./band-search";
 
@@ -16,15 +16,19 @@ export function NoBandNotice() {
   const [band, setBand] = useState<BandSummary | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
   async function send() {
     if (!band) return;
+    setPending(true);
     setFailure(null);
     try {
       await requestToJoin(band.id);
       setSentTo(band.name);
     } catch {
       setFailure("No pudimos enviar tu solicitud. Inténtalo de nuevo.");
+    } finally {
+      setPending(false);
     }
   }
 
@@ -43,26 +47,32 @@ export function NoBandNotice() {
       title="Espera a que un administrador te agregue"
       description="Mientras tanto, puedes unirte a una agrupación o crear la tuya."
     >
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogTrigger render={<Button type="button" className="w-full" />}>Unirme a una agrupación</DialogTrigger>
-        <DialogContent className="overscroll-contain">
-          <DialogHeader>
-            <DialogTitle>{sentTo ? "Solicitud enviada" : "Unirme a una agrupación"}</DialogTitle>
-            <DialogDescription>
-              {sentTo ? `El administrador de ${sentTo} la revisará.` : "Busca por nombre y envía tu solicitud."}
-            </DialogDescription>
-          </DialogHeader>
-          {!sentTo && (
-            <>
-              <BandSearch value={band} onChange={setBand} />
-              <FieldError>{failure}</FieldError>
-              <Button type="button" disabled={!band} onClick={() => void send()}>
-                Enviar solicitud
-              </Button>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      <Modal
+        open={open}
+        onOpenChange={onOpenChange}
+        pending={pending}
+        trigger={
+          <Button type="button" className="w-full">
+            Unirme a una agrupación
+          </Button>
+        }
+        title={sentTo ? "Solicitud enviada" : "Unirme a una agrupación"}
+        description={sentTo ? `El administrador de ${sentTo} la revisará.` : "Busca por nombre y envía tu solicitud."}
+        footer={
+          !sentTo && (
+            <Button type="button" disabled={!band || pending} onClick={() => void send()}>
+              {pending ? "Enviando…" : "Enviar solicitud"}
+            </Button>
+          )
+        }
+      >
+        {!sentTo && (
+          <>
+            <BandSearch value={band} onChange={setBand} />
+            {failure && <FieldError>{failure}</FieldError>}
+          </>
+        )}
+      </Modal>
       <ButtonLink href="/bands" variant="outline" className="w-full">
         Crear una agrupación
       </ButtonLink>
