@@ -45,7 +45,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **[C]** Una agrupación puede tener más de un administrador. Todos pueden todo (precios, caja, pagos, devoluciones y repartos) excepto eliminar o transferir la agrupación, que queda para quien la creó.
 - **[C]** Tanto el admin como el músico pueden **salir de una agrupación**. Si quedan pagos pendientes, se conserva el **historial** (2026-12-14). El **único administrador** no puede salir sin más: debe nombrar a otro o desactivar la agrupación. **[?]** Si quien la creó sale habiendo otros administradores, ¿quién hereda el permiso de desactivarla?
 - **[C]** "Borrar" una agrupación solo la **desactiva**: no se borra información (2026-12-14).
-- **[P]** Identidad: la cuenta es la de **Google** con la que se entra; el teléfono es un dato de contacto y **no se verifica**; cada agrupación tiene un id interno; el nombre es lo que se ve y **nunca se bloquea**, solo avisa (ver 2.2). La invitación a un músico lleva el nombre del grupo y de quien administra (p. ej. "Los Gallos, de Diego"). Aceptado por el momento.
+- **[P]** Identidad: la cuenta es la de **Google** con la que se entra; el teléfono es un dato de contacto y **no se verifica**; cada agrupación tiene un id interno; el nombre es lo que se ve y **no se bloquea** por coincidir con el de otra persona, solo avisa; sí se bloquea si repite una agrupación que uno mismo administra (ver 2.2). La invitación a un músico lleva el nombre del grupo y de quien administra (p. ej. "Los Gallos, de Diego"). Aceptado por el momento.
 
 ### 1.2 Estados
 - **[C]** Tres estados separados (2026-12-11):
@@ -161,7 +161,8 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **[C]** Los instrumentos se eligen de un catálogo con búsqueda (muestra coincidencias al escribir); si no existe, se agrega. El mismo catálogo se usa al agregar un músico.
 - **[C]** (2026-12-15) Una persona puede tocar **varios instrumentos**: se marcan en un selector múltiple y el **primero es el principal**. **[C]** (2026-12-22) En Perfil también se eligen varios. **[P]** En las demás pantallas (alta de músico, solicitudes, búsqueda de suplentes y alineación) todavía se usa uno solo; falta definirlo: la búsqueda de suplentes debería encontrar a quien lo toca aunque no sea su principal, y en cada puesto el músico ocupa un solo instrumento. El sueldo sigue siendo uno por agrupación.
 - Se puede cambiar el rol antes de enviar.
-- **[C]** El nombre de la agrupación **nunca se bloquea** (2026-12-12): puede haber grupos con el mismo nombre en estados distintos. Si se eligió estado y ya existe una agrupación con ese nombre **en el mismo estado**, solo se muestra un aviso (ámbar) y se puede continuar; sin estado no hay aviso. Misma regla al cambiar el nombre o el estado en Perfil y al crear otra agrupación. El prototipo ya lo hace (datos de ejemplo: "Grupo versátil" en Colima).
+- **[C]** El nombre de la agrupación **no se bloquea** por coincidir con el de otra persona (2026-12-12): puede haber grupos con el mismo nombre. Si se eligió estado y ya existe una agrupación con ese nombre **en el mismo estado**, solo se muestra un aviso (ámbar) y se puede continuar; sin estado no hay aviso. Misma regla al cambiar el nombre o el estado en Perfil y al crear otra agrupación. El prototipo ya lo hace (datos de ejemplo: "Grupo versátil" en Colima).
+- **[C]** (2026-12-23) **Excepción:** al crear o renombrar **no se puede repetir el nombre de una agrupación que la persona ya administra**, sea cual sea el estado. Al comparar nombres no cuentan mayúsculas, acentos ni espacios de más.
 
 ### 2.3 Cambiar de agrupación (`#grupos`)
 - **[C]** Página propia, se abre desde el nombre del grupo arriba.
@@ -276,6 +277,8 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 
 ### 2.9 Perfil (`#perfil`)
 *En la app web (`/profile`) está construido con datos simulados desde el 2026-12-23 (spec 007): todavía no hay servidor y lo guardado se pierde al recargar. Las marcas **[Falta]** de esta sección se refieren al prototipo.*
+
+- **[C]** (2026-12-23) En la app web, el nombre y el estado de la agrupación abierta se cambian en una ventana (botón **Editar** en la lista de agrupaciones) con **Guardar**, no en una sección con guardado automático. **Crear otra agrupación** también es una ventana, con nombre, estado y formato; la nueva queda abierta.
 
 **Ambos roles**
 - **[C]** Datos propios: nombre, teléfono e instrumentos. (2026-12-22) Se pueden elegir varios y el primero es el principal, como en el registro (ver 2.2). **[Falta]** en el prototipo.

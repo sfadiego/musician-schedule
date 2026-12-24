@@ -27,7 +27,7 @@ export function MyDataForm({ current, initial }: { current: Role; initial: MyDat
         <TextField id="name" name="name" label="Nombre" autoComplete="name" value={data.name} onChange={(e) => update({ name: e.target.value })} error={errors.name} />
         <TextField id="phone" name="phone" label="Teléfono (10 dígitos)" type="tel" inputMode="numeric" autoComplete="tel" value={data.phone} onChange={(e) => update({ phone: e.target.value })} error={errors.phone} />
         <InstrumentPicker
-          label={isMusician ? "Instrumentos" : "Instrumentos (opcional)"}
+          label={isMusician ? "Instrumentos" : "Instrumentos que toco (opcional)"}
           value={data.instruments}
           onChange={(instruments) => update({ instruments }, true)}
           error={errors.instruments}

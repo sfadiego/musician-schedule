@@ -22,6 +22,19 @@ export const bandFormat = z.enum(["norteno", "banda", "versatile", "salsa", "oth
 export type BandFormat = z.infer<typeof bandFormat>;
 export const bandFormatsSchema = z.array(bandFormat).min(1, "Elige al menos un formato");
 
+/** Mismo nombre sin contar mayúsculas, acentos ni espacios de más (reglas 2.2) */
+export function isSameBandName(a: string, b: string): boolean {
+  const plain = (name: string) => name.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/\s+/g, " ").trim().toLowerCase();
+  return plain(a) === plain(b);
+}
+
+/** Nadie administra dos agrupaciones con el mismo nombre */
+export const OWN_BAND_NAME_ERROR = "Ya administras una agrupación con ese nombre";
+
+/** Al crear una agrupación se elige también el formato (reglas 2.3) */
+export const newBandSchema = bandIdentitySchema.extend({ formats: bandFormatsSchema });
+export type NewBand = z.infer<typeof newBandSchema>;
+
 const invalidPrice = "Escribe un precio en pesos, mayor que 0";
 const priceCents = z.number(invalidPrice).int(invalidPrice).positive(invalidPrice).multipleOf(100, invalidPrice);
 

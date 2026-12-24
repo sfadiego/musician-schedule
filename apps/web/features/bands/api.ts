@@ -1,5 +1,6 @@
 // Simulado. Después llamará a /api/bands.
-import type { BandFormat, BandSettings, BandSummary, StateName } from "@ensamble/shared";
+import { DEFAULT_MESSAGES, DEFAULT_QUOTE, isSameBandName, NEW_BAND_PREFIX, pricingMode } from "@ensamble/shared";
+import type { BandFormat, BandSettings, BandSummary, NewBand, StateName } from "@ensamble/shared";
 import { simulatedDelay } from "@/lib/simulated-delay";
 import { normalizeText } from "@/lib/text";
 import { bandSettings, bands } from "./mock";
@@ -13,12 +14,49 @@ export async function searchBands(query: string, state?: StateName): Promise<Ban
 /** Solo avisa, nunca bloquea (regla 2.2). Sin estado no hay aviso. `ownBandId` evita que una agrupación se avise a sí misma. */
 export async function isBandNameTaken(name: string, state?: StateName, ownBandId?: string): Promise<boolean> {
   if (!state) return false;
-  return bands.some((band) => band.id !== ownBandId && band.state === state && normalizeText(band.name) === normalizeText(name));
+  return bands.some((band) => band.id !== ownBandId && band.state === state && isSameBandName(band.name, name));
+}
+
+/** Si la persona ya administra otra agrupación con ese nombre: ahí sí se bloquea (regla 2.2). */
+export function isOwnBandName(name: string, ownBandId?: string): boolean {
+  return Object.entries(bandSettings).some(([id, { identity }]) => id !== ownBandId && isSameBandName(identity.name, name));
 }
 
 /** Simulado: no guarda nada. El administrador la aprobará cuando exista el backend (regla 2.8). */
 export async function requestToJoin(bandId: string): Promise<void> {
   void bandId;
+}
+
+/** Simulado: la agrupación nueva vive en el navegador hasta recargar. */
+export async function createBand(band: NewBand): Promise<{ id: string }> {
+  await simulatedDelay();
+  const id = `${NEW_BAND_PREFIX}${Date.now()}`;
+  addBand(id, band);
+  return { id };
+}
+
+/** Cambia los datos con los que se creó una agrupación. */
+export async function updateBand(id: string, { name, state, formats }: NewBand): Promise<void> {
+  await saveBandSection(id, "identity", { name, state });
+  await saveBandSection(id, "formats", formats);
+}
+
+/** Tras recargar, la agrupación creada que está abierta vuelve vacía. */
+export function restoreBand(id: string, name: string) {
+  if (id.startsWith(NEW_BAND_PREFIX) && !bandSettings[id]) addBand(id, { name, formats: [] });
+}
+
+function addBand(id: string, { name, state, formats }: NewBand) {
+  bands.push({ id, name, state });
+  bandSettings[id] = {
+    identity: { name, state },
+    formats: [...formats],
+    pricing: { mode: pricingMode.enum.hour, extraHourCents: null },
+    managementFeeCents: null,
+    messages: DEFAULT_MESSAGES,
+    quote: DEFAULT_QUOTE,
+    logo: null,
+  };
 }
 
 /** Configuración de una agrupación. Se conserva en el navegador hasta recargar. */
@@ -30,7 +68,10 @@ export async function getBandSettings(bandId: string): Promise<BandSettings> {
 /** Guarda una sola sección, para que guardar una no pise las demás. */
 export async function saveBandSection<K extends keyof BandSettings>(bandId: string, section: K, value: BandSettings[K]): Promise<void> {
   // Se escribe antes de esperar: así dos guardados quedan en el orden en que se pidieron
-  findSettings(bandId)[section] = structuredClone(value);
+  const settings = findSettings(bandId);
+  settings[section] = structuredClone(value);
+  // La búsqueda y el aviso de nombre repetido deben ver el nombre nuevo
+  if (section === "identity") Object.assign(bands.find((band) => band.id === bandId) ?? {}, { state: undefined }, settings.identity);
   await simulatedDelay();
 }
 

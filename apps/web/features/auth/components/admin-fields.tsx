@@ -16,7 +16,7 @@ export function AdminFields({ form }: { form: RegisterFormState }) {
           Toco un instrumento
         </FieldLabel>
       </Field>
-      {form.playsInstrument && <InstrumentPicker label="Instrumentos (opcional)" value={form.instruments} onChange={form.setInstruments} />}
+      {form.playsInstrument && <InstrumentPicker label="Instrumentos que toco (opcional)" value={form.instruments} onChange={form.setInstruments} />}
     </>
   );
 }

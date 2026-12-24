@@ -9,7 +9,7 @@ import { getSession } from "@/server/auth/session";
 export const metadata: Metadata = { title: "Perfil" };
 
 export default async function ProfilePage() {
-  const { role, activeBandId } = await getSession();
+  const { role, activeBandId, bandName } = await getSession();
 
   return (
     <>
@@ -22,7 +22,7 @@ export default async function ProfilePage() {
             <div className="min-w-0 lg:col-start-1 lg:row-start-1">
               <MyDataSection current={role} />
             </div>
-            <BandSettings bandId={activeBandId} />
+            <BandSettings bandId={activeBandId} bandName={bandName} />
           </div>
         </>
       ) : (

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { saveStatus, type SaveStatus } from "@ensamble/shared";
 
 /** Lo que se pide a un esquema de Zod, sin depender de la librería. */
-type Schema<T> = {
+export type Schema<T> = {
   safeParse(value: unknown): { success: true; data: T } | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } };
 };
 

@@ -3,6 +3,7 @@ import {
   bandPricingSchema,
   fillMessageTemplate,
   insertText,
+  isSameBandName,
   messageVariable,
   isSettingsComplete,
   managementFeeSchema,
@@ -168,5 +169,13 @@ describe("instrumentos", () => {
       expect(schema.safeParse({ ...person, instruments: list(10) }).success).toBe(true);
       expect(schema.safeParse({ ...person, instruments: list(11) }).error?.issues[0].message).toBe("Máximo 10 instrumentos");
     }
+  });
+});
+
+describe("nombre de agrupación", () => {
+  it("no distingue mayúsculas, acentos ni espacios de más", () => {
+    for (const other of ["grupo versatil", "  Grupo   Versátil ", "GRUPO VERSÁTIL"]) expect(isSameBandName("Grupo versátil", other)).toBe(true);
+    expect(isSameBandName("Grupo versátil", "Grupo versátil 2")).toBe(false);
+    expect(isSameBandName("Grupo versátil", "Grupoversátil")).toBe(false);
   });
 });

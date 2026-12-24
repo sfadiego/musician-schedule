@@ -1,3 +1,4 @@
+import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
 import { ConfirmDialog } from "@/components/ui/overlays/confirm-dialog";
 
@@ -7,6 +8,7 @@ export function RestoreMessagesDialog({ onRestore }: { onRestore: () => void }) 
     <ConfirmDialog
       trigger={
         <Button type="button" variant="outline" className="self-start">
+          <RotateCcw />
           Restablecer mensajes
         </Button>
       }

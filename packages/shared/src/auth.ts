@@ -8,6 +8,9 @@ export const ROLE_COOKIE = "ensamble-role";
 export const NO_BAND_COOKIE = "ensamble-no-band";
 /** Provisional: agrupación activa del administrador (id de prueba) hasta que exista la sesión real. */
 export const ACTIVE_BAND_COOKIE = "ensamble-band";
+/** Provisional: las agrupaciones creadas en la app simulada llevan este prefijo y su nombre viaja en una cookie. */
+export const NEW_BAND_PREFIX = "band-new-";
+export const NEW_BAND_NAME_COOKIE = "ensamble-new-band";
 
 const email = z.email("Escribe un correo válido");
 /** Texto obligatorio, sin espacios a los lados */

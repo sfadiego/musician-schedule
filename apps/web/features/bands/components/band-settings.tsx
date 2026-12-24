@@ -4,15 +4,16 @@ import { useCallback } from "react";
 import { LoadFailure } from "@/components/ui/display/load-failure";
 import { Skeleton } from "@/components/ui/display/skeleton";
 import { useFreshData } from "@/hooks/use-fresh-data";
-import { getAdminBands, getBandSettings } from "../api";
+import { getAdminBands, getBandSettings, restoreBand } from "../api";
 import { BandSettingsEditor } from "./band-settings-editor";
 
 /** Configuración de la agrupación activa del administrador (reglas 2.9). */
-export function BandSettings({ bandId }: { bandId: string }) {
+export function BandSettings({ bandId, bandName }: { bandId: string; bandName: string }) {
   const load = useCallback(async () => {
+    restoreBand(bandId, bandName);
     const [settings, bands] = await Promise.all([getBandSettings(bandId), getAdminBands()]);
     return { bandId, settings, bands };
-  }, [bandId]);
+  }, [bandId, bandName]);
   const { data, failed, reload } = useFreshData(load);
 
   // Mientras no hay datos, ocupa la segunda columna

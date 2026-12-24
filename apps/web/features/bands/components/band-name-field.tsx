@@ -8,13 +8,14 @@ import { isBandNameTaken } from "../api";
 
 type Props = { value: string; onChange: (value: string) => void; state?: StateName; error?: string; ownBandId?: string };
 
-/** El nombre nunca se bloquea: si ya existe en el mismo estado, solo se avisa (regla 2.2). */
+/** Si el nombre ya existe en el mismo estado solo se avisa; bloquear lo decide quien pasa `error` (regla 2.2). */
 export function BandNameField({ value, onChange, state, error, ownBandId }: Props) {
   const id = useId();
   const check = useCallback(() => isBandNameTaken(value, state, ownBandId), [value, state, ownBandId]);
   // Si la consulta falla no se avisa: el nombre nunca bloquea
   const { data, isCurrent } = useAsyncResult(check);
-  const taken = isCurrent && data === true;
+  // Con un error a la vista, el aviso de "puedes continuar" sobra
+  const taken = !error && isCurrent && data === true;
 
   return (
     <div className="flex flex-col gap-2">

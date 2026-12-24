@@ -1,3 +1,4 @@
+import { RefreshCw } from "lucide-react";
 import { useId } from "react";
 import { saveStatus, type SaveStatus } from "@ensamble/shared";
 import { Button } from "@/components/ui/actions/button";
@@ -34,6 +35,7 @@ export function SettingsSection({ id, title, status = saveStatus.enum.idle, onRe
       {children}
       {failed && (
         <Button type="button" variant="outline" className="self-start" onClick={onRetry}>
+          <RefreshCw />
           Reintentar
         </Button>
       )}

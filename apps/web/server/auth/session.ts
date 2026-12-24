@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { ACTIVE_BAND_COOKIE, NO_BAND_COOKIE, ROLE_COOKIE, role, type Role } from "@ensamble/shared";
+import { ACTIVE_BAND_COOKIE, NEW_BAND_NAME_COOKIE, NEW_BAND_PREFIX, NO_BAND_COOKIE, ROLE_COOKIE, role, type Role } from "@ensamble/shared";
 
 export type Session = { role: Role; bandName: string; hasBand: boolean; activeBandId: string };
 
@@ -14,7 +14,9 @@ export async function getSession(): Promise<Session> {
   const current = role.safeParse(store.get(ROLE_COOKIE)?.value).data ?? role.enum.admin;
   const hasBand = store.get(NO_BAND_COOKIE)?.value !== "1";
   const stored = store.get(ACTIVE_BAND_COOKIE)?.value;
-  const activeBandId = stored && Object.hasOwn(adminBands, stored) ? stored : defaultBandId;
-  const name = current === role.enum.admin ? adminBands[activeBandId] : bandNames[current];
+  // Las creadas en la app no están en la lista: su nombre llega en otra cookie
+  const newName = stored?.startsWith(NEW_BAND_PREFIX) ? store.get(NEW_BAND_NAME_COOKIE)?.value : undefined;
+  const activeBandId = stored && (newName || Object.hasOwn(adminBands, stored)) ? stored : defaultBandId;
+  const name = current === role.enum.admin ? (newName ?? adminBands[activeBandId]) : bandNames[current];
   return { role: current, hasBand, activeBandId, bandName: hasBand ? name : "Sin agrupación" };
 }

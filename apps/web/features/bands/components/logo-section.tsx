@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2, Upload } from "lucide-react";
 import { useState } from "react";
 import Image from "next/image";
 import { logoFileSchema, logoSchema, logoType } from "@ensamble/shared";
@@ -45,9 +46,11 @@ export function LogoSection({ initial, onSave }: { initial: string | null; onSav
         hint="PNG o JPG, hasta 2 MB. Se ve en la cotización."
         error={rejected}
         onPick={(file) => void pick(file)}
+        icon={<Upload />}
       />
       {logo && (
         <Button type="button" variant="destructive" className="self-start" onClick={() => set(null)}>
+          <Trash2 />
           Quitar logotipo
         </Button>
       )}

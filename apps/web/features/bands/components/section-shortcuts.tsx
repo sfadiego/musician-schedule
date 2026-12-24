@@ -4,7 +4,6 @@ import { ButtonLink } from "@/components/ui/actions/button-link";
 const sections = [
   { id: "mis-datos", label: "Datos" },
   { id: "agrupaciones", label: "Agrupaciones" },
-  { id: "agrupacion", label: "Nombre y estado" },
   { id: "formatos", label: "Formatos" },
   { id: "cobro", label: "Cobro" },
   { id: "administracion", label: "Cuota" },

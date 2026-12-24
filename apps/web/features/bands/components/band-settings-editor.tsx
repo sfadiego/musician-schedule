@@ -1,13 +1,14 @@
 "use client";
 
+import { Users } from "lucide-react";
 import type { BandSettings } from "@ensamble/shared";
 import { ButtonLink } from "@/components/ui/actions/button-link";
 import type { AdminBand } from "../api";
 import { useBandEditor } from "../hooks/use-band-editor";
 import { BandListSection } from "./band-list-section";
+import { EditBandDialog } from "./edit-band-dialog";
 import { FeeSection } from "./fee-section";
 import { FormatsSection } from "./formats-section";
-import { IdentitySection } from "./identity-section";
 import { LogoSection } from "./logo-section";
 import { MessagesSection } from "./messages-section";
 import { PricingSection } from "./pricing-section";
@@ -25,8 +26,7 @@ export function BandSettingsEditor({ bandId, initial, bands }: Props) {
   return (
     <>
       <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-2">
-        <BandListSection bands={shown} activeBandId={bandId} />
-        <IdentitySection bandId={bandId} initial={initial.identity} onSave={save} />
+        <BandListSection bands={shown} activeBandId={bandId} editAction={<EditBandDialog bandId={bandId} identity={saved.identity} onSave={save} />} />
         <FormatsSection initial={initial.formats} onSave={save} />
       </div>
       <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
@@ -34,6 +34,7 @@ export function BandSettingsEditor({ bandId, initial, bands }: Props) {
         <FeeSection initial={initial.managementFeeCents} onSave={save} />
         {justCompleted && <SettingsReadyNotice />}
         <ButtonLink href="/musicians" variant="outline">
+          <Users />
           Músicos y sueldos
         </ButtonLink>
         <LogoSection initial={initial.logo} onSave={save} />

@@ -1,24 +1,27 @@
 "use client";
 
+import { ArrowLeftRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/actions/button";
-import { ButtonLink } from "@/components/ui/actions/button-link";
 import { Badge } from "@/components/ui/display/badge";
 import { SettingsSection } from "@/components/ui/display/settings-section";
 import { FieldError } from "@/components/ui/forms/field";
 import type { AdminBand } from "../api";
 import { formatLabels } from "../format-labels";
 import { switchBand } from "../server/switch-band";
+import { CreateBandDialog } from "./create-band-dialog";
 
-export function BandListSection({ bands, activeBandId }: { bands: AdminBand[]; activeBandId: string }) {
+type Props = { bands: AdminBand[]; activeBandId: string; editAction: React.ReactNode };
+
+export function BandListSection({ bands, activeBandId, editAction }: Props) {
   const [opening, setOpening] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
-  async function open(bandId: string) {
+  async function open({ id: bandId, name }: AdminBand) {
     setOpening(bandId);
     setFailure(null);
     try {
-      await switchBand(bandId);
+      await switchBand(bandId, name);
     } catch {
       setFailure("No pudimos abrir la agrupación. Inténtalo de nuevo.");
     } finally {
@@ -36,9 +39,13 @@ export function BandListSection({ bands, activeBandId }: { bands: AdminBand[]; a
               <span className="block text-sm text-muted-foreground">{band.formats.map((format) => formatLabels[format]).join(", ") || "Elige un formato"}</span>
             </span>
             {band.id === activeBandId ? (
-              <Badge variant="success">Abierta</Badge>
+              <span className="flex shrink-0 items-center gap-2">
+                <Badge variant="success">Abierta</Badge>
+                {editAction}
+              </span>
             ) : (
-              <Button type="button" variant="outline" disabled={opening !== null} onClick={() => void open(band.id)}>
+              <Button type="button" variant="outline" disabled={opening !== null} onClick={() => void open(band)}>
+                <ArrowLeftRight />
                 {opening === band.id ? "Abriendo…" : "Abrir"}
                 <span className="sr-only"> {band.name}</span>
               </Button>
@@ -47,9 +54,7 @@ export function BandListSection({ bands, activeBandId }: { bands: AdminBand[]; a
         ))}
       </ul>
       <FieldError>{failure}</FieldError>
-      <ButtonLink href="/bands" variant="outline">
-        Crear otra agrupación
-      </ButtonLink>
+      <CreateBandDialog />
     </SettingsSection>
   );
 }
