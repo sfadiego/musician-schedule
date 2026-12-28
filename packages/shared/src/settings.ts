@@ -93,6 +93,12 @@ export function insertText(text: string, start: number, end: number, inserted: s
   return { text: text.slice(0, start) + inserted + text.slice(end), cursor: start + inserted.length };
 }
 
+/** Agrega al final, en un renglón nuevo si ya había texto */
+export function appendLine(text: string, inserted: string): { text: string; cursor: number } {
+  const separator = text === "" || text.endsWith("\n") ? "" : "\n";
+  return insertText(text, text.length, text.length, separator + inserted);
+}
+
 export const CONDITIONS_MAX = 600;
 const invalidDays = "La vigencia es de 1 día o más";
 export const quoteSettingsSchema = z.object({

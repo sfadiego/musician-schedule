@@ -7,7 +7,7 @@ export function RestoreMessagesDialog({ onRestore }: { onRestore: () => void }) 
   return (
     <ConfirmDialog
       trigger={
-        <Button type="button" variant="outline" className="self-start">
+        <Button type="button" variant="link" className="px-0">
           <RotateCcw />
           Restablecer mensajes
         </Button>

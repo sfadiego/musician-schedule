@@ -12,10 +12,10 @@ const messages: Record<SaveStatus, string> = {
   [saveStatus.enum.failed]: "No pudimos guardar. Lo que escribiste sigue aquí.",
 };
 
-type Props = { id: string; title: string; status?: SaveStatus; onRetry?: () => void; children: React.ReactNode };
+type Props = { id: string; title: string; note?: string; status?: SaveStatus; onRetry?: () => void; children: React.ReactNode };
 
 /** Sección de ajustes. Si se guarda sola, recibe `status` y `onRetry`. `id` sirve de ancla para los accesos rápidos. */
-export function SettingsSection({ id, title, status = saveStatus.enum.idle, onRetry, children }: Props) {
+export function SettingsSection({ id, title, note, status = saveStatus.enum.idle, onRetry, children }: Props) {
   const titleId = useId();
   const failed = status === saveStatus.enum.failed;
 
@@ -25,6 +25,7 @@ export function SettingsSection({ id, title, status = saveStatus.enum.idle, onRe
         <h2 id={titleId} className="text-lg font-bold">
           {title}
         </h2>
+        {note && <p className="ml-auto text-sm text-muted-foreground">{note}</p>}
         <p
           role="status"
           className={cn("text-sm text-muted-foreground", status === saveStatus.enum.saved && "text-success", (failed || status === saveStatus.enum.invalid) && "text-destructive")}

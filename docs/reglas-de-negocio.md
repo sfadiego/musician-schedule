@@ -294,6 +294,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **Agrupación:** nombre y estado (opcional), con el aviso de nombre repetido en el mismo estado (ver 2.2).
 - **Administración:** cuota por administrar por evento (puede ser 0).
 - **Mensaje de WhatsApp:** dos plantillas con variables, vista previa y "Restablecer mensajes". Se guarda por agrupación.
+- **[C]** (2026-12-28) Se ve una plantilla a la vez (**Al grupo** o **A un músico**) y el campo se muestra con **Editar texto**. La vista previa se puede copiar. El botón es **Probar en WhatsApp**, porque en Perfil el evento es de ejemplo; el envío real va en el detalle del evento. Sin texto no se puede enviar, copiar ni esconder el campo. **[Falta]** en el prototipo.
 - **[C]** (2026-12-22) Las plantillas no pueden quedar vacías. La pantalla dice "Sin precios ni pagos"; lo que la persona escriba no se revisa.
 - **Logotipo:** **[C]** la agrupación tiene logotipo (imagen), que se ve en la cotización. Se configura en Perfil. (2026-12-22) PNG o JPG de hasta 2 MB, sin recorte. **[Falta]** en el prototipo.
 - **Cotización:** **[C]** vigencia en días (por defecto 7) y bloque de condiciones (texto corto, editable). Se guardan por agrupación. **[Falta]** en el prototipo.

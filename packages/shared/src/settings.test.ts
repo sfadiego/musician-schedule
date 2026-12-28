@@ -15,6 +15,7 @@ import {
   DEFAULT_QUOTE,
   type BandPricing,
   type BandSettings,
+  appendLine,
 } from "./settings";
 import { combineSaveStatus } from "./ui";
 
@@ -187,5 +188,13 @@ describe("estado de guardado de una tarjeta", () => {
     expect(combineSaveStatus("saving", "failed")).toBe("failed");
     expect(combineSaveStatus("idle", "saved")).toBe("saved");
     expect(combineSaveStatus("idle", "idle")).toBe("idle");
+  });
+});
+
+describe("agregar al final de un mensaje", () => {
+  it("usa un renglón nuevo solo si ya había texto", () => {
+    expect(appendLine("Hola.", "{ropa}")).toEqual({ text: "Hola.\n{ropa}", cursor: 12 });
+    expect(appendLine("Hola.\n", "{ropa}").text).toBe("Hola.\n{ropa}");
+    expect(appendLine("", "{ropa}").text).toBe("{ropa}");
   });
 });
