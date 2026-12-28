@@ -5,11 +5,14 @@ export type CalendarDay = { date: string; inMonth: boolean };
 const pad = (value: number) => String(value).padStart(2, "0");
 
 /** Día de un instante en la zona dada. Un evento que cruza la medianoche cuenta en su día de inicio. */
-export function dayKey(iso: string, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).formatToParts(new Date(iso));
+export function dayKey(instant: string | Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).formatToParts(new Date(instant));
   const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
+
+/** Si termina en un día distinto al que empieza */
+export const crossesMidnight = (startsAt: string, endsAt: string, timeZone: string) => dayKey(startsAt, timeZone) !== dayKey(endsAt, timeZone);
 
 export const monthOf = (day: string) => day.slice(0, 7);
 

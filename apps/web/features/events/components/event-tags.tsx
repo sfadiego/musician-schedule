@@ -1,12 +1,15 @@
-import { CircleAlertIcon, CircleCheckIcon, CircleMinusIcon, ClockIcon, FlagIcon, HandCoinsIcon, PencilIcon, TriangleAlertIcon, XCircleIcon, type LucideIcon } from "lucide-react";
-import { depositStatus, eventStatus, type DepositStatus, type EventStatus, type EventSummary } from "@ensamble/shared";
+import { CircleAlertIcon, CircleCheckIcon, CircleMinusIcon, ClockIcon, FlagIcon, HandCoinsIcon, HourglassIcon, PencilIcon, TriangleAlertIcon, XCircleIcon, type LucideIcon } from "lucide-react";
+import { type currentStatusOf, depositStatus, eventStatus, type DepositStatus, type EventSummary } from "@ensamble/shared";
 import { Badge } from "@/components/ui/display/badge";
 import { statusLabels } from "../status-labels";
 
 // Un significado por color: verde = confirmado, ámbar = falta algo, rojo = choque, gris = neutro
 type Tag = { label: string; icon: LucideIcon; variant: "success" | "warning" | "destructive" | "neutral" };
 
-const statusTags: Record<EventStatus, Tag> = {
+type CurrentStatus = ReturnType<typeof currentStatusOf>;
+
+const statusTags: Record<CurrentStatus, Tag> = {
+  to_close: { label: statusLabels.to_close, icon: HourglassIcon, variant: "warning" },
   [eventStatus.enum.quoted]: { label: statusLabels.quoted, icon: ClockIcon, variant: "neutral" },
   [eventStatus.enum.held]: { label: statusLabels.held, icon: ClockIcon, variant: "neutral" },
   [eventStatus.enum.confirmed]: { label: statusLabels.confirmed, icon: CircleCheckIcon, variant: "success" },
@@ -23,7 +26,7 @@ const depositTags: Record<DepositStatus, Tag> = {
 const draftTag: Tag = { label: statusLabels.draft, icon: PencilIcon, variant: "neutral" };
 const clashTag: Tag = { label: "Choque", icon: TriangleAlertIcon, variant: "destructive" };
 
-type Props = Pick<EventSummary, "status" | "depositStatus" | "isDraft" | "hasClash">;
+type Props = Pick<EventSummary, "depositStatus" | "isDraft" | "hasClash"> & { status: CurrentStatus };
 
 export function EventTags({ status, depositStatus: deposit, isDraft, hasClash }: Props) {
   const tags = [...(hasClash ? [clashTag] : []), statusTags[status], depositTags[deposit], ...(isDraft ? [draftTag] : [])];

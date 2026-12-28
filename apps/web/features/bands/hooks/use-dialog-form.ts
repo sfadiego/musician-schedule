@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { Schema } from "@/hooks/use-autosave";
+import { errorsByField, type Schema } from "@ensamble/shared";
 
 /** Formulario dentro de una ventana: empieza limpio cada vez que se abre y se cierra al enviarlo bien. */
 export function useDialogForm<T>(initial: T, schema: Schema<T>, submit: (valid: T) => Promise<void>, failureMessage: string) {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState(initial);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -29,7 +29,7 @@ export function useDialogForm<T>(initial: T, schema: Schema<T>, submit: (valid: 
     const result = schema.safeParse(value);
     setFailure(null);
     if (!result.success) {
-      setErrors(Object.fromEntries(result.error.issues.map((issue) => [String(issue.path[0]), issue.message])));
+      setErrors(errorsByField(result.error.issues));
       return;
     }
     setErrors({});

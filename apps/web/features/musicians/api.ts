@@ -1,5 +1,5 @@
 // Simulado. El catálogo se compartirá con el alta de músicos.
-import { normalizeText } from "@/lib/text";
+import { normalizeText } from "@ensamble/shared";
 import { instruments } from "./mock";
 
 export async function searchInstruments(query: string): Promise<string[]> {

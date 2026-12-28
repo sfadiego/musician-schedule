@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { saveStatus, type SaveStatus } from "@ensamble/shared";
+import { errorsByField, saveStatus, type SaveStatus, type Schema } from "@ensamble/shared";
 
-/** Lo que se pide a un esquema de Zod, sin depender de la librería. */
-export type Schema<T> = {
-  safeParse(value: unknown): { success: true; data: T } | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } };
-};
-
-/** Primer mensaje de cada campo; `root` cuando el dato no tiene campos */
-type Errors = Partial<Record<string, string>>;
+type Errors = ReturnType<typeof errorsByField>;
 
 const DELAY = 600;
 
@@ -52,9 +46,7 @@ export function useAutosave<T>(schema: Schema<T>, save: (data: T) => Promise<voi
       pending.current = null;
       const result = schema.safeParse(value);
       if (result.success) return void commit(result.data);
-      const errors: Errors = {};
-      for (const issue of result.error.issues) errors[String(issue.path[0] ?? "root")] ??= issue.message;
-      show(saveStatus.enum.invalid, errors);
+      show(saveStatus.enum.invalid, errorsByField(result.error.issues));
     };
     if (immediate) run();
     else pending.current = { timer: setTimeout(run, DELAY), run };

@@ -1,5 +1,5 @@
 // Llamadas a /api desde las pantallas. Hoy devuelven datos simulados.
-import { agendaStatusOf, type Agenda, type AgendaFilters, type BandRef, type DashboardSummary, type EventPage } from "@ensamble/shared";
+import { agendaStatusOf, isUpcomingEvent, type Agenda, type AgendaFilters, type BandRef, type DashboardSummary, type EventPage } from "@ensamble/shared";
 import { dayKey, monthOf } from "@/lib/calendar";
 import { bandsMock, dashboardTotalsMock, eventsMock, nextEventsMock } from "./mock";
 import { pageOf } from "./page-of";
@@ -11,20 +11,25 @@ export async function getBands(): Promise<BandRef[]> {
 }
 
 /** Primer bloque de próximos eventos (con cuántos faltan) e indicadores. */
-export async function getDashboard(): Promise<DashboardSummary> {
-  const first = pageOf(nextEventsMock, 0, pageSizes.home);
-  return { ...dashboardTotalsMock, upcomingCount: nextEventsMock.length, nextEvents: first.events, moreNext: first.remaining };
+export async function getDashboard(now: Date): Promise<DashboardSummary> {
+  const upcoming = upcomingEvents(now);
+  const first = pageOf(upcoming, 0, pageSizes.home);
+  return { ...dashboardTotalsMock, upcomingCount: upcoming.length, nextEvents: first.events, moreNext: first.remaining };
 }
 
 /** Siguiente bloque de próximos eventos, desde `offset`. */
-export async function getNextEvents(offset: number, limit: number): Promise<EventPage> {
-  return pageOf(nextEventsMock, offset, limit);
+export async function getNextEvents(offset: number, limit: number, now: Date): Promise<EventPage> {
+  return pageOf(upcomingEvents(now), offset, limit);
+}
+
+function upcomingEvents(now: Date) {
+  return nextEventsMock.filter((event) => isUpcomingEvent(event, now));
 }
 
 /** Eventos de un mes (en la zona de cada agrupación), filtrados y ordenados por inicio. Los usan la Agenda y sus páginas. */
 function monthEvents(filters: AgendaFilters, now: Date, activeBandId?: string) {
   const activeBand = bandsMock.find((band) => band.id === activeBandId) ?? bandsMock[0];
-  const today = dayKey(now.toISOString(), activeBand.timeZone);
+  const today = dayKey(now, activeBand.timeZone);
   const month = filters.month ?? monthOf(today);
   const events = eventsMock
     .filter((event) => monthOf(dayKey(event.startsAt, event.band.timeZone)) === month)

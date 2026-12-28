@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { MapPinIcon, UsersIcon } from "lucide-react";
-import { eventStatus, type EventSummary } from "@ensamble/shared";
-import { dayKey } from "@/lib/calendar";
+import { currentStatusOf, eventStatus, type EventSummary } from "@ensamble/shared";
+import { crossesMidnight } from "@/lib/calendar";
 import { formatDateParts, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { eventTone, toneClasses } from "../event-tone";
@@ -21,9 +21,10 @@ export async function EventCard({ event, activeBandId }: Props) {
   const date = formatDateParts(event.startsAt, timeZone);
   // El año solo se escribe si no es el actual. "Hoy" se lee en cada visita, no al prerenderizar
   await connection();
-  const currentYear = formatDateParts(new Date().toISOString(), timeZone).year;
-  const tone = toneClasses[eventTone(event, activeBandId)];
-  const crossesMidnight = dayKey(event.endsAt, timeZone) !== dayKey(event.startsAt, timeZone);
+  const now = new Date();
+  const currentYear = formatDateParts(now, timeZone).year;
+  const tone = toneClasses[eventTone(event, activeBandId, now)];
+  const endsNextDay = crossesMidnight(event.startsAt, event.endsAt, timeZone);
   const cancelled = event.status === eventStatus.enum.cancelled;
 
   return (
@@ -39,7 +40,7 @@ export async function EventCard({ event, activeBandId }: Props) {
           <span className={cn("font-bold", cancelled && "text-muted-foreground line-through")}>{event.type}</span>
           <span className="shrink-0 text-right text-sm text-muted-foreground tabular-nums">
             {formatTime(event.startsAt, timeZone)}
-            {crossesMidnight && <span className="block text-xs">hasta {formatTime(event.endsAt, timeZone)}</span>}
+            {endsNextDay && <span className="block text-xs">hasta {formatTime(event.endsAt, timeZone)}</span>}
           </span>
         </span>
         <span className="flex items-start gap-1.5 text-sm text-muted-foreground">
@@ -52,7 +53,7 @@ export async function EventCard({ event, activeBandId }: Props) {
             <span className="min-w-0">{event.band.name}</span>
           </span>
         )}
-        <EventTags status={event.status} depositStatus={event.depositStatus} isDraft={event.isDraft} hasClash={event.hasClash} />
+        <EventTags status={currentStatusOf(event, now)} depositStatus={event.depositStatus} isDraft={event.isDraft} hasClash={event.hasClash} />
       </span>
     </EventLink>
   );

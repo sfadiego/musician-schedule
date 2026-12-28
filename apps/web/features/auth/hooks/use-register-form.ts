@@ -2,19 +2,17 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { credentialsSchema, profileSchema, registerField, role, type BandSummary, type RegisterErrors, type Role, type StateName } from "@ensamble/shared";
+import { credentialsSchema, errorsByField, profileSchema, registerField, role, type BandSummary, type Issue, type RegisterErrors, type Role, type StateName } from "@ensamble/shared";
 import { homePath } from "@/components/layout/nav-items";
 import { requestToJoin } from "@/features/bands/api";
 import { focusFirstInvalid } from "@/lib/focus";
 import { getGoogleAccount, register } from "../api";
 
 /** Primer mensaje por campo de las validaciones que fallaron. */
-function fieldErrors(results: { error?: { issues: { path: PropertyKey[]; message: string }[] } }[]) {
+function fieldErrors(results: { error?: { issues: Issue[] } }[]) {
+  const messages = errorsByField(results.flatMap((result) => result.error?.issues ?? []));
   const errors: RegisterErrors = {};
-  for (const issue of results.flatMap((result) => result.error?.issues ?? [])) {
-    const field = registerField.safeParse(issue.path[0]);
-    if (field.success) errors[field.data] ??= issue.message;
-  }
+  for (const field of registerField.options) if (messages[field]) errors[field] = messages[field];
   return errors;
 }
 

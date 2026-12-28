@@ -3,8 +3,8 @@ const money = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN
 export const formatMoney = (cents: number) => money.format(cents / 100);
 
 /** Partes de una fecha en la zona indicada, para dibujar el bloque de fecha. */
-export function formatDateParts(iso: string, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone }).formatToParts(new Date(iso));
+export function formatDateParts(instant: string | Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone }).formatToParts(new Date(instant));
   const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value.replace(".", "") ?? "";
   return { weekday: get("weekday"), day: get("day"), month: get("month"), year: get("year") };
 }

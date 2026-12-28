@@ -7,7 +7,7 @@ import { loadMoreAgendaEvents } from "../server/load-more-events";
 import { eventsByDay } from "../events-by-day";
 import { pageOf } from "../page-of";
 import { pageSizes } from "../page-sizes";
-import { visibleBandId } from "../visible-band";
+import { visibleBandId } from "../event-tone";
 import { AgendaToolbar } from "./agenda-toolbar";
 import { DayEvents } from "./day-events";
 import { EventMonthCalendar } from "./event-month-calendar";

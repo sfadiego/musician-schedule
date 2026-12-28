@@ -1,8 +1,7 @@
 // Simulado. Después llamará a /api/bands.
-import { DEFAULT_MESSAGES, DEFAULT_QUOTE, isSameBandName, NEW_BAND_PREFIX, pricingMode } from "@ensamble/shared";
+import { DEFAULT_MESSAGES, DEFAULT_QUOTE, isSameBandName, NEW_BAND_PREFIX, pricingMode, normalizeText } from "@ensamble/shared";
 import type { BandFormat, BandSettings, BandSummary, NewBand, StateName } from "@ensamble/shared";
 import { simulatedDelay } from "@/lib/simulated-delay";
-import { normalizeText } from "@/lib/text";
 import { bandSettings, bands } from "./mock";
 
 export async function searchBands(query: string, state?: StateName): Promise<BandSummary[]> {

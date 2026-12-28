@@ -1,3 +1,4 @@
+import { normalizeText } from "./text";
 import { z } from "zod";
 import { instrumentList, personFields, requiredText } from "./auth";
 import { role } from "./statuses";
@@ -24,8 +25,7 @@ export const bandFormatsSchema = z.array(bandFormat).min(1, "Elige al menos un f
 
 /** Mismo nombre sin contar mayúsculas, acentos ni espacios de más (reglas 2.2) */
 export function isSameBandName(a: string, b: string): boolean {
-  const plain = (name: string) => name.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/\s+/g, " ").trim().toLowerCase();
-  return plain(a) === plain(b);
+  return normalizeText(a) === normalizeText(b);
 }
 
 /** Nadie administra dos agrupaciones con el mismo nombre */

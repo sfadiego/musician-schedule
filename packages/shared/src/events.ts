@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { depositStatus, eventStatus } from "./statuses";
+import { depositStatus, eventStatus, type EventStatus } from "./statuses";
 
 /** Agrupación de un evento, con su zona horaria (la zona es de cada agrupación) */
 export const bandRef = z.object({ id: z.string(), name: z.string(), timeZone: z.string() });
@@ -49,8 +49,18 @@ export type AgendaStatus = z.infer<typeof agendaStatus>;
 
 export function agendaStatusOf(event: Pick<EventSummary, "status" | "isDraft" | "endsAt">, now: Date): AgendaStatus {
   if (event.isDraft) return agendaStatus.enum.draft;
+  return currentStatusOf(event, now);
+}
+
+/** El estado guardado o, si es un confirmado que ya terminó, "por finalizar" */
+export function currentStatusOf(event: Pick<EventSummary, "status" | "endsAt">, now: Date): EventStatus | "to_close" {
   if (event.status === eventStatus.enum.confirmed && Date.parse(event.endsAt) <= now.getTime()) return agendaStatus.enum.to_close;
   return event.status;
+}
+
+/** Cuenta como próximo si no ha terminado y no está cancelado (reglas 2.4) */
+export function isUpcomingEvent(event: Pick<EventSummary, "status" | "endsAt">, now: Date): boolean {
+  return event.status !== eventStatus.enum.cancelled && Date.parse(event.endsAt) > now.getTime();
 }
 
 const monthKey = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);

@@ -44,6 +44,7 @@ App para administrar grupos musicales que tocan en eventos (México). Nombre pro
 - Revisión en celular y computadora (2026-12-23): una sola vez al terminar todas las fases, con `/sdd-revision-cel-computer`, para no alargar cada fase.
 - Componentes reutilizables (2026-12-16): las pantallas y los componentes de negocio se arman con componentes, sin HTML en crudo; lo que se repite o tiene identidad propia es un componente. No se crean piezas sin uso.
 - Revisión por spec (2026-12-21): cada spec con componentes se revisa con `.claude/commands/best-practices-react.md` al escribir el plan y otra vez al cerrar, con los hallazgos reportados antes de darla por terminada.
+- Funciones reutilizables (2026-12-28): antes de crear una función, buscar si ya existe una que haga lo mismo (`apps/web/lib`, `apps/web/hooks`, `packages/shared`). Si una sirve también a otro componente, se mueve a una librería genérica: a `packages/shared` si es pura y la usará también la app móvil; si no, a `apps/web/lib` o `hooks`. Lo que solo usa un componente se queda en él.
 
 ## 6. Pendientes
 - **Por decidir:** qué funciona sin conexión; desde qué hora cuenta un choque; recuperación de contraseña; si la invitación admite contraseña; quién hereda una agrupación.

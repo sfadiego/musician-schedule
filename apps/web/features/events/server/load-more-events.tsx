@@ -6,7 +6,7 @@ import { getSession } from "@/server/auth/session";
 import { getBands, getEventsPage, getNextEvents } from "../api";
 import { EventItem } from "../components/event-item";
 import { pageSizes } from "../page-sizes";
-import { visibleBandId } from "../visible-band";
+import { visibleBandId } from "../event-tone";
 
 /** Solo el administrador ve la Agenda y Próximos eventos; se comprueba aquí, no en el cliente. */
 async function adminSession() {
@@ -32,5 +32,5 @@ export async function loadMoreAgendaEvents(filters: AgendaFilters, offset: numbe
 /** Siguiente bloque de "Próximos eventos" en Inicio (reglas 2.4). */
 export async function loadMoreNextEvents(offset: number): Promise<LoadMorePage> {
   await adminSession();
-  return toPage(await getNextEvents(pageOffset.parse(offset), pageSizes.home));
+  return toPage(await getNextEvents(pageOffset.parse(offset), pageSizes.home, new Date()));
 }
