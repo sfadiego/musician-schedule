@@ -31,8 +31,11 @@ export function isSameBandName(a: string, b: string): boolean {
 /** Nadie administra dos agrupaciones con el mismo nombre */
 export const OWN_BAND_NAME_ERROR = "Ya administras una agrupación con ese nombre";
 
-/** Al crear una agrupación se elige también el formato (reglas 2.3) */
-export const newBandSchema = bandIdentitySchema.extend({ formats: bandFormatsSchema });
+/** El logotipo guardado: la imagen como data URL, o `null` al quitarlo */
+export const logoSchema = z.string().startsWith("data:image/", "No pudimos leer la imagen").nullable();
+
+/** Al crear una agrupación se elige también el formato (reglas 2.3); el logotipo es opcional */
+export const newBandSchema = bandIdentitySchema.extend({ formats: bandFormatsSchema, logo: logoSchema });
 export type NewBand = z.infer<typeof newBandSchema>;
 
 const invalidPrice = "Escribe un precio en pesos, mayor que 0";
@@ -111,9 +114,6 @@ export const logoFileSchema = z.object({
   type: z.enum(logoType.options, "El logotipo debe ser PNG o JPG"),
   size: z.number().max(LOGO_MAX_BYTES, "El logotipo no puede pesar más de 2 MB"),
 });
-
-/** El logotipo guardado: la imagen como data URL, o `null` al quitarlo */
-export const logoSchema = z.string().startsWith("data:image/", "No pudimos leer la imagen").nullable();
 
 /** Configuración guardada de una agrupación. Una nueva todavía puede no tener formatos, precio ni cuota. */
 export type BandSettings = {

@@ -36,17 +36,18 @@ export async function createBand(band: NewBand): Promise<{ id: string }> {
 }
 
 /** Cambia los datos con los que se creó una agrupación. */
-export async function updateBand(id: string, { name, state, formats }: NewBand): Promise<void> {
+export async function updateBand(id: string, { name, state, formats, logo }: NewBand): Promise<void> {
   await saveBandSection(id, "identity", { name, state });
   await saveBandSection(id, "formats", formats);
+  await saveBandSection(id, "logo", logo);
 }
 
 /** Tras recargar, la agrupación creada que está abierta vuelve vacía. */
 export function restoreBand(id: string, name: string) {
-  if (id.startsWith(NEW_BAND_PREFIX) && !bandSettings[id]) addBand(id, { name, formats: [] });
+  if (id.startsWith(NEW_BAND_PREFIX) && !bandSettings[id]) addBand(id, { name, formats: [], logo: null });
 }
 
-function addBand(id: string, { name, state, formats }: NewBand) {
+function addBand(id: string, { name, state, formats, logo }: NewBand) {
   bands.push({ id, name, state });
   bandSettings[id] = {
     identity: { name, state },
@@ -55,7 +56,7 @@ function addBand(id: string, { name, state, formats }: NewBand) {
     managementFeeCents: null,
     messages: DEFAULT_MESSAGES,
     quote: DEFAULT_QUOTE,
-    logo: null,
+    logo,
   };
 }
 
@@ -81,10 +82,10 @@ function findSettings(bandId: string): BandSettings {
   return settings;
 }
 
-export type AdminBand = { id: string; name: string; formats: BandFormat[] };
+export type AdminBand = { id: string; name: string; formats: BandFormat[]; logo: string | null };
 
-/** Agrupaciones que administra la persona, con su nombre y formatos guardados. */
+/** Agrupaciones que administra la persona, con su nombre, formatos y logotipo guardados. */
 export async function getAdminBands(): Promise<AdminBand[]> {
   await simulatedDelay();
-  return Object.entries(bandSettings).map(([id, { identity, formats }]) => ({ id, name: identity.name, formats: [...formats] }));
+  return Object.entries(bandSettings).map(([id, { identity, formats, logo }]) => ({ id, name: identity.name, formats: [...formats], logo }));
 }

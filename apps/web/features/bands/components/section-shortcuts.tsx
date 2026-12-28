@@ -4,10 +4,7 @@ import { ButtonLink } from "@/components/ui/actions/button-link";
 const sections = [
   { id: "mis-datos", label: "Datos" },
   { id: "agrupaciones", label: "Agrupaciones" },
-  { id: "formatos", label: "Formatos" },
-  { id: "cobro", label: "Cobro" },
-  { id: "administracion", label: "Cuota" },
-  { id: "logotipo", label: "Logotipo" },
+  { id: "cobro", label: "Cobro y cuota" },
   { id: "cotizacion", label: "Cotización" },
   { id: "mensajes", label: "WhatsApp" },
 ];

@@ -16,6 +16,7 @@ import {
   type BandPricing,
   type BandSettings,
 } from "./settings";
+import { combineSaveStatus } from "./ui";
 
 const byHour: BandPricing = { mode: "hour", hourPriceCents: 700_000, extraHourCents: null };
 const byEvent: BandPricing = { mode: "event", eventPriceCents: 1_000_000, eventHours: 4, extraHourCents: null };
@@ -177,5 +178,14 @@ describe("nombre de agrupación", () => {
     for (const other of ["grupo versatil", "  Grupo   Versátil ", "GRUPO VERSÁTIL"]) expect(isSameBandName("Grupo versátil", other)).toBe(true);
     expect(isSameBandName("Grupo versátil", "Grupo versátil 2")).toBe(false);
     expect(isSameBandName("Grupo versátil", "Grupoversátil")).toBe(false);
+  });
+});
+
+describe("estado de guardado de una tarjeta", () => {
+  it("muestra el que más pide atención", () => {
+    expect(combineSaveStatus("saved", "invalid")).toBe("invalid");
+    expect(combineSaveStatus("saving", "failed")).toBe("failed");
+    expect(combineSaveStatus("idle", "saved")).toBe("saved");
+    expect(combineSaveStatus("idle", "idle")).toBe("idle");
   });
 });

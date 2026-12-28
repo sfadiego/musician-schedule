@@ -21,12 +21,13 @@ export function QuoteSection({ initial, onSave }: { initial: QuoteSettings; onSa
 
   return (
     <SettingsSection id="cotizacion" title="Cotización" status={status} onRetry={retry}>
-      <FieldGroup>
+      <FieldGroup className="grow">
         <TextField id="validity-days" label="Vigencia (días)" inputMode="numeric" value={draft.days} onChange={(e) => update({ days: e.target.value })} error={errors.validityDays} />
         <TextareaField
           id="conditions"
           label="Condiciones"
           rows={4}
+          grow
           value={draft.conditions}
           onChange={(e) => update({ conditions: e.target.value })}
           error={errors.conditions}

@@ -11,10 +11,11 @@ import { createBand, isOwnBandName, updateBand } from "../api";
 import { useDialogForm } from "../hooks/use-dialog-form";
 import { switchBand } from "../server/switch-band";
 import { BandNameField } from "./band-name-field";
-import { FormatCheckboxes } from "./format-checkboxes";
+import { FormatPicker } from "./format-picker";
+import { LogoField } from "./logo-field";
 import { StateSelect } from "./state-select";
 
-const empty: NewBand = { name: "", state: undefined, formats: [] };
+const empty: NewBand = { name: "", state: undefined, formats: [], logo: null };
 /** Crea otra agrupación y la deja abierta (reglas 2.3 y 2.9). */
 export function CreateBandDialog() {
   const formId = useId();
@@ -62,9 +63,10 @@ export function CreateBandDialog() {
     >
       <form id={formId} noValidate onSubmit={(event) => void form.onSubmit(event)}>
         <FieldGroup>
+          <LogoField bandName={form.value.name} value={form.value.logo} onChange={(logo) => form.update({ logo })} />
           <BandNameField value={form.value.name} onChange={(name) => form.update({ name })} state={form.value.state} error={isOwnBandName(form.value.name, createdId) ? OWN_BAND_NAME_ERROR : form.errors.name} />
           <StateSelect value={form.value.state} onChange={(state) => form.update({ state })} />
-          <FormatCheckboxes value={form.value.formats} onChange={(formats) => form.update({ formats })} error={form.errors.formats} />
+          <FormatPicker value={form.value.formats} onChange={(formats) => form.update({ formats })} error={form.errors.formats} />
           {form.failure && <FieldError>{form.failure}</FieldError>}
         </FieldGroup>
       </form>

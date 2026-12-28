@@ -11,3 +11,11 @@ export type DeleteDraftStep = z.infer<typeof deleteDraftStep>;
 /** Estado de una sección que se guarda sola (Perfil) */
 export const saveStatus = z.enum(["idle", "saving", "saved", "invalid", "failed"]);
 export type SaveStatus = z.infer<typeof saveStatus>;
+
+// De lo que más pide atención a lo que menos
+const statusPriority: SaveStatus[] = ["failed", "invalid", "saving", "saved", "idle"];
+
+/** Un solo estado para una tarjeta que guarda varias cosas por separado */
+export function combineSaveStatus(...statuses: SaveStatus[]): SaveStatus {
+  return statusPriority.find((status) => statuses.includes(status)) ?? "idle";
+}

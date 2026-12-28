@@ -278,7 +278,8 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 ### 2.9 Perfil (`#perfil`)
 *En la app web (`/profile`) está construido con datos simulados desde el 2026-12-23 (spec 007): todavía no hay servidor y lo guardado se pierde al recargar. Las marcas **[Falta]** de esta sección se refieren al prototipo.*
 
-- **[C]** (2026-12-23) En la app web, el nombre y el estado de la agrupación abierta se cambian en una ventana (botón **Editar** en la lista de agrupaciones) con **Guardar**, no en una sección con guardado automático. **Crear otra agrupación** también es una ventana, con nombre, estado y formato; la nueva queda abierta.
+- **[C]** (2026-12-23) En la app web, el nombre, el estado y (2026-12-24) los formatos y el logotipo de la agrupación abierta se cambian en una ventana (botón **Editar** en la lista de agrupaciones) con **Guardar**, no en una sección con guardado automático. **Crear otra agrupación** también es una ventana, con nombre, estado, formato y (2026-12-27) logotipo opcional; la nueva queda abierta.
+- **[C]** (2026-12-24) La lista muestra el logotipo de cada agrupación (o sus iniciales) y, bajo la abierta, el acceso a "Músicos y sueldos". Lo que es de la agrupación abierta va bajo el título "Ajustes de <nombre>", aparte de los datos propios (que van bajo "Tu cuenta"). El cobro al cliente y la cuota por administrar comparten la tarjeta "Cobro y cuota", y cada uno se guarda por su cuenta.
 
 **Ambos roles**
 - **[C]** Datos propios: nombre, teléfono e instrumentos. (2026-12-22) Se pueden elegir varios y el primero es el principal, como en el registro (ver 2.2). **[Falta]** en el prototipo.
@@ -337,6 +338,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 
 **Contenido**
 - **[C]** Logotipo y nombre de la agrupación, fecha de emisión y vigencia (ver abajo).
+- **[C]** (2026-12-27) La cotización toma el logotipo de la agrupación (se sube al crearla o editarla). En la cotización no se suben imágenes. Sin logotipo sale solo el nombre.
 - **[C]** Evento: cliente, tipo, fecha, lugar, horario y formato (p. ej. "Banda · 16 elementos").
 - **[C]** Precio: horas contratadas, **precio total** y, aparte, el **precio de la hora extra**.
 - **[C]** Anticipo: monto (20 % por defecto, el pactado en el evento) y saldo, que se paga en una sola exhibición.

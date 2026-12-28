@@ -103,6 +103,8 @@ Repositorio con remoto `origin`, por ahora solo la rama `main`. Previsto: ramas 
 - **No usar UX Pilot** (decisión del 2026-12-10), aunque exista la skill `ui-design`. El diseño se trabaja en el prototipo.
 - Minimalista: acento morado #5b3fd6, fondo claro, tipografía Inter, iconos discretos, sin textos de ayuda largos. Menú lateral en computadora e inferior en celular.
 - Un significado por color: verde = confirmado, ámbar = falta algo, rojo = choque o error, gris = neutro.
+- Las tarjetas de una misma fila miden lo mismo en computadora (se estiran; no dejar huecos).
+- Los títulos que separan grupos de tarjetas (p. ej. "Ajustes de Grupo versátil") son discretos, chicos, en gris y con línea: usar `GroupHeading` (`components/ui/display`), sin títulos grandes ni iconos.
 - Los avisos van en la campana, nunca apilados en la pantalla. Las decisiones se toman en ventanas; las tarjetas no llevan botones.
 
 ## Siguiente paso
