@@ -54,7 +54,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
   - Pago a cada músico: pendiente, pagado.
 - **[C]** Apartado → confirmado: el evento pasa a **confirmado** cuando se recibe el anticipo. Si el cliente es de confianza y aparta sin anticipo, el admin lo confirma a mano.
 - **[C]** Confirmado → por finalizar → realizado (2026-12-14): al pasar la fecha, un evento confirmado queda **"por finalizar"** y la campana avisa al admin. Al **finalizarlo** (ver 2.7b) pasa a **realizado**. El admin también puede finalizarlo el mismo día del evento, solo desde confirmado; antes de ese día no. Un apartado o cotizado cuya fecha pasa no cambia solo: el admin decide si lo confirma o lo cancela. Un evento por finalizar o realizado bloquea datos, cobro y músicos; el admin solo puede registrar horas extra, pagos a músicos y la liquidación del cliente.
-- **[P]** El evento es borrador hasta publicarse; los cambios posteriores se avisan a los músicos.
+- **[C]** (2026-12-28) El evento es borrador hasta publicarse; los cambios posteriores se avisan a los músicos.
 - **[C]** "Guardar borrador" solo exige la **fecha** (2026-12-12). Deja un elemento en el calendario de la Agenda, en esa fecha, con estado "Borrador", desde el que el admin puede **continuar** o **eliminar** el evento.
 - **[C]** Asistencia del músico: pendiente, confirmado, no puede (avisa al admin). Si además propuso a alguien, se muestra como **reemplazo pendiente** hasta que el admin lo apruebe.
 - **[C]** El músico tiene **24 horas para confirmar** (2026-12-14). **[P]** Se cuentan desde que se le publica el evento (o desde que se reinicia la confirmación). Al vencer **solo se avisa al admin** en la campana: sigue como "por confirmar" y el músico aún puede responder. **[Falta]** en el prototipo.
@@ -77,7 +77,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
   - **Auto particular** de un músico que mueve a otros: es el **traslado** de ese músico, un monto por evento que se suma a su pago.
 - **[C]** El cliente ve un precio final; no se le cobra el transporte como concepto aparte. Internamente se separa el costo de la música de la logística.
 - **[P]** Horas por músico ajustables, por si alguien no se queda a las extra (ver horas extra arriba).
-- **[P]** La tarifa pactada se guarda en cada evento (no cambia si luego cambia la configuración).
+- **[C]** (2026-12-28) La tarifa pactada se guarda en cada evento (no cambia si luego cambia la configuración).
 - **[C]** El cliente no paga en partes (abonos son fase 2): si dio anticipo, el resto va en un solo pago.
 - **[C]** Los pagos se hacen **en efectivo o fuera de la app**, normalmente después del evento; la app no mueve dinero. El admin solo **marca como pagado** (2026-12-14).
 
@@ -94,7 +94,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 ### 1.4 Anticipos y cancelación
 - **[C]** Una fecha se aparta sin anticipo solo si el cliente es de confianza.
 - **[C]** Si el cliente es de confianza el anticipo queda en 0 y es opcional; si no, se calcula el 20 % y se llena en el campo.
-- **[P]** El 20 % se calcula sobre el precio contratado (sin horas extra, que se cobran el día del evento).
+- **[C]** (2026-12-28) El 20 % se calcula sobre el precio contratado (sin horas extra, que se cobran el día del evento).
 - **[C]** El anticipo de un evento tiene tres estados, que el admin cambia desde el detalle del evento (sección Cobro al cliente): **pendiente** (se pactó un monto y aún no paga), **pagado** y **no necesario**.
   - *Pagado:* el monto se descuenta del saldo por cobrar y, si el evento estaba apartado, pasa a **confirmado**. Si no había monto pactado, se sugiere el 20 %.
   - *Pendiente:* no se descuenta del saldo. Si el cliente no es de confianza y el evento no está confirmado, la campana del administrador muestra un aviso con enlace al evento.
@@ -114,6 +114,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 ### 1.5 Choques de horario
 - **[C]** Se avisa cuando dos eventos en los que toca la misma persona se enciman, también entre agrupaciones distintas: en la campana (administrador: Inicio y Agenda; músico: Mis eventos), con borde rojo en las tarjetas y en la hoja o ventana del evento antes de confirmar.
 - **[C]** La app avisa pero no impide: al confirmar uno de dos eventos encimados, el otro queda como "no puedo" y se avisa a su administrador.
+- **[C]** (2026-12-28) Un evento ocupa desde la **hora de llegada** hasta el inicio más las horas contratadas, sin contar traslado.
 - **[P]** Otro grupo solo ve "ocupado en ese horario", sin detalles.
 
 ### 1.6 WhatsApp
@@ -196,7 +197,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 
 ### 2.6 Alta de evento (`#nuevo`)
 **Requisitos previos**
-- **[C]** Antes de dar de alta eventos hay que guardar la configuración (Perfil): formato de la agrupación, precio de cobro y cuota por administrar, además del sueldo de cada músico y quién es de planta. Si falta algo, la pantalla muestra la lista de pasos pendientes con acceso a Perfil.
+- **[C]** Antes de dar de alta eventos hay que guardar la configuración (Perfil): formato de la agrupación y precio de cobro, además del sueldo de cada músico y quién es de planta. **[C]** (2026-12-28) La cuota por administrar es **opcional** y empieza en 0. Si falta algo, la pantalla muestra la lista de pasos pendientes con acceso a Perfil.
 
 **Estructura**
 - **[C]** Menú lateral izquierdo (fuera de la rejilla) con anclas a las secciones: Cliente, Fecha/lugar/horario, Ropa, Cobro, Desglose, Músicos. Marca la sección actual y las completas (Ropa con texto; Desglose cuando el precio final es válido).
@@ -213,6 +214,9 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 
 **Fecha, lugar y horario**
 - Fecha, tipo de evento, hora de llegada, hora de inicio y lugar. **[C]** El evento incluye hora de llegada.
+- **[C]** (2026-12-28) El tipo de evento es opcional; vacío, el evento se llama "Evento". **[Falta]** en el prototipo.
+- **[C]** (2026-12-28) La llegada puede ser antes de medianoche y el inicio después: la fecha del evento es la de llegada. Entre llegada e inicio hay a lo más **6 horas**. **[Falta]** en el prototipo.
+- **[C]** (2026-12-28) Salir del alta con cambios sin guardar pide confirmación. **[Falta]** en el prototipo.
 - **[C]** Si la agrupación tiene varios formatos, el evento elige con cuál toca.
 
 **Ropa**
@@ -229,7 +233,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 
 **Músicos**
 - **[C]** Buscador por nombre o instrumento y botón "Agregar músico" (ventana).
-- **[C]** Casilla "Asignar músicos de planta": marca a los fijos. **[P]** No incluye a quien ya está ocupado en ese horario.
+- **[C]** Casilla "Asignar músicos de planta": marca a los fijos. **[C]** (2026-12-28) No incluye a quien ya está ocupado en ese horario.
 - **[C]** Si un músico de planta no está marcado, solo se le muestra el botón "Elegir suplente de {instrumento}", que abre una ventana de búsqueda. Si el suplente no existe, se agrega ahí mismo (nombre, teléfono, instrumento, sueldo por hora) y queda cubriendo el puesto.
 - **[C]** Icono de WhatsApp en la fila de quien no está registrado, para invitarlo con el detalle del evento (sin precio ni pagos). Es opcional.
 - **[C]** Advertencia con los músicos de planta sin marcar y los lugares vacantes de la alineación. No impide continuar.
@@ -300,7 +304,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **Cotización:** **[C]** vigencia en días (por defecto 7) y bloque de condiciones (texto corto, editable). Se guardan por agrupación. **[Falta]** en el prototipo.
 - **[C]** (2026-12-22) Las condiciones admiten hasta 600 caracteres y pueden quedar vacías.
 - Acceso a "Músicos y sueldos".
-- La configuración está completa cuando hay formato, precio de cobro y cuota por administrar.
+- La configuración está completa cuando hay formato y precio de cobro; la cuota por administrar es opcional (2026-12-28).
 - En celular hay accesos rápidos a cada sección.
 
 ### 2.10 Mis eventos y hoja del evento del músico (`#mis`, `#evento-N`)

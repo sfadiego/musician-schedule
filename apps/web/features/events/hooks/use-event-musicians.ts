@@ -1,0 +1,63 @@
+import { useCallback, useState } from "react";
+import type { EventDraft, EventMusician, Musician } from "@ensamble/shared";
+import { useAsyncResult } from "@/hooks/use-async-result";
+import { getBusyMusicians } from "../draft-api";
+
+const snapshot = ({ id, name, instrument, pay }: Musician, covers?: string): EventMusician => ({ id, name, instrument, pay, covers });
+
+type Params = { bandId: string; initial: Musician[]; draft: EventDraft; update: (patch: Partial<EventDraft>) => void };
+
+/** Quién toca: planta, suplentes, músicos nuevos y quién está ocupado a esa hora. */
+export function useEventMusicians({ bandId, initial, draft, update }: Params) {
+  // Un borrador puede traer músicos dados de alta que ya no están en la lista (se pierden al recargar)
+  const [musicians, setMusicians] = useState(() => [
+    ...initial,
+    ...draft.musicians
+      .filter((item) => !initial.some((musician) => musician.id === item.id))
+      .map(({ id, name, instrument, pay }) => ({ id, name, instrument, pay, phone: "", isRegular: false, isRegistered: true })),
+  ]);
+  const { id: draftId, date, arrival, start, hours } = draft;
+
+  const loadBusy = useCallback(
+    () => (date && arrival && start && hours ? getBusyMusicians(bandId, { date, arrival, start, hours }, draftId) : Promise.resolve([])),
+    [bandId, draftId, date, arrival, start, hours],
+  );
+  const { data, failed: busyFailed } = useAsyncResult(loadBusy);
+  const busy = data ?? [];
+
+  const isAssigned = (id: string) => draft.musicians.some((musician) => musician.id === id);
+  const substituteOf = (id: string) => draft.musicians.find((musician) => musician.covers === id);
+
+  /** A quién cubre como suplente */
+  const covering = (id: string) => draft.musicians.find((musician) => musician.id === id)?.covers;
+
+  /** Marca o desmarca. Al marcar a uno de planta, su suplente sale. */
+  function toggle(musician: Musician, checked: boolean) {
+    const rest = draft.musicians.filter((item) => item.id !== musician.id && !(checked && item.covers === musician.id));
+    update({ musicians: checked ? [...rest, snapshot(musician)] : rest });
+  }
+
+  /** Sin `substitute`, el puesto se queda sin cubrir */
+  function setSubstitute(regularId: string, substitute?: Musician) {
+    const rest = draft.musicians.filter((item) => item.covers !== regularId && item.id !== substitute?.id);
+    update({ musicians: substitute ? [...rest, snapshot(substitute, regularId)] : rest });
+  }
+
+  const freeRegulars = musicians.filter((musician) => musician.isRegular && !busy.includes(musician.id));
+  const regularsAssigned = freeRegulars.length > 0 && freeRegulars.every((musician) => isAssigned(musician.id));
+
+  function assignRegulars(checked: boolean) {
+    const regulars = new Set((checked ? freeRegulars : musicians.filter((musician) => musician.isRegular)).map((musician) => musician.id));
+    const rest = draft.musicians.filter((item) => !regulars.has(item.id) && !(checked && item.covers && regulars.has(item.covers)));
+    update({ musicians: checked ? [...rest, ...freeRegulars.map((musician) => snapshot(musician))] : rest });
+  }
+
+  /** El músico recién creado queda marcado o, con `covers`, cubriendo ese puesto */
+  function added(musician: Musician, covers?: string) {
+    setMusicians((current) => [...current, musician]);
+    if (covers) setSubstitute(covers, musician);
+    else toggle(musician, true);
+  }
+
+  return { musicians, busy, busyFailed, isAssigned, substituteOf, covering, toggle, setSubstitute, regularsAssigned, assignRegulars, added };
+}

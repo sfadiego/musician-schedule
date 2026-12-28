@@ -19,8 +19,8 @@ export default async function ProfilePage() {
         <>
           <SectionShortcuts />
           <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
-            <GroupHeading className="mt-0 lg:col-span-2 lg:row-start-1">Tu cuenta</GroupHeading>
-            <div className="flex min-w-0 flex-col *:grow lg:col-start-1 lg:row-start-2">
+            <GroupHeading className="mt-0 lg:col-span-2">Tu cuenta</GroupHeading>
+            <div className="flex min-w-0 flex-col *:grow lg:col-start-1">
               <MyDataSection current={role} />
             </div>
             <BandSettings bandId={activeBandId} bandName={bandName} />

@@ -17,6 +17,10 @@ export const eventSummary = z.object({
   depositStatus,
   isDraft: z.boolean(),
   hasClash: z.boolean(),
+  /** AAAA-MM-DD, solo si el evento no es del día en que empieza (llegada antes de medianoche e inicio después) */
+  day: z.string().optional(),
+  /** Borrador sin hora de inicio */
+  untimed: z.boolean().optional(),
 });
 export type EventSummary = z.infer<typeof eventSummary>;
 

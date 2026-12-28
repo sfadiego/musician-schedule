@@ -1,8 +1,8 @@
 // Simulado. Después llamará a /api/bands.
-import { DEFAULT_MESSAGES, DEFAULT_QUOTE, isSameBandName, NEW_BAND_PREFIX, pricingMode, normalizeText } from "@ensamble/shared";
+import { DEFAULT_MESSAGES, DEFAULT_QUOTE, isSameName, NEW_BAND_PREFIX, pricingMode, normalizeText } from "@ensamble/shared";
 import type { BandFormat, BandSettings, BandSummary, NewBand, StateName } from "@ensamble/shared";
 import { simulatedDelay } from "@/lib/simulated-delay";
-import { bandSettings, bands } from "./mock";
+import { bandSettings, bands, lineups } from "./mock";
 
 export async function searchBands(query: string, state?: StateName): Promise<BandSummary[]> {
   const text = normalizeText(query);
@@ -13,12 +13,12 @@ export async function searchBands(query: string, state?: StateName): Promise<Ban
 /** Solo avisa, nunca bloquea (regla 2.2). Sin estado no hay aviso. `ownBandId` evita que una agrupación se avise a sí misma. */
 export async function isBandNameTaken(name: string, state?: StateName, ownBandId?: string): Promise<boolean> {
   if (!state) return false;
-  return bands.some((band) => band.id !== ownBandId && band.state === state && isSameBandName(band.name, name));
+  return bands.some((band) => band.id !== ownBandId && band.state === state && isSameName(band.name, name));
 }
 
 /** Si la persona ya administra otra agrupación con ese nombre: ahí sí se bloquea (regla 2.2). */
 export function isOwnBandName(name: string, ownBandId?: string): boolean {
-  return Object.entries(bandSettings).some(([id, { identity }]) => id !== ownBandId && isSameBandName(identity.name, name));
+  return Object.entries(bandSettings).some(([id, { identity }]) => id !== ownBandId && isSameName(identity.name, name));
 }
 
 /** Simulado: no guarda nada. El administrador la aprobará cuando exista el backend (regla 2.8). */
@@ -52,7 +52,7 @@ function addBand(id: string, { name, state, formats, logo }: NewBand) {
     identity: { name, state },
     formats: [...formats],
     pricing: { mode: pricingMode.enum.hour, extraHourCents: null },
-    managementFeeCents: null,
+    managementFeeCents: 0,
     messages: DEFAULT_MESSAGES,
     quote: DEFAULT_QUOTE,
     logo,
@@ -87,4 +87,9 @@ export type AdminBand = { id: string; name: string; formats: BandFormat[]; logo:
 export async function getAdminBands(): Promise<AdminBand[]> {
   await simulatedDelay();
   return Object.entries(bandSettings).map(([id, { identity, formats, logo }]) => ({ id, name: identity.name, formats: [...formats], logo }));
+}
+
+/** La alineación base de un formato: cuántos puestos hay por instrumento. */
+export async function getLineup(format: BandFormat): Promise<Record<string, number>> {
+  return { ...lineups[format] };
 }

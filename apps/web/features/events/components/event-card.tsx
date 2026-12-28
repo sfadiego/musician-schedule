@@ -5,6 +5,7 @@ import { crossesMidnight } from "@/lib/calendar";
 import { formatDateParts, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { eventTone, toneClasses } from "../event-tone";
+import { eventDay } from "../event-day";
 import { EventLink } from "./event-link";
 import { EventTags } from "./event-tags";
 
@@ -18,7 +19,8 @@ type Props = {
 export async function EventCard({ event, activeBandId }: Props) {
   // Cada evento se muestra en la zona de su agrupación
   const { timeZone } = event.band;
-  const date = formatDateParts(event.startsAt, timeZone);
+  // Mediodía UTC: así el día escrito no cambia con ninguna zona
+  const date = formatDateParts(`${eventDay(event)}T12:00:00Z`, "UTC");
   // El año solo se escribe si no es el actual. "Hoy" se lee en cada visita, no al prerenderizar
   await connection();
   const now = new Date();
@@ -38,10 +40,12 @@ export async function EventCard({ event, activeBandId }: Props) {
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere">
         <span className="flex items-start justify-between gap-3">
           <span className={cn("font-bold", cancelled && "text-muted-foreground line-through")}>{event.type}</span>
-          <span className="shrink-0 text-right text-sm text-muted-foreground tabular-nums">
-            {formatTime(event.startsAt, timeZone)}
-            {endsNextDay && <span className="block text-xs">hasta {formatTime(event.endsAt, timeZone)}</span>}
-          </span>
+          {!event.untimed && (
+            <span className="shrink-0 text-right text-sm text-muted-foreground tabular-nums">
+              {formatTime(event.startsAt, timeZone)}
+              {endsNextDay && <span className="block text-xs">hasta {formatTime(event.endsAt, timeZone)}</span>}
+            </span>
+          )}
         </span>
         <span className="flex items-start gap-1.5 text-sm text-muted-foreground">
           <MapPinIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />

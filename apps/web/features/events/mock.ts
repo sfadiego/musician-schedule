@@ -76,3 +76,13 @@ export const dashboardTotalsMock: Pick<DashboardSummary, "receivableCents" | "ca
   cashCents: 420_000,
   pendingDepositCount: 1,
 };
+
+/** Quién toca en algunos eventos de prueba, para los choques. El 26 de diciembre "m-diego" está en dos agrupaciones. */
+export const eventMusiciansMock: Record<string, string[]> = {
+  [wedding.id]: ["m-ana", "m-diego", "m-luis", "m-marco", "m-pepe"],
+  [posada.id]: ["m-ana", "m-luis"],
+  [quince.id]: ["m-marco"],
+  "12": ["m-diego", "m-toño"],
+  // Fecha todavía próxima: el 30 de diciembre Marco ya está ocupado
+  [eventDec30.id]: ["m-marco"],
+};

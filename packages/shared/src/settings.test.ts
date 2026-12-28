@@ -1,9 +1,9 @@
+import { isSameName } from "./text";
 import { describe, expect, it } from "vitest";
 import {
   bandPricingSchema,
   fillMessageTemplate,
   insertText,
-  isSameBandName,
   messageVariable,
   isSettingsComplete,
   managementFeeSchema,
@@ -83,14 +83,13 @@ describe("montos válidos", () => {
 });
 
 describe("isSettingsComplete", () => {
-  it("completa con formato, precio y cuota, también si la cuota es 0", () => {
+  it("completa con formato y precio; la cuota puede ser 0", () => {
     expect(isSettingsComplete(complete)).toBe(true);
     expect(isSettingsComplete({ ...complete, managementFeeCents: 0 })).toBe(true);
   });
 
   it("incompleta si falta alguno", () => {
     expect(isSettingsComplete({ ...complete, formats: [] })).toBe(false);
-    expect(isSettingsComplete({ ...complete, managementFeeCents: null })).toBe(false);
     expect(isSettingsComplete({ ...complete, pricing: { ...byEvent, eventHours: undefined } })).toBe(false);
   });
 });
@@ -176,9 +175,9 @@ describe("instrumentos", () => {
 
 describe("nombre de agrupación", () => {
   it("no distingue mayúsculas, acentos ni espacios de más", () => {
-    for (const other of ["grupo versatil", "  Grupo   Versátil ", "GRUPO VERSÁTIL"]) expect(isSameBandName("Grupo versátil", other)).toBe(true);
-    expect(isSameBandName("Grupo versátil", "Grupo versátil 2")).toBe(false);
-    expect(isSameBandName("Grupo versátil", "Grupoversátil")).toBe(false);
+    for (const other of ["grupo versatil", "  Grupo   Versátil ", "GRUPO VERSÁTIL"]) expect(isSameName("Grupo versátil", other)).toBe(true);
+    expect(isSameName("Grupo versátil", "Grupo versátil 2")).toBe(false);
+    expect(isSameName("Grupo versátil", "Grupoversátil")).toBe(false);
   });
 });
 

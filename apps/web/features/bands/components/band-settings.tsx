@@ -17,7 +17,7 @@ export function BandSettings({ bandId, bandName }: { bandId: string; bandName: s
   const { data, failed, reload } = useFreshData(load);
 
   // Mientras no hay datos, ocupa la segunda columna
-  const placeholder = "lg:col-start-2 lg:row-start-2";
+  const placeholder = "lg:col-start-2";
   if (failed)
     return (
       <div className={placeholder}>

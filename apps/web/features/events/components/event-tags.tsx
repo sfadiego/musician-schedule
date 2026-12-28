@@ -29,7 +29,8 @@ const clashTag: Tag = { label: "Choque", icon: TriangleAlertIcon, variant: "dest
 type Props = Pick<EventSummary, "depositStatus" | "isDraft" | "hasClash"> & { status: CurrentStatus };
 
 export function EventTags({ status, depositStatus: deposit, isDraft, hasClash }: Props) {
-  const tags = [...(hasClash ? [clashTag] : []), statusTags[status], depositTags[deposit], ...(isDraft ? [draftTag] : [])];
+  // Un borrador no tiene todavía un estado que anunciar: no se ha enviado ni publicado nada
+  const tags = [...(hasClash ? [clashTag] : []), isDraft ? draftTag : statusTags[status], depositTags[deposit]];
   return (
     <span className="mt-1.5 flex flex-wrap gap-1.5">
       {tags.map(({ label, icon: Icon, variant }) => (

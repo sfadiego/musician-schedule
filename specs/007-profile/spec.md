@@ -37,7 +37,7 @@ Que cada persona mantenga sus datos al día y que el administrador deje lista la
 - [x] CA-13 Cuando elijo cobrar por hora o por evento, entonces veo solo sus campos (precio por hora, o precio y horas incluidas, con medias horas) y no se pierde lo capturado en la otra forma.
 - [x] CA-14 Cuando no escribo precio de hora extra, entonces toma el de la hora normal y lo sigue si cambia; si escribo otro, se respeta, y al borrarlo vuelve al automático. Por evento, la hora normal es el precio entre las horas incluidas, redondeado al peso.
 - [x] CA-15 Cuando escribo la cuota por administrar, entonces acepta 0; los precios y las horas deben ser mayores que 0. Los montos se capturan en pesos enteros.
-- [x] CA-16 Cuando la configuración pasa de incompleta a completa (formato, precio de cobro, con sus horas si es por evento, y cuota), entonces veo "Listo. Ya puedes dar de alta un evento".
+- [x] CA-16 Cuando la configuración pasa de incompleta a completa (formato, precio de cobro, con sus horas si es por evento; desde el 2026-12-28 la cuota es opcional y empieza en 0), entonces veo "Listo. Ya puedes dar de alta un evento".
 - [x] CA-17 Cuando quiero ver músicos y sueldos, entonces hay un acceso a Músicos.
 
 **Mensajes de WhatsApp (administrador)**

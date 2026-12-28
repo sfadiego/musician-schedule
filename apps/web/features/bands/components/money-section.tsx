@@ -23,7 +23,7 @@ const toDraft = (pricing: BandPricing): PricingDraft => ({
   extraHour: centsToText(pricing.extraHourCents),
 });
 
-type Props = { initial: BandPricing; initialFee: number | null; onSave: SaveSection };
+type Props = { initial: BandPricing; initialFee: number; onSave: SaveSection };
 
 /** Lo que se cobra al cliente y la cuota por administrar; cada uno se guarda por su cuenta (reglas 2.9). */
 export function MoneySection({ initial, initialFee, onSave }: Props) {

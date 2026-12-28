@@ -1,6 +1,7 @@
 // Llamadas a /api desde las pantallas. Hoy devuelven datos simulados.
 import { agendaStatusOf, isUpcomingEvent, type Agenda, type AgendaFilters, type BandRef, type DashboardSummary, type EventPage } from "@ensamble/shared";
 import { dayKey, monthOf } from "@/lib/calendar";
+import { eventDay } from "./event-day";
 import { bandsMock, dashboardTotalsMock, eventsMock, nextEventsMock } from "./mock";
 import { pageOf } from "./page-of";
 import { pageSizes } from "./page-sizes";
@@ -32,7 +33,7 @@ function monthEvents(filters: AgendaFilters, now: Date, activeBandId?: string) {
   const today = dayKey(now, activeBand.timeZone);
   const month = filters.month ?? monthOf(today);
   const events = eventsMock
-    .filter((event) => monthOf(dayKey(event.startsAt, event.band.timeZone)) === month)
+    .filter((event) => monthOf(eventDay(event)) === month)
     .filter((event) => !filters.bandId || event.band.id === filters.bandId)
     .filter((event) => !filters.status || agendaStatusOf(event, now) === filters.status)
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));

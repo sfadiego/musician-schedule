@@ -1,4 +1,3 @@
-import { normalizeText } from "./text";
 import { z } from "zod";
 import { instrumentList, personFields, requiredText } from "./auth";
 import { role } from "./statuses";
@@ -22,11 +21,6 @@ export type BandIdentity = z.infer<typeof bandIdentitySchema>;
 export const bandFormat = z.enum(["norteno", "banda", "versatile", "salsa", "other"]);
 export type BandFormat = z.infer<typeof bandFormat>;
 export const bandFormatsSchema = z.array(bandFormat).min(1, "Elige al menos un formato");
-
-/** Mismo nombre sin contar mayúsculas, acentos ni espacios de más (reglas 2.2) */
-export function isSameBandName(a: string, b: string): boolean {
-  return normalizeText(a) === normalizeText(b);
-}
 
 /** Nadie administra dos agrupaciones con el mismo nombre */
 export const OWN_BAND_NAME_ERROR = "Ya administras una agrupación con ese nombre";
@@ -121,12 +115,13 @@ export const logoFileSchema = z.object({
   size: z.number().max(LOGO_MAX_BYTES, "El logotipo no puede pesar más de 2 MB"),
 });
 
-/** Configuración guardada de una agrupación. Una nueva todavía puede no tener formatos, precio ni cuota. */
+/** Configuración guardada de una agrupación. Una nueva todavía puede no tener formatos ni precio; la cuota empieza en 0. */
 export type BandSettings = {
   identity: BandIdentity;
   formats: BandFormat[];
   pricing: BandPricing;
-  managementFeeCents: number | null;
+  /** Opcional: 0 si no se cobra */
+  managementFeeCents: number;
   messages: MessageTemplates;
   quote: QuoteSettings;
   /** Imagen como data URL; `null` sin logotipo */
@@ -172,7 +167,7 @@ export function suggestedExtraHourCents({ mode, hourPriceCents, eventPriceCents,
   return Math.round(eventPriceCents / eventHours / 100) * 100;
 }
 
-/** Con formato, precio de cobro y cuota ya se pueden dar de alta eventos (reglas 2.9). */
-export function isSettingsComplete({ formats, pricing, managementFeeCents }: BandSettings): boolean {
-  return formats.length > 0 && managementFeeCents !== null && bandPricingSchema.safeParse(pricing).success;
+/** Con formato y precio de cobro ya se pueden dar de alta eventos; la cuota por administrar es opcional (reglas 2.9). */
+export function isSettingsComplete({ formats, pricing }: BandSettings): boolean {
+  return formats.length > 0 && bandPricingSchema.safeParse(pricing).success;
 }

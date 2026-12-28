@@ -8,7 +8,7 @@ import { FieldError, FieldGroup } from "@/components/ui/forms/field";
 import { DialogClose } from "@/components/ui/overlays/dialog";
 import { Modal } from "@/components/ui/overlays/modal";
 import { isOwnBandName } from "../api";
-import { useDialogForm } from "../hooks/use-dialog-form";
+import { useDialogForm } from "@/hooks/use-dialog-form";
 import type { SaveSection } from "../save-section";
 import { BandNameField } from "./band-name-field";
 import { FormatPicker } from "./format-picker";

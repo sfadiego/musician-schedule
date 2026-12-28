@@ -108,7 +108,7 @@ Repositorio con remoto `origin`, por ahora solo la rama `main`. Previsto: ramas 
 - Los avisos van en la campana, nunca apilados en la pantalla. Las decisiones se toman en ventanas; las tarjetas no llevan botones.
 
 ## Siguiente paso
-1. Resolver: qué funciona sin conexión; desde qué hora cuenta un choque (llegada o inicio, con extras o traslado); recuperación de contraseña, invitación con contraseña y quién hereda una agrupación.
+1. Resolver: qué funciona sin conexión; recuperación de contraseña, invitación con contraseña y quién hereda una agrupación.
 2. Escribir `docs/modelo-de-datos.md`, con la tabla de permisos.
 3. Primer flujo completo: entrar, crear agrupación y dar de alta músicos.
 4. Eventos y agenda; después, el orden de la sección 6 de las reglas.

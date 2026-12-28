@@ -1,11 +1,11 @@
 import type { EventSummary } from "@ensamble/shared";
-import { dayKey } from "@/lib/calendar";
+import { eventDay } from "./event-day";
 
-/** Agrupa por día de inicio, en la zona de la agrupación de cada evento. Conserva el orden recibido. */
+/** Agrupa por día del evento, en la zona de la agrupación de cada evento. Conserva el orden recibido. */
 export function eventsByDay(events: EventSummary[]) {
   const days = new Map<string, EventSummary[]>();
   for (const event of events) {
-    const day = dayKey(event.startsAt, event.band.timeZone);
+    const day = eventDay(event);
     days.set(day, [...(days.get(day) ?? []), event]);
   }
   return days;

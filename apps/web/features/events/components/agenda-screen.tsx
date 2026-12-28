@@ -14,7 +14,8 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export async function AgendaScreen({ searchParams }: { searchParams: SearchParams }) {
   // "Hoy" se lee en cada visita, no al prerenderizar
   await connection();
-  const query = agendaQuery.parse(await searchParams);
+  const params = await searchParams;
+  const query = agendaQuery.parse(params);
   const { activeBandId } = await getSession();
   const agenda = await getAgenda(query, new Date(), activeBandId).catch(() => null);
   if (!agenda) {
@@ -24,7 +25,16 @@ export async function AgendaScreen({ searchParams }: { searchParams: SearchParam
       </MessageScreen>
     );
   }
-  return <AgendaView query={query} agenda={agenda} />;
+  return (
+    <>
+      {params.saved && (
+        <p role="status" className="mb-4 rounded-2xl bg-success-muted p-3 font-semibold text-success">
+          Borrador guardado.
+        </p>
+      )}
+      <AgendaView query={query} agenda={agenda} />
+    </>
+  );
 }
 
 export function AgendaSkeleton() {
