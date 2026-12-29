@@ -1,6 +1,7 @@
 "use client";
 
 import { useEventForm, type EventFormData } from "../../hooks/use-event-form";
+import { BandLine } from "./band-line";
 import { BreakdownSection } from "./breakdown-section";
 import { ChargeSection } from "./charge-section";
 import { ClientSection } from "./client-section";
@@ -15,9 +16,10 @@ export function EventForm({ data, date }: { data: EventFormData; date: string })
   const form = useEventForm(data, date);
   return (
     <EventFormContext value={form}>
+      <BandLine identity={data.settings.identity} logo={data.settings.logo} format={form.draft.format} />
       <ProgressHeader />
       {/* Lo que recibe el foco no queda debajo de la barra fija */}
-      <div className="[&_:is(input,textarea,select,button,a,[role=checkbox])]:scroll-mt-48 [&_:is(input,textarea,select,button,a,[role=checkbox])]:scroll-mb-24 lg:[&_:is(input,textarea,select,button,a,[role=checkbox])]:scroll-mt-32">
+      <div className="[&_:is(input,textarea,select,button,a,[role=checkbox])]:scroll-mt-48 [&_:is(input,textarea,select,button,a,[role=checkbox])]:scroll-mb-24 md:[&_:is(input,textarea,select,button,a,[role=checkbox])]:scroll-mt-52">
         {/* Las columnas dependen del ancho libre, no de la pantalla: la barra lateral ocupa espacio */}
         <div className="@container min-w-0">
           {/* El orden del código es el del celular */}

@@ -1,20 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  breakdown,
-  contractedPriceCents,
-  eventAmounts,
-  eventDraftSchema,
-  eventSpan,
-  isDepositValid,
-  isScheduleValid,
-  missingToPublish,
-  newEventDraftSchema,
-  salaryCents,
-  spansOverlap,
-  uncoveredRegulars,
-  vacantPositions,
-  type EventDraft,
-} from "./event-draft";
+import { breakdown, contractedPriceCents, eventAmounts, eventDraftSchema, eventSpan, isDepositValid, isScheduleValid, lineupShortfall, missingToPublish, newEventDraftSchema, salaryCents, spansOverlap, uncoveredRegulars, vacantPositions, type EventDraft, extraPositions, isPositionFull } from "./event-draft";
 import { newMusicianSchema, type Musician } from "./musicians";
 import type { BandPricing } from "./settings";
 import { zonedIso } from "./time-zone";
@@ -111,5 +96,38 @@ describe("publicar y músicos", () => {
     const uncovered = uncoveredRegulars(band, assigned);
     expect(uncovered.map(({ id }) => id)).toEqual(["b"]);
     expect(vacantPositions({ Trompeta: 3, Tuba: 1 }, assigned, uncovered)).toEqual([{ instrument: "Trompeta", count: 1 }]);
+  });
+});
+
+describe("lineupShortfall", () => {
+  const lineup = { Voz: 1, Bajo: 1, Trompeta: 2 };
+
+  it("cuenta los músicos que faltan y los puestos quitados", () => {
+    expect(lineupShortfall(lineup, { Voz: 0, Bajo: 1, Trompeta: 2 }, 1)).toEqual({ required: 4, marked: 1, missing: 3, removed: [{ instrument: "Voz", count: 1 }] });
+  });
+
+  it("no pide nada con la alineación cubierta, con puestos de más o sin alineación", () => {
+    expect(lineupShortfall(lineup, { ...lineup, Voz: 2 }, 5)).toMatchObject({ missing: 0, removed: [] });
+    expect(lineupShortfall({}, {}, 0)).toMatchObject({ required: 0, missing: 0 });
+  });
+});
+
+describe("límite de puestos", () => {
+  const positions = { Charcheta: 2, Tuba: 0 };
+  it("se llena con los puestos del evento", () => {
+    expect(isPositionFull(positions, ["Charcheta"], "Charcheta")).toBe(false);
+    expect(isPositionFull(positions, ["Charcheta", "Charcheta"], "Charcheta")).toBe(true);
+    expect(isPositionFull(positions, [], "Tuba")).toBe(true);
+    expect(isPositionFull(positions, [], "Voz")).toBe(true);
+  });
+  it("sin puestos definidos no hay límite", () => {
+    expect(isPositionFull({}, ["Voz"], "Voz")).toBe(false);
+    expect(extraPositions({}, ["Voz"])).toEqual([]);
+  });
+  it("cuenta los que sobran", () => {
+    expect(extraPositions(positions, ["Charcheta", "Charcheta", "Charcheta", "Voz"])).toEqual([
+      { instrument: "Charcheta", count: 1 },
+      { instrument: "Voz", count: 1 },
+    ]);
   });
 });

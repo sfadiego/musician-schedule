@@ -55,6 +55,7 @@ Con `pnpm dev`, entra a `/profile`. Sin iniciar sesión eres administrador; para
 7. **Celular (menos de 768 px):** los accesos de arriba llevan a cada sección. **Teclado:** con Tab se recorre toda la pantalla.
 
 ## Pendientes
+- Con los datos de prueba no se puede ver en Perfil el aviso de nombre repetido (CA-12): ningún grupo ajeno tiene estado. Se comprueba en el registro, que usa la misma pieza.
 - Con el servidor: comprobar en `switchBand` que la persona administra esa agrupación (hoy la sesión simulada solo ignora ids desconocidos).
 - Las 16 fallas que dio una regresión de la fase 2 no se repitieron; no se sabe su causa.
 - Pruebas de componentes: Vitest solo está en `packages/shared`; probar componentes pide más dependencias en `apps/web` (por decidir).

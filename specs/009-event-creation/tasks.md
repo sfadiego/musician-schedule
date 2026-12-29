@@ -1,6 +1,6 @@
 # 009 — Alta de evento · Tareas
 
-**Estado:** aprobadas el 2026-12-28 · en curso · **Plan aprobado:** 2026-12-28
+**Estado:** terminadas el 2026-12-29 (aprobadas el 2026-12-28) · **Plan aprobado:** 2026-12-28
 
 Cada fase termina con `pnpm test`, `typecheck`, `lint` y `build`, y se puede probar en `/events/new`. La revisión en celular y computadora va al final (`/sdd-revision-cel-computer 009`).
 
@@ -46,14 +46,30 @@ Cada fase termina con `pnpm test`, `typecheck`, `lint` y `build`, y se puede pro
 - [x] T025 390 × 667 y 1280 px, CA-1 a CA-28, y regresión de Agenda, Inicio y Perfil. *Hecho el 2026-12-28; scripts en `~/.cache/ensamble-qa/009/`.* Corregido: "Nuevo" no vaciaba un alta a medias, y en celular una casilla enfocada quedaba bajo el menú inferior.
 
 ## Cierre
-- [ ] T026 Marcar los CA, "Cómo probar a mano", `specs/README.md`, estado de la spec, `memory.md` y `components/ui/README.md` si hubo piezas nuevas.
+- [x] T026 Marcar los CA, "Cómo probar a mano", `specs/README.md`, estado de la spec, `memory.md` y `components/ui/README.md` si hubo piezas nuevas. *Hecho el 2026-12-29.*
+
+## Cambios después de la revisión (2026-12-28 y 29, pedidos por quien desarrolla)
+Selector de tipo de evento (`CreatableSelect`), aviso de músicos frente al formato (CA-29), agrupación a la vista (CA-30) y encabezado nuevo. La revisión final se repitió completa el 2026-12-29. Auditoría con `best-practices-react.md`: se separaron `MusicianCount` y `LineupWarnings`, y el manejo de Escape de los buscadores pasó a `lib/keep-on-escape.ts`. La revisión encontró además que la flecha del selector medía 24 px y no tenía nombre (corregido).
 
 ## Cómo probar a mano
-Se completa al cerrar.
+`pnpm dev`, entrar como administrador y abrir "Nuevo evento" con **Grupo versátil** (la que viene configurada).
+1. Escribe solo la fecha y toca "Guardar borrador": aparece en la Agenda en ese día.
+2. Llena cliente, fecha, lugar y horario, marca "Asignar músicos de planta" y toca "Continuar".
+3. En la Agenda, abre ese borrador y toca "Continuar": vuelve lo capturado.
+4. Quita un puesto o desmarca un músico: sale el aviso en "Músicos" y arriba.
+5. En "Tipo de evento", escribe uno que no exista y toca "+ Agregar".
+6. Con cambios sin guardar, toca "Agenda": pregunta antes de salir.
+7. En Perfil, abre **Los Norteños del Valle** y entra a "Nuevo evento": salen los pasos pendientes.
+
+Los datos son simulados: los borradores se pierden al reiniciar el servidor; la configuración, clientes, músicos y tipos nuevos, al recargar.
+
+Límite de músicos por puesto (CA-31), pedido el 2026-12-29 después del cierre: hecho y probado en el navegador a 1280 px.
 
 ## Pendientes
-- En Perfil, el botón de quitar un instrumento mide 24 px (anterior a esta spec).
-- Los scripts de prueba de las specs 007 y 008 quedaron viejos: esas pantallas cambiaron después.
+- Los próximos eventos de prueba se acaban después del 9 de enero de 2027: Inicio saldrá vacío.
+- Sin probar en un celular real con su teclado en pantalla.
+- Sin la pantalla Músicos, una agrupación nueva no puede completar sueldos ni planta.
+- Los scripts de prueba de las specs 001 a 004, 007 y 008 se actualizaron el 2026-12-29 y pasan. No se repitieron los que exigen provocar fallos en el código (007 CA-7, 008 CA-6).
 - Después de guardar en `/events/new`, tocar "Nuevo" no hace nada: es la misma dirección.
 - Auditoría (T024), sin corregir: `useEventForm` devuelve muchas cosas y el contexto redibuja todas las secciones con cada tecla. Aceptable con este tamaño.
 - Al guardar un borrador sin fecha válida (los de prueba ya pasados) se pide cambiarla.

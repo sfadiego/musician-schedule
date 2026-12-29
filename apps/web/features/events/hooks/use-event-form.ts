@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { errorsByField, eventAmounts, isSameName, isScheduleValid, MAX_ARRIVAL_HOURS, missingToPublish, newEventDraftSchema, pricingMode, saveStatus } from "@ensamble/shared";
+import { errorsByField, eventAmounts, isSameName, isScheduleValid, lineupShortfall, MAX_ARRIVAL_HOURS, missingToPublish, newEventDraftSchema, pricingMode, saveStatus } from "@ensamble/shared";
 import type { BandFormat, BandSettings, Client, EventDraft, Musician, SaveStatus } from "@ensamble/shared";
 import { agendaHref } from "../agenda-url";
 import { setClientTrust } from "../clients-api";
 import { saveDraft } from "../draft-api";
+import { addEventType } from "../event-types-api";
 import { useEventMusicians } from "./use-event-musicians";
 
 export type EventFormData = {
@@ -12,6 +13,7 @@ export type EventFormData = {
   today: string;
   settings: BandSettings;
   clients: Client[];
+  eventTypes: string[];
   musicians: Musician[];
   /** Puestos por instrumento de cada formato de la agrupación */
   lineups: Partial<Record<BandFormat, Record<string, number>>>;
@@ -64,6 +66,7 @@ export function useEventForm(data: EventFormData, date: string) {
   const [draft, setDraft] = useState(() => initialDraft(date, data));
   const [savedDraft, setSavedDraft] = useState(() => snapshot(draft));
   const [clients, setClients] = useState(initialClients);
+  const [eventTypes, setEventTypes] = useState(data.eventTypes);
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
   const [status, setStatus] = useState<SaveStatus>(saveStatus.enum.idle);
 
@@ -82,6 +85,12 @@ export function useEventForm(data: EventFormData, date: string) {
   function addedClient(client: Client) {
     setClients((current) => [...current, client]);
     update({ client: client.name, trusted: client.trusted });
+  }
+
+  function addedType(name: string) {
+    setEventTypes((current) => [...current, name]);
+    // Si no se pudiera recordar, el evento igual lleva el tipo escrito
+    addEventType(bandId, name).catch(() => {});
   }
 
   const team = useEventMusicians({ bandId, initial: data.musicians, draft, update });
@@ -123,6 +132,8 @@ export function useEventForm(data: EventFormData, date: string) {
     clients,
     writeClient,
     addedClient,
+    eventTypes,
+    addedType,
     bandId,
     today,
     settings,
@@ -130,6 +141,7 @@ export function useEventForm(data: EventFormData, date: string) {
     instruments: data.instruments,
     team,
     ...amounts,
+    shortfall: lineupShortfall((draft.format && data.lineups[draft.format]) || {}, draft.positions, draft.musicians.length),
     errors: shownErrors,
     status,
     dirty: snapshot(draft) !== savedDraft,

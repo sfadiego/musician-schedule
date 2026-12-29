@@ -14,12 +14,9 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default function NewEventPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <>
-      <PageHeader title="Nuevo evento" />
-      <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
-        <NewEvent searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+      <NewEvent searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -30,5 +27,10 @@ async function NewEvent({ searchParams }: { searchParams: SearchParams }) {
   const date = eventDraftSchema.shape.date.safeParse(params.date).data;
   const draftId = eventDraftSchema.shape.id.safeParse(params.draft).data;
   // Otro borrador u otra fecha es otra alta: el formulario empieza de nuevo
-  return <NewEventScreen key={`${draftId}|${date}`} bandId={activeBandId} bandName={bandName} date={date} draftId={draftId} />;
+  return (
+    <>
+      <PageHeader title="Nuevo evento" />
+      <NewEventScreen key={`${draftId}|${date}`} bandId={activeBandId} bandName={bandName} date={date} draftId={draftId} />
+    </>
+  );
 }

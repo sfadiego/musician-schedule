@@ -14,6 +14,8 @@ import { dayKey } from "@/lib/calendar";
 import { getBands } from "../../api";
 import { getClients } from "../../clients-api";
 import { getDraft } from "../../draft-api";
+import { getEventTypes } from "../../event-types-api";
+import { BandLine } from "./band-line";
 import { EventForm } from "./event-form";
 import { MissingSetup } from "./missing-setup";
 
@@ -30,10 +32,10 @@ export function NewEventScreen({ bandId, bandName, date, draftId }: Props) {
       return undefined;
     }
     restoreBand(bandId, bandName);
-    const [settings, musicians, clients, bands, instruments] = await Promise.all([getBandSettings(bandId), getMusicians(bandId), getClients(bandId), getBands(), searchInstruments("")]);
+    const [settings, musicians, clients, bands, instruments, eventTypes] = await Promise.all([getBandSettings(bandId), getMusicians(bandId), getClients(bandId), getBands(), searchInstruments(""), getEventTypes(bandId)]);
     const lineups = Object.fromEntries(await Promise.all(settings.formats.map(async (format) => [format, await getLineup(format)])));
     const today = dayKey(new Date(), bands.find((band) => band.id === bandId)?.timeZone ?? "America/Mexico_City");
-    return { bandId, today, settings, clients, musicians, instruments, lineups, draft: stored?.draft, steps: missingSetup(settings, musicians) };
+    return { bandId, today, settings, clients, eventTypes, musicians, instruments, lineups, draft: stored?.draft, steps: missingSetup(settings, musicians) };
   }, [bandId, bandName, draftId]);
   const { data, failed, reload } = useFreshData(load);
 
@@ -46,7 +48,14 @@ export function NewEventScreen({ bandId, bandName, date, draftId }: Props) {
     );
   }
   if (!data) return <Skeleton className="h-96 w-full rounded-2xl" />;
-  if (data.steps.length) return <MissingSetup steps={data.steps} />;
+  if (data.steps.length) {
+    return (
+      <>
+        <BandLine identity={data.settings.identity} logo={data.settings.logo} />
+        <MissingSetup steps={data.steps} />
+      </>
+    );
+  }
   // Una fecha pasada en la dirección no se precarga
   return <EventForm key={data.draft?.id ?? data.bandId} data={data} date={date && date >= data.today ? date : ""} />;
 }

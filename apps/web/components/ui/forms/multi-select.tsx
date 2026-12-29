@@ -4,6 +4,7 @@ import { normalizeText } from "@ensamble/shared";
 import { useId, useState } from "react";
 import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxContent, ComboboxEmpty, ComboboxItem, ComboboxList, useComboboxAnchor } from "@/components/ui/forms/combobox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/forms/field";
+import { keptOnEscape } from "@/lib/keep-on-escape";
 
 export type MultiSelectOption<T extends string> = { value: T; label: string };
 
@@ -40,12 +41,7 @@ export function MultiSelect<T extends string>({ label, options, value, onChange,
   }
 
   function change(selected: MultiSelectOption<T>[], details: { reason: string; cancel: () => void; allowPropagation: () => void }) {
-    // Con la lista cerrada, Escape borraría todo lo elegido: no se borra y sigue hacia la ventana
-    if (details.reason === "escape-key") {
-      details.cancel();
-      details.allowPropagation();
-      return;
-    }
+    if (keptOnEscape(details)) return;
     onChange(selected.map((option) => option.value));
     search("");
   }

@@ -152,6 +152,33 @@ export function vacantPositions(positions: EventDraft["positions"], assigned: Pi
     .filter((position) => position.count > 0);
 }
 
+const countOf = (taken: string[], instrument: string) => taken.filter((item) => item === instrument).length;
+
+/** `taken`: el instrumento de cada puesto ocupado. Sin puestos definidos (formato "Otro") no hay límite. */
+export function isPositionFull(positions: EventDraft["positions"], taken: string[], instrument: string): boolean {
+  return Object.keys(positions).length > 0 && countOf(taken, instrument) >= (positions[instrument] ?? 0);
+}
+
+/** Músicos de más: pasa al quitar puestos o cambiar de formato con músicos ya marcados */
+export function extraPositions(positions: EventDraft["positions"], taken: string[]) {
+  if (!Object.keys(positions).length) return [];
+  return [...new Set(taken)]
+    .map((instrument) => ({ instrument, count: countOf(taken, instrument) - (positions[instrument] ?? 0) }))
+    .filter((position) => position.count > 0);
+}
+
+/**
+ * Lo que le falta al evento frente a la alineación de su formato: músicos por marcar y puestos que se
+ * quitaron solo para este evento. Un formato sin alineación ("Otro") no pide nada.
+ */
+export function lineupShortfall(lineup: Record<string, number>, positions: EventDraft["positions"], marked: number) {
+  const required = Object.values(lineup).reduce((sum, count) => sum + count, 0);
+  const removed = Object.entries(lineup)
+    .map(([instrument, count]) => ({ instrument, count: count - (positions[instrument] ?? 0) }))
+    .filter((position) => position.count > 0);
+  return { required, marked, missing: Math.max(0, required - marked), removed };
+}
+
 export const setupStep = z.enum(["format", "pricing", "rates", "regulars"]);
 export type SetupStep = z.infer<typeof setupStep>;
 

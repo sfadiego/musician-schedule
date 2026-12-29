@@ -24,4 +24,4 @@ Primero se aprueba **qué** se construye, después **cómo**, luego las tareas, 
 | [006-load-more](006-load-more/spec.md) | terminada el 2026-12-21 (Cargar más en Agenda e Inicio) |
 | [007-profile](007-profile/spec.md) | terminada el 2026-12-23 (frontend simulado) |
 | [008-reusable-modal](008-reusable-modal/spec.md) | terminada el 2026-12-23 (las tres ventanas actuales la usan) |
-| [009-event-creation](009-event-creation/spec.md) | 7 fases y revisión final hechas (2026-12-28); falta el cierre |
+| [009-event-creation](009-event-creation/spec.md) | terminada (2026-12-29) |

@@ -215,6 +215,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 **Fecha, lugar y horario**
 - Fecha, tipo de evento, hora de llegada, hora de inicio y lugar. **[C]** El evento incluye hora de llegada.
 - **[C]** (2026-12-28) El tipo de evento es opcional; vacío, el evento se llama "Evento". **[Falta]** en el prototipo.
+- **[C]** (2026-12-28) El tipo se elige de una lista (Boda, XV años, Evento de empresa y Fiesta); "Otro" siempre aparece. Lo que no está se agrega y queda en la lista de la agrupación. **[Falta]** en el prototipo.
 - **[C]** (2026-12-28) La llegada puede ser antes de medianoche y el inicio después: la fecha del evento es la de llegada. Entre llegada e inicio hay a lo más **6 horas**. **[Falta]** en el prototipo.
 - **[C]** (2026-12-28) Salir del alta con cambios sin guardar pide confirmación. **[Falta]** en el prototipo.
 - **[C]** Si la agrupación tiene varios formatos, el evento elige con cuál toca.
@@ -237,6 +238,8 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **[C]** Si un músico de planta no está marcado, solo se le muestra el botón "Elegir suplente de {instrumento}", que abre una ventana de búsqueda. Si el suplente no existe, se agrega ahí mismo (nombre, teléfono, instrumento, sueldo por hora) y queda cubriendo el puesto.
 - **[C]** Icono de WhatsApp en la fila de quien no está registrado, para invitarlo con el detalle del evento (sin precio ni pagos). Es opcional.
 - **[C]** Advertencia con los músicos de planta sin marcar y los lugares vacantes de la alineación. No impide continuar.
+- **[C]** (2026-12-28) También se advierte si hay menos músicos marcados de los que lleva el formato, o si se quitaron puestos de su alineación solo para ese evento. **[Falta]** en el prototipo.
+- **[C]** (2026-12-29) No se pueden marcar más músicos de un instrumento que sus puestos en el evento; para agregar uno más se aumenta el puesto. Aplica también a "Asignar músicos de planta", a los suplentes (ocupan el puesto de quien cubren) y al músico nuevo. Si ya sobran (se quitaron puestos o se cambió el formato), se advierte. Sin puestos definidos (formato "Otro") no hay límite. **[Falta]** en el prototipo.
 - **[C]** El formato define una alineación fija. El evento copia la alineación base y el admin puede ajustar el número de puestos solo para ese evento; el precio no se recalcula solo y se captura a mano.
 
 **Flujo**
