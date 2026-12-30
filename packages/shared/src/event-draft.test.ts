@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { breakdown, contractedPriceCents, eventAmounts, eventDraftSchema, eventSpan, isDepositValid, isScheduleValid, lineupShortfall, missingToPublish, newEventDraftSchema, salaryCents, spansOverlap, uncoveredRegulars, vacantPositions, type EventDraft, extraPositions, isPositionFull } from "./event-draft";
+import { breakdown, contractedPriceCents, eventAmounts, eventDraftSchema, eventSpan, isDepositValid, isScheduleValid, removedPositions, missingToPublish, newEventDraftSchema, salaryCents, spansOverlap, type EventDraft, isPositionFull, freeInstrument, playsInPositions, lineupProgress, releasePositions } from "./event-draft";
 import { newMusicianSchema, type Musician } from "./musicians";
 import type { BandPricing } from "./settings";
 import { zonedIso } from "./time-zone";
@@ -23,7 +23,7 @@ describe("borrador", () => {
   });
 
   it("valida al músico nuevo", () => {
-    const musician = { name: "Ana", phone: "312 123 4567", instrument: "Voz", hourRateCents: 50_000 };
+    const musician = { name: "Ana", phone: "312 123 4567", instruments: ["Voz"], hourRateCents: 50_000 };
     expect(newMusicianSchema.parse(musician).phone).toBe("3121234567");
     expect(newMusicianSchema.safeParse({ ...musician, hourRateCents: 0 }).success).toBe(false);
   });
@@ -89,26 +89,14 @@ describe("publicar y músicos", () => {
     expect(missingToPublish(full, byHour, "2026-12-19")).toEqual([]);
   });
 
-  it("no cuenta dos veces al de planta que falta", () => {
-    const regular = (id: string, instrument: string): Musician => ({ id, name: id, phone: "", instrument, pay: luis.pay, isRegular: true, isRegistered: true });
-    const band = [regular("a", "Trompeta"), regular("b", "Trompeta"), regular("c", "Tuba")];
-    const assigned = [{ ...luis, id: "s", covers: "c", instrument: "Tuba" }, { ...luis, id: "a" }];
-    const uncovered = uncoveredRegulars(band, assigned);
-    expect(uncovered.map(({ id }) => id)).toEqual(["b"]);
-    expect(vacantPositions({ Trompeta: 3, Tuba: 1 }, assigned, uncovered)).toEqual([{ instrument: "Trompeta", count: 1 }]);
-  });
 });
 
-describe("lineupShortfall", () => {
+describe("removedPositions", () => {
   const lineup = { Voz: 1, Bajo: 1, Trompeta: 2 };
 
-  it("cuenta los músicos que faltan y los puestos quitados", () => {
-    expect(lineupShortfall(lineup, { Voz: 0, Bajo: 1, Trompeta: 2 }, 1)).toEqual({ required: 4, marked: 1, missing: 3, removed: [{ instrument: "Voz", count: 1 }] });
-  });
-
-  it("no pide nada con la alineación cubierta, con puestos de más o sin alineación", () => {
-    expect(lineupShortfall(lineup, { ...lineup, Voz: 2 }, 5)).toMatchObject({ missing: 0, removed: [] });
-    expect(lineupShortfall({}, {}, 0)).toMatchObject({ required: 0, missing: 0 });
+  it("cuenta solo los puestos quitados, no los de más", () => {
+    expect(removedPositions(lineup, { Voz: 0, Bajo: 3, Trompeta: 2 })).toEqual([{ instrument: "Voz", count: 1 }]);
+    expect(removedPositions({}, {})).toEqual([]);
   });
 });
 
@@ -122,12 +110,55 @@ describe("límite de puestos", () => {
   });
   it("sin puestos definidos no hay límite", () => {
     expect(isPositionFull({}, ["Voz"], "Voz")).toBe(false);
-    expect(extraPositions({}, ["Voz"])).toEqual([]);
   });
-  it("cuenta los que sobran", () => {
-    expect(extraPositions(positions, ["Charcheta", "Charcheta", "Charcheta", "Voz"])).toEqual([
-      { instrument: "Charcheta", count: 1 },
-      { instrument: "Voz", count: 1 },
+});
+
+describe("varios instrumentos", () => {
+  const positions = { Voz: 1, Guitarra: 1, Tuba: 0 };
+  it("toca el principal si cabe; si no, el siguiente con lugar", () => {
+    expect(freeInstrument(positions, [], ["Voz", "Guitarra"])).toBe("Voz");
+    expect(freeInstrument(positions, ["Voz"], ["Voz", "Guitarra"])).toBe("Guitarra");
+    expect(freeInstrument(positions, ["Voz", "Guitarra"], ["Voz", "Guitarra"])).toBeUndefined();
+    expect(freeInstrument(positions, [], ["Tuba"])).toBeUndefined();
+    expect(freeInstrument({}, ["Voz"], ["Voz", "Guitarra"])).toBe("Voz");
+  });
+  it("se ve quien sirve para algún puesto", () => {
+    expect(playsInPositions(positions, ["Bajo", "Guitarra"])).toBe(true);
+    expect(playsInPositions(positions, ["Tuba", "Bajo"])).toBe(false);
+    expect(playsInPositions({}, ["Bajo"])).toBe(true);
+  });
+});
+
+describe("instrumentos del músico nuevo", () => {
+  const base = { name: "Ana", phone: "312 123 4567", hourRateCents: 50_000 };
+  it("pide al menos uno y a lo más diez", () => {
+    expect(newMusicianSchema.safeParse({ ...base, instruments: [] }).error?.issues[0].message).toBe("Elige al menos un instrumento");
+    expect(newMusicianSchema.safeParse({ ...base, instruments: ["Voz", "Bajo"] }).success).toBe(true);
+    expect(newMusicianSchema.safeParse({ ...base, instruments: Array.from({ length: 11 }, (_, i) => `i${i}`) }).success).toBe(false);
+  });
+});
+
+
+describe("avance por puesto", () => {
+  it("cuenta lo que falta y lo que sobra", () => {
+    const progress = lineupProgress({ Voz: 2, Tuba: 1 }, ["Voz", "Tuba", "Tuba", "Bajo"]);
+    expect(progress.rows).toEqual([
+      { instrument: "Voz", taken: 1, total: 2 },
+      { instrument: "Tuba", taken: 2, total: 1 },
+      { instrument: "Bajo", taken: 1, total: 0 },
     ]);
+    expect(progress).toMatchObject({ total: 3, filled: 2, missing: 1, extra: 2 });
+  });
+  it("sin puestos definidos no cuenta nada", () => {
+    expect(lineupProgress({}, ["Voz"])).toEqual({ rows: [], total: 0, filled: 0, missing: 0, extra: 0 });
+  });
+});
+
+describe("releasePositions", () => {
+  it("retira el puesto que no es del formato y conserva los del formato", () => {
+    expect(releasePositions({ Voz: 1, Acordeón: 1 }, { Voz: 1 }, ["Acordeón", "Voz"])).toEqual({ Voz: 1 });
+  });
+  it("sin alineación en el formato no toca nada", () => {
+    expect(releasePositions({ Voz: 1 }, {}, ["Voz"])).toEqual({ Voz: 1 });
   });
 });

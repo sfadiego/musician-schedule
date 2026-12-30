@@ -10,7 +10,6 @@ import { FieldError } from "@/components/ui/forms/field";
 import { TextField } from "@/components/ui/forms/text-field";
 import { useForm } from "./event-form-context";
 import { LineupEditor } from "./lineup-editor";
-import { LineupWarnings } from "./lineup-warnings";
 import { MusicianRow } from "./musician-row";
 import { NewMusicianDialog } from "./new-musician-dialog";
 
@@ -18,10 +17,13 @@ export function MusiciansSection() {
   const { draft, team } = useForm();
   const [query, setQuery] = useState("");
   const text = normalizeText(query);
-  const found = team.musicians.filter((musician) => normalizeText(`${musician.name} ${musician.instrument}`).includes(text));
+  const hidden = team.musicians.length - team.visible.length;
+  const found = team.visible.filter((musician) => normalizeText(`${musician.name} ${musician.instruments.join(" ")}`).includes(text));
 
   return (
     <SettingsSection id="musicos" title="Músicos" note={`${draft.musicians.length} marcados`}>
+      {/* Arriba de la lista: el avance se ve mientras se marca */}
+      <LineupEditor />
       <div className="grid grid-cols-12 items-end gap-3">
         <div className="col-span-12 md:col-span-5">
           <TextField id="musician-search" label="Buscar músico" placeholder="Nombre o instrumento" autoComplete="off" value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -48,8 +50,10 @@ export function MusiciansSection() {
         ))}
       </ul>
       {found.length === 0 && <p className="text-sm text-muted-foreground">Ningún músico coincide.</p>}
-      <LineupWarnings />
-      <LineupEditor />
+      {hidden > 0 && <p className="text-sm text-muted-foreground">{hidden === 1 ? "1 músico oculto porque sus instrumentos no tienen puesto." : `${hidden} músicos ocultos porque sus instrumentos no tienen puesto.`}</p>}
+      <p role="status" className="text-sm text-muted-foreground empty:hidden">
+        {team.addedHidden && `Se agregó a ${team.addedHidden.name}. No se ve porque ninguno de sus instrumentos tiene puesto en este evento.`}
+      </p>
     </SettingsSection>
   );
 }

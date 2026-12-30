@@ -19,9 +19,9 @@ export async function getMusicians(bandId: string): Promise<Musician[]> {
 }
 
 /** Alta rápida desde un evento: cobra por hora, sin ser de planta ni estar registrado. Vive en el navegador hasta recargar. */
-export async function addMusician(bandId: string, { name, phone, instrument, hourRateCents }: NewMusician): Promise<Musician> {
+export async function addMusician(bandId: string, { name, phone, instruments, hourRateCents }: NewMusician): Promise<Musician> {
   await simulatedDelay();
-  const added = { id: `m-new-${Date.now()}`, name, phone, instrument, pay: { mode: payMode.enum.hour, rateCents: hourRateCents }, isRegular: false, isRegistered: false };
+  const added = { id: `m-new-${Date.now()}`, name, phone, instruments, pay: { mode: payMode.enum.hour, rateCents: hourRateCents }, isRegular: false, isRegistered: false };
   (bandMusicians[bandId] ??= []).push(added);
   return { ...added };
 }

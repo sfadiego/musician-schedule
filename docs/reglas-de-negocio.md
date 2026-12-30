@@ -160,7 +160,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **[C]** Si el administrador ya agregó al músico, no necesita buscar ni solicitar: entra con su enlace de invitación (ver 2.1b). El teléfono por sí solo no vincula cuentas.
 - **[C]** Administrador: nombre, teléfono, nombre de su agrupación y **estado** (de la república) donde trabaja, que es **opcional**. Marca "Toco un instrumento" para mostrar el selector; los instrumentos son opcionales.
 - **[C]** Los instrumentos se eligen de un catálogo con búsqueda (muestra coincidencias al escribir); si no existe, se agrega. El mismo catálogo se usa al agregar un músico.
-- **[C]** (2026-12-15) Una persona puede tocar **varios instrumentos**: se marcan en un selector múltiple y el **primero es el principal**. **[C]** (2026-12-22) En Perfil también se eligen varios. **[P]** En las demás pantallas (alta de músico, solicitudes, búsqueda de suplentes y alineación) todavía se usa uno solo; falta definirlo: la búsqueda de suplentes debería encontrar a quien lo toca aunque no sea su principal, y en cada puesto el músico ocupa un solo instrumento. El sueldo sigue siendo uno por agrupación.
+- **[C]** (2026-12-15) Una persona puede tocar **varios instrumentos**: se marcan en un selector múltiple y el **primero es el principal**. **[C]** (2026-12-22) En Perfil también se eligen varios. **[C]** (2026-12-29) En el alta de evento, incluido "Músico nuevo" y los suplentes, también se usan varios: al marcarlo toca su principal si hay puesto libre y si no otro suyo con lugar (se puede cambiar en ese evento); en cada puesto ocupa un solo instrumento. El sueldo sigue siendo uno por agrupación. **[P]** En la pantalla Músicos y en las solicitudes todavía se usa uno solo.
 - Se puede cambiar el rol antes de enviar.
 - **[C]** El nombre de la agrupación **no se bloquea** por coincidir con el de otra persona (2026-12-12): puede haber grupos con el mismo nombre. Si se eligió estado y ya existe una agrupación con ese nombre **en el mismo estado**, solo se muestra un aviso (ámbar) y se puede continuar; sin estado no hay aviso. Misma regla al cambiar el nombre o el estado en Perfil y al crear otra agrupación. El prototipo ya lo hace (datos de ejemplo: "Grupo versátil" en Colima).
 - **[C]** (2026-12-23) **Excepción:** al crear o renombrar **no se puede repetir el nombre de una agrupación que la persona ya administra**, sea cual sea el estado. Al comparar nombres no cuentan mayúsculas, acentos ni espacios de más.
@@ -197,6 +197,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 
 ### 2.6 Alta de evento (`#nuevo`)
 **Requisitos previos**
+- **[C]** (2026-12-30) Quien administra más de una agrupación puede cambiarla en el alta, arriba. El evento empieza de nuevo (clientes, precios y músicos son de cada agrupación); con cambios sin guardar pregunta antes. Un borrador ya guardado que se continúa no cambia de agrupación. **[Falta]** en el prototipo.
 - **[C]** Antes de dar de alta eventos hay que guardar la configuración (Perfil): formato de la agrupación y precio de cobro, además del sueldo de cada músico y quién es de planta. **[C]** (2026-12-28) La cuota por administrar es **opcional** y empieza en 0. Si falta algo, la pantalla muestra la lista de pasos pendientes con acceso a Perfil.
 
 **Estructura**
@@ -237,9 +238,11 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **[C]** Casilla "Asignar músicos de planta": marca a los fijos. **[C]** (2026-12-28) No incluye a quien ya está ocupado en ese horario.
 - **[C]** Si un músico de planta no está marcado, solo se le muestra el botón "Elegir suplente de {instrumento}", que abre una ventana de búsqueda. Si el suplente no existe, se agrega ahí mismo (nombre, teléfono, instrumento, sueldo por hora) y queda cubriendo el puesto.
 - **[C]** Icono de WhatsApp en la fila de quien no está registrado, para invitarlo con el detalle del evento (sin precio ni pagos). Es opcional.
-- **[C]** Advertencia con los músicos de planta sin marcar y los lugares vacantes de la alineación. No impide continuar.
-- **[C]** (2026-12-28) También se advierte si hay menos músicos marcados de los que lleva el formato, o si se quitaron puestos de su alineación solo para ese evento. **[Falta]** en el prototipo.
+- **[C]** (2026-12-29) Lo que falta se muestra en "Puestos de este evento", no en un aviso con nombres: cuánto va de cada puesto, cuántos faltan o sobran y la barra de avance. No impide continuar. **[Falta]** en el prototipo.
+- **[C]** (2026-12-29) El conteo de músicos del encabezado y el de cada puesto usan los **puestos del evento**, no los del formato. Si se quitaron puestos del formato solo para ese evento, se indica cuáles. **[Falta]** en el prototipo.
 - **[C]** (2026-12-29) No se pueden marcar más músicos de un instrumento que sus puestos en el evento; para agregar uno más se aumenta el puesto. Aplica también a "Asignar músicos de planta", a los suplentes (ocupan el puesto de quien cubren) y al músico nuevo. Si ya sobran (se quitaron puestos o se cambió el formato), se advierte. Sin puestos definidos (formato "Otro") no hay límite. **[Falta]** en el prototipo.
+- **[C]** (2026-12-29) Se ocultan los músicos que no tocan ningún instrumento con puestos en el evento, salvo los de planta y los ya marcados; el buscador no los muestra y se indica cuántos hay. (2026-12-30) Un músico de planta sin puesto se ve pero no se asigna solo; al marcarlo a mano se agrega su puesto, que se retira al desmarcarlo si no es del formato. Sin puestos definidos se ven todos. **[Falta]** en el prototipo.
+- **[C]** (2026-12-29) La ficha del músico muestra un badge por instrumento; el que toca en el evento va resaltado y tocar otro con lugar lo cambia.
 - **[C]** El formato define una alineación fija. El evento copia la alineación base y el admin puede ajustar el número de puestos solo para ese evento; el precio no se recalcula solo y se captura a mano.
 
 **Flujo**

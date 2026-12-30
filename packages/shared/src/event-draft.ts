@@ -139,19 +139,6 @@ export function missingToPublish(draft: EventDraft, pricing: BandPricing, today:
   return publishField.options.filter((field) => !ready[field]);
 }
 
-/** Los de planta que no tocan y a quienes nadie cubre */
-export function uncoveredRegulars(musicians: Musician[], assigned: Pick<EventMusician, "id" | "covers">[]): Musician[] {
-  return musicians.filter((musician) => musician.isRegular && !assigned.some(({ id, covers }) => id === musician.id || covers === musician.id));
-}
-
-/** Puestos sin nadie. Los de planta sin cubrir se avisan aparte y no se cuentan dos veces. */
-export function vacantPositions(positions: EventDraft["positions"], assigned: Pick<EventMusician, "instrument">[], uncovered: Pick<Musician, "instrument">[]) {
-  const count = (list: { instrument: string }[], instrument: string) => list.filter((item) => item.instrument === instrument).length;
-  return Object.entries(positions)
-    .map(([instrument, total]) => ({ instrument, count: total - count(assigned, instrument) - count(uncovered, instrument) }))
-    .filter((position) => position.count > 0);
-}
-
 const countOf = (taken: string[], instrument: string) => taken.filter((item) => item === instrument).length;
 
 /** `taken`: el instrumento de cada puesto ocupado. Sin puestos definidos (formato "Otro") no hay límite. */
@@ -159,24 +146,47 @@ export function isPositionFull(positions: EventDraft["positions"], taken: string
   return Object.keys(positions).length > 0 && countOf(taken, instrument) >= (positions[instrument] ?? 0);
 }
 
-/** Músicos de más: pasa al quitar puestos o cambiar de formato con músicos ya marcados */
-export function extraPositions(positions: EventDraft["positions"], taken: string[]) {
-  if (!Object.keys(positions).length) return [];
-  return [...new Set(taken)]
-    .map((instrument) => ({ instrument, count: countOf(taken, instrument) - (positions[instrument] ?? 0) }))
-    .filter((position) => position.count > 0);
+/** En cuál toca: el principal si cabe; si no, el primero suyo con lugar. `undefined`: no cabe en ninguno. */
+export function freeInstrument(positions: EventDraft["positions"], taken: string[], instruments: string[]): string | undefined {
+  return instruments.find((instrument) => !isPositionFull(positions, taken, instrument));
+}
+
+/** Si sirve para algún puesto de este evento. Sin puestos definidos, cualquiera sirve. */
+export function playsInPositions(positions: EventDraft["positions"], instruments: string[]): boolean {
+  return !Object.keys(positions).length || instruments.some((instrument) => (positions[instrument] ?? 0) > 0);
 }
 
 /**
- * Lo que le falta al evento frente a la alineación de su formato: músicos por marcar y puestos que se
- * quitaron solo para este evento. Un formato sin alineación ("Otro") no pide nada.
+ * Los puestos al desmarcar: se retira el que se agregó para alguien cuyo instrumento no está en el formato.
+ * Sin alineación en el formato ("Otro") no se toca nada.
  */
-export function lineupShortfall(lineup: Record<string, number>, positions: EventDraft["positions"], marked: number) {
-  const required = Object.values(lineup).reduce((sum, count) => sum + count, 0);
-  const removed = Object.entries(lineup)
+export function releasePositions(positions: EventDraft["positions"], lineup: Record<string, number>, freed: string[]): EventDraft["positions"] {
+  const next = { ...positions };
+  if (!Object.keys(lineup).length) return next;
+  for (const instrument of freed) {
+    if (instrument in lineup || !(instrument in next)) continue;
+    if (next[instrument] > 1) next[instrument] -= 1;
+    else delete next[instrument];
+  }
+  return next;
+}
+
+/** Cuánto va de cada puesto. Incluye los instrumentos que ya no tienen puesto pero sí músicos marcados. */
+export function lineupProgress(positions: EventDraft["positions"], taken: string[]) {
+  // Sin puestos definidos no hay nada que contar
+  const instruments = Object.keys(positions).length ? [...new Set([...Object.keys(positions), ...taken])] : [];
+  const rows = instruments.map((instrument) => ({ instrument, taken: countOf(taken, instrument), total: positions[instrument] ?? 0 }));
+  const sum = (count: (row: (typeof rows)[number]) => number) => rows.reduce((total, row) => total + count(row), 0);
+  const total = sum((row) => row.total);
+  const missing = sum((row) => Math.max(0, row.total - row.taken));
+  return { rows, total, filled: total - missing, missing, extra: sum((row) => Math.max(0, row.taken - row.total)) };
+}
+
+/** Los puestos de su formato que se quitaron solo para este evento */
+export function removedPositions(lineup: Record<string, number>, positions: EventDraft["positions"]) {
+  return Object.entries(lineup)
     .map(([instrument, count]) => ({ instrument, count: count - (positions[instrument] ?? 0) }))
     .filter((position) => position.count > 0);
-  return { required, marked, missing: Math.max(0, required - marked), removed };
 }
 
 export const setupStep = z.enum(["format", "pricing", "rates", "regulars"]);

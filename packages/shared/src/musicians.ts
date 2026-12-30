@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { personFields, requiredText } from "./auth";
+import { instrumentList, personFields } from "./auth";
 
 /** Cómo cobra cada músico (reglas 1.3): por hora tocada o un monto por evento */
 export const payMode = z.enum(["hour", "event"]);
@@ -13,7 +13,8 @@ export const musicianSchema = z.object({
   id: z.string(),
   name: z.string(),
   phone: z.string(),
-  instrument: z.string(),
+  /** El primero es el principal */
+  instruments: instrumentList.min(1),
   pay: musicianPaySchema,
   isRegular: z.boolean(),
   isRegistered: z.boolean(),
@@ -26,7 +27,7 @@ const invalidRate = "Escribe el sueldo en pesos, mayor que 0";
 export const newMusicianSchema = z.object({
   name: personFields.name,
   phone: personFields.phone,
-  instrument: requiredText("Elige el instrumento"),
+  instruments: instrumentList.min(1, "Elige al menos un instrumento"),
   hourRateCents: z.number(invalidRate).int(invalidRate).positive(invalidRate).multipleOf(100, invalidRate),
 });
 export type NewMusician = z.infer<typeof newMusicianSchema>;

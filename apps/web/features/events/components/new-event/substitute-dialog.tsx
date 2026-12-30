@@ -17,10 +17,11 @@ export function SubstituteDialog({ regular }: { regular: Musician }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const current = team.substituteOf(regular.id);
+  const slot = team.slotOf(regular);
   const text = normalizeText(query);
   const found = team.musicians
-    .filter((musician) => !musician.isRegular && !team.isAssigned(musician.id) && normalizeText(`${musician.name} ${musician.instrument}`).includes(text))
-    .sort((a, b) => Number(b.instrument === regular.instrument) - Number(a.instrument === regular.instrument));
+    .filter((musician) => !musician.isRegular && !team.isAssigned(musician.id) && normalizeText(`${musician.name} ${musician.instruments.join(" ")}`).includes(text))
+    .sort((a, b) => Number(b.instruments.includes(slot)) - Number(a.instruments.includes(slot)));
 
   function choose(substitute?: Musician) {
     team.setSubstitute(regular.id, substitute);
@@ -36,11 +37,11 @@ export function SubstituteDialog({ regular }: { regular: Musician }) {
       }}
       trigger={
         <Button type="button" variant="outline" size="sm" className="min-h-11 whitespace-normal">
-          {current ? `Suplente: ${current.name} · Cambiar` : `Elegir suplente de ${regular.instrument}`}
+          {current ? `Suplente: ${current.name} · Cambiar` : `Elegir suplente de ${slot}`}
         </Button>
       }
       title={`Suplente de ${regular.name}`}
-      description={regular.instrument}
+      description={slot}
       footer={
         <>
           {current && (
@@ -49,7 +50,7 @@ export function SubstituteDialog({ regular }: { regular: Musician }) {
             </Button>
           )}
           <NewMusicianDialog
-            instrument={regular.instrument}
+            instrument={slot}
             onAdded={(musician) => {
               team.added(musician, regular.id);
               setOpen(false);
@@ -72,7 +73,7 @@ export function SubstituteDialog({ regular }: { regular: Musician }) {
               <span className="font-semibold">{musician.name}</span>
               <span className="flex items-center gap-2 text-sm text-muted-foreground">
                 {team.busy.includes(musician.id) && <Badge variant="destructive">Ocupado</Badge>}
-                {musician.instrument}
+                {musician.instruments.join(", ")}
               </span>
             </WrapButton>
           </li>

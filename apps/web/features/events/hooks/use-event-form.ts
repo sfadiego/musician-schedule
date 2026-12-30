@@ -1,6 +1,7 @@
+import type { AdminBand } from "@/features/bands/api";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { errorsByField, eventAmounts, isSameName, isScheduleValid, lineupShortfall, MAX_ARRIVAL_HOURS, missingToPublish, newEventDraftSchema, pricingMode, saveStatus } from "@ensamble/shared";
+import { errorsByField, eventAmounts, isSameName, isScheduleValid, lineupProgress, MAX_ARRIVAL_HOURS, missingToPublish, newEventDraftSchema, pricingMode, removedPositions, saveStatus } from "@ensamble/shared";
 import type { BandFormat, BandSettings, Client, EventDraft, Musician, SaveStatus } from "@ensamble/shared";
 import { agendaHref } from "../agenda-url";
 import { setClientTrust } from "../clients-api";
@@ -9,6 +10,7 @@ import { addEventType } from "../event-types-api";
 import { useEventMusicians } from "./use-event-musicians";
 
 export type EventFormData = {
+  adminBands: AdminBand[];
   bandId: string;
   today: string;
   settings: BandSettings;
@@ -93,7 +95,8 @@ export function useEventForm(data: EventFormData, date: string) {
     addEventType(bandId, name).catch(() => {});
   }
 
-  const team = useEventMusicians({ bandId, initial: data.musicians, draft, update });
+  const lineup = (draft.format && data.lineups[draft.format]) || {};
+  const team = useEventMusicians({ bandId, initial: data.musicians, draft, update, lineup });
   const amounts = eventAmounts(draft, settings.pricing);
 
   /** `leave`: después de guardar se va a la Agenda, en el mes del evento */
@@ -141,7 +144,12 @@ export function useEventForm(data: EventFormData, date: string) {
     instruments: data.instruments,
     team,
     ...amounts,
-    shortfall: lineupShortfall((draft.format && data.lineups[draft.format]) || {}, draft.positions, draft.musicians.length),
+    // El mismo avance para el encabezado y los puestos
+    progress: lineupProgress(
+      draft.positions,
+      draft.musicians.map((musician) => musician.instrument),
+    ),
+    removed: removedPositions(lineup, draft.positions),
     errors: shownErrors,
     status,
     dirty: snapshot(draft) !== savedDraft,
