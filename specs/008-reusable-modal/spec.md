@@ -12,7 +12,7 @@ Que todas las ventanas de la app se armen con una sola pieza a la que se le pasa
 
 ## Criterios de aceptación
 - [x] CA-1 Cuando se crea una ventana, basta con indicar título, contenido y, si hacen falta, descripción y botones. No depende de ninguna pantalla ni de datos de la agrupación.
-- [x] CA-2 Toda ventana tiene título, botón "Cerrar" y, con botones de acción, estos van al final: en celular apilados con el principal arriba, en computadora en fila con el principal a la derecha.
+- [x] CA-2 Toda ventana tiene título, botón "Cerrar" y, con botones de acción, estos van al final, en fila y con el principal a la derecha; en celular se reparten el ancho. (Cambiado el 2026-12-30: antes en celular iban apilados.)
 - [x] CA-3 Cuando el contenido no cabe (390 × 667 px), la ventana no se sale de la pantalla: se desplaza solo el contenido y el título, "Cerrar" y los botones siguen visibles.
 - [x] CA-4 La ventana se cierra con "Cerrar", con Escape y al tocar fuera. Al cerrarse, el foco vuelve a lo que la abrió.
 - [x] CA-5 Mientras está abierta, el teclado no sale de ella y la pantalla de atrás no se desplaza.

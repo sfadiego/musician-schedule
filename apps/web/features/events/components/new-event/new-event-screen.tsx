@@ -6,15 +6,11 @@ import { MessageScreen } from "@/components/layout/message-screen";
 import { ButtonLink } from "@/components/ui/actions/button-link";
 import { LoadFailure } from "@/components/ui/display/load-failure";
 import { Skeleton } from "@/components/ui/display/skeleton";
-import { getAdminBands, getBandSettings, getLineup, restoreBand } from "@/features/bands/api";
+import { restoreBand } from "@/features/bands/api";
 import { switchBand } from "@/features/bands/server/switch-band";
-import { getMusicians, searchInstruments } from "@/features/musicians/api";
 import { useFreshData } from "@/hooks/use-fresh-data";
-import { dayKey } from "@/lib/calendar";
-import { getBands } from "../../api";
-import { getClients } from "../../clients-api";
 import { getDraft } from "../../draft-api";
-import { getEventTypes } from "../../event-types-api";
+import { loadEventFormData } from "../../form-data";
 import { BandLine } from "./band-line";
 import { BandSwitcher } from "./band-switcher";
 import { EventForm } from "./event-form";
@@ -33,10 +29,8 @@ export function NewEventScreen({ bandId, bandName, date, draftId }: Props) {
       return undefined;
     }
     restoreBand(bandId, bandName);
-    const [settings, musicians, clients, bands, instruments, eventTypes, adminBands] = await Promise.all([getBandSettings(bandId), getMusicians(bandId), getClients(bandId), getBands(), searchInstruments(""), getEventTypes(bandId), getAdminBands()]);
-    const lineups = Object.fromEntries(await Promise.all(settings.formats.map(async (format) => [format, await getLineup(format)])));
-    const today = dayKey(new Date(), bands.find((band) => band.id === bandId)?.timeZone ?? "America/Mexico_City");
-    return { bandId, adminBands, today, settings, clients, eventTypes, musicians, instruments, lineups, draft: stored?.draft, steps: missingSetup(settings, musicians) };
+    const form = await loadEventFormData(bandId, stored?.draft);
+    return { ...form, steps: missingSetup(form.settings, form.musicians) };
   }, [bandId, bandName, draftId]);
   const { data, failed, reload } = useFreshData(load);
 

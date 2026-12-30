@@ -25,16 +25,7 @@ export async function AgendaScreen({ searchParams }: { searchParams: SearchParam
       </MessageScreen>
     );
   }
-  return (
-    <>
-      {params.saved && (
-        <p role="status" className="mb-4 rounded-2xl bg-success-muted p-3 font-semibold text-success">
-          Borrador guardado.
-        </p>
-      )}
-      <AgendaView query={query} agenda={agenda} />
-    </>
-  );
+  return <AgendaView query={query} agenda={agenda} />;
 }
 
 export function AgendaSkeleton() {

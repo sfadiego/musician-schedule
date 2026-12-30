@@ -16,12 +16,15 @@ function depositProblem(priceCents: number | undefined, depositCents: number | u
 }
 
 export function ChargeSection() {
-  const { draft, update, settings, priceCents, depositCents } = useForm();
+  const { draft, update, settings, priceCents, depositCents, published } = useForm();
   const { pricing } = settings;
   const calculated = contractedPriceCents(pricing, draft.hours);
   const byHour = pricing.mode === pricingMode.enum.hour;
   const basis = byHour ? `${draft.hours ?? 0} h × ${formatMoney(pricing.hourPriceCents ?? 0)}` : `Paquete de ${pricing.eventHours} h`;
-  const priceNote = draft.priceCents === undefined ? basis : `Calculado: ${calculated === undefined ? "—" : formatMoney(calculated)} (${basis})`;
+  // Un evento puede abrirse con la agrupación a medio configurar: no hay con qué calcular
+  const configured = byHour ? pricing.hourPriceCents !== undefined : pricing.eventPriceCents !== undefined && pricing.eventHours !== undefined;
+  const calculatedNote = draft.priceCents === undefined ? basis : `Calculado: ${calculated === undefined ? "—" : formatMoney(calculated)} (${basis})`;
+  const priceNote = configured ? calculatedNote : "Sin precio configurado en Perfil";
   const depositError = depositProblem(priceCents, depositCents, draft.trusted);
 
   return (
@@ -39,7 +42,8 @@ export function ChargeSection() {
         <p className="col-span-6 text-sm text-muted-foreground">{priceNote}</p>
         <p className="col-span-6 text-sm text-muted-foreground">{draft.depositCents === undefined ? (draft.trusted ? "Opcional con confianza" : "20 % del precio") : "Escrito a mano"}</p>
       </div>
-      <CheckboxField label="Ya pagó el anticipo" checked={draft.depositPaid && !!depositCents} disabled={!depositCents} onChange={(depositPaid) => update({ depositPaid })} />
+      {/* En un publicado el anticipo se marca en el detalle */}
+      {!published && <CheckboxField label="Ya pagó el anticipo" checked={draft.depositPaid && !!depositCents} disabled={!depositCents} onChange={(depositPaid) => update({ depositPaid })} />}
     </SettingsSection>
   );
 }

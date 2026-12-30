@@ -1,24 +1,14 @@
 "use client";
 
 import { ArrowRightIcon, CheckIcon } from "lucide-react";
-import { publishField, saveStatus, type PublishField, type SaveStatus } from "@ensamble/shared";
+import { publishField, saveStatus, type SaveStatus } from "@ensamble/shared";
 import { Button } from "@/components/ui/actions/button";
 import { Badge } from "@/components/ui/display/badge";
 import { ProgressBar } from "@/components/ui/display/progress-bar";
 import { cn } from "@/lib/utils";
+import { publishLabels } from "../../publish-labels";
 import { useForm } from "./event-form-context";
 import { MusicianCount } from "./musician-count";
-
-const labels: Record<PublishField, string> = {
-  client: "Cliente",
-  date: "Fecha",
-  place: "Lugar",
-  schedule: "Horario",
-  hours: "Horas contratadas",
-  price: "Precio final",
-  deposit: "Anticipo válido",
-  musicians: "Al menos un músico",
-};
 
 const messages: Record<SaveStatus, string> = {
   [saveStatus.enum.idle]: "",
@@ -76,7 +66,7 @@ export function ProgressHeader() {
               {missing.map((field) => (
                 <li key={field}>
                   <Badge variant="outline" className="h-7 border-dashed border-input px-3 text-[13px] text-muted-foreground">
-                    {labels[field]}
+                    {publishLabels[field]}
                   </Badge>
                 </li>
               ))}

@@ -81,8 +81,12 @@ export const dashboardTotalsMock: Pick<DashboardSummary, "receivableCents" | "ca
 export const eventMusiciansMock: Record<string, string[]> = {
   [wedding.id]: ["m-ana", "m-diego", "m-luis", "m-marco", "m-pepe"],
   [posada.id]: ["m-ana", "m-luis"],
-  [quince.id]: ["m-marco"],
+  [quince.id]: ["m-diego", "m-marco"],
   "12": ["m-diego", "m-toño"],
   // Fecha todavía próxima: el 30 de diciembre Marco ya está ocupado
   [eventDec30.id]: ["m-marco"],
+  // Los demás próximos publicados también llevan músicos: sin ellos no se podrían guardar al editarlos
+  "13": ["m-diego", "m-toño"],
+  "26": ["m-diego", "m-toño"],
+  [janWedding.id]: ["m-ana", "m-diego", "m-luis", "m-marco", "m-pepe"],
 };

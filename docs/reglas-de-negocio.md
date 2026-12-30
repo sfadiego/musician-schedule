@@ -108,7 +108,7 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **[C]** (2026-12-14) El admin puede **cancelar** o **borrar** un evento desde su detalle, siempre con una ventana de confirmación.
   - **[P]** *Cancelar:* eventos publicados que no estén realizados. Queda en el historial como "cancelado" (gris, tachado en el calendario), ya no cuenta en próximos, por cobrar, avisos ni choques, y el músico lo ve sin botones de respuesta ni pago. Con anticipo recibido se elige no devolver o devolver (total o parcial).
   - **[P]** *Borrar:* solo eventos **sin dinero registrado** (ni anticipo pagado, ni liquidación, ni pagos a músicos) y no realizados. Desaparece y no se recupera. Con dinero registrado solo se puede cancelar.
-- **[P]** Si el anticipo de un cliente sin confianza vuelve a "pendiente", el evento confirmado regresa a **apartado**.
+- **[C]** (2026-12-30) Si el anticipo de un cliente sin confianza vuelve a "pendiente", el evento confirmado regresa a **apartado**.
 - **[C]** Cambio de fecha: el anticipo pasa a la nueva fecha. Si la agrupación está ocupada se busca otra fecha u horario; si no se puede, se cancela y se analiza devolución total o parcial.
 
 ### 1.5 Choques de horario
@@ -257,7 +257,11 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
 - **[C]** Borrador: muestra qué le falta y no se puede publicar si está incompleto. Al publicar aparece el aviso y el botón para enviar el detalle por WhatsApp al grupo.
 - **[C]** Botones: enviar por WhatsApp, **Cotización** (ver 2.12) y descargar contrato (este último **[Falta]**, sin función).
 - Salir de la pantalla descarta una edición sin guardar.
+- **[C]** (2026-12-30) Si choca, el detalle dice con qué evento, de qué agrupación, a qué hora y por cuáles músicos. Un evento por finalizar lo dice arriba.
+- **[C]** (2026-12-30) En un evento cancelado no se muestran el saldo por cobrar ni el reparto.
+- **[C]** (2026-12-30) Si la fecha de un borrador ya pasó, el aviso lo dice así en lugar de "Falta: Fecha".
 - **[C]** Si hay puestos vacantes se muestran como advertencia.
+- **[C]** (2026-12-30) Un evento publicado solo se guarda si conserva todo lo que se pide para publicar. **[Falta]** en el prototipo.
 
 ### 2.7b Finalizar evento (`#finalizar-N`, solo administrador)
 - **[C]** Al terminar el evento hay una página para **finalizarlo**, donde el admin confirma el pago a cada músico (2026-12-14).

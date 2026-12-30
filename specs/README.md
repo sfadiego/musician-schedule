@@ -26,3 +26,4 @@ Primero se aprueba **qué** se construye, después **cómo**, luego las tareas, 
 | [008-reusable-modal](008-reusable-modal/spec.md) | terminada el 2026-12-23 (las tres ventanas actuales la usan) |
 | [009-event-creation](009-event-creation/spec.md) | terminada (2026-12-29) |
 | [010-event-multi-instrument](010-event-multi-instrument/spec.md) | fases 1 a 5 hechas (2026-12-29); falta el cierre |
+| [011-event-detail](011-event-detail/spec.md) | terminada el 2026-12-30 (frontend simulado) |

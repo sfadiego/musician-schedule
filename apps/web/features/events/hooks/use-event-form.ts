@@ -1,9 +1,8 @@
 import type { AdminBand } from "@/features/bands/api";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { errorsByField, eventAmounts, isSameName, isScheduleValid, lineupProgress, MAX_ARRIVAL_HOURS, missingToPublish, newEventDraftSchema, pricingMode, removedPositions, saveStatus } from "@ensamble/shared";
+import { errorsByField, eventAmounts, isSameName, isScheduleValid, lineupProgress, MAX_ARRIVAL_HOURS, editingToday, missingToPublish, newEventDraftSchema, pricingMode, removedPositions, saveStatus } from "@ensamble/shared";
 import type { BandFormat, BandSettings, Client, EventDraft, Musician, SaveStatus } from "@ensamble/shared";
-import { agendaHref } from "../agenda-url";
 import { setClientTrust } from "../clients-api";
 import { saveDraft } from "../draft-api";
 import { addEventType } from "../event-types-api";
@@ -61,8 +60,11 @@ function emptyDraft(date: string, { settings, lineups }: EventFormData): EventDr
   };
 }
 
+/** Al editar un evento guardado: cómo se guarda y si ya está publicado */
+export type EventEditing = { published: boolean; persist: (draft: EventDraft) => Promise<void> };
+
 /** Lo que se captura, lo que falta para publicar y el guardado. */
-export function useEventForm(data: EventFormData, date: string) {
+export function useEventForm(data: EventFormData, date: string, editing?: EventEditing) {
   const { bandId, today, settings, clients: initialClients } = data;
   const router = useRouter();
   const [draft, setDraft] = useState(() => initialDraft(date, data));
@@ -98,27 +100,41 @@ export function useEventForm(data: EventFormData, date: string) {
   const lineup = (draft.format && data.lineups[draft.format]) || {};
   const team = useEventMusicians({ bandId, initial: data.musicians, draft, update, lineup });
   const amounts = eventAmounts(draft, settings.pricing);
+  // La fecha que ya tenía un evento guardado no es error aunque haya pasado
+  const reference = editing ? editingToday(data.draft?.date ?? "", draft.date, today) : today;
 
-  /** `leave`: después de guardar se va a la Agenda, en el mes del evento */
+  /** `leave`: después de guardar se abre el detalle del evento */
   async function save(leave: boolean) {
     // Sin anticipo que cobrar no puede quedar como pagado
-    const result = newEventDraftSchema(today).safeParse({ ...draft, depositPaid: draft.depositPaid && !!amounts.depositCents });
+    const result = newEventDraftSchema(reference).safeParse({ ...draft, depositPaid: draft.depositPaid && !!amounts.depositCents });
     if (!result.success) {
       setErrors(errorsByField(result.error.issues));
       setStatus(saveStatus.enum.invalid);
       // Lleva al primer campo con error, cuando ya esté marcado
-      requestAnimationFrame(() => [...document.querySelectorAll<HTMLElement>('[aria-invalid="true"]')].find((field) => field.offsetParent)?.focus());
+      requestAnimationFrame(() => {
+        const fields = [...document.querySelectorAll<HTMLElement>('[aria-invalid="true"]')];
+        // El campo puede estar en una sección plegada: primero se despliega
+        const section = (item: HTMLElement) => item.closest<HTMLElement>('[data-slot="accordion-item"]');
+        const field = fields.find((item) => (section(item) ?? item).offsetParent);
+        if (!field) return;
+        section(field)?.querySelector<HTMLElement>('[data-slot="accordion-trigger"][aria-expanded="false"]')?.click();
+        requestAnimationFrame(() => field.focus());
+      });
       return;
     }
     setStatus(saveStatus.enum.saving);
     try {
-      const { id, month } = await saveDraft(bandId, result.data, settings.pricing);
+      if (editing) {
+        await setClientTrust(bandId, result.data.client, result.data.trusted);
+        return await editing.persist(result.data);
+      }
+      const { id } = await saveDraft(bandId, result.data, settings.pricing);
       // El id primero: si lo de abajo falla, reintentar no crea otro borrador
       setDraft((current) => ({ ...current, id }));
       setSavedDraft(snapshot(draft));
       await setClientTrust(bandId, result.data.client, result.data.trusted);
       setStatus(saveStatus.enum.saved);
-      if (leave) router.push(`${agendaHref({ month })}&saved=1`);
+      if (leave) router.push(`/events/${encodeURIComponent(id)}`);
     } catch {
       setStatus(saveStatus.enum.failed);
     }
@@ -153,7 +169,8 @@ export function useEventForm(data: EventFormData, date: string) {
     errors: shownErrors,
     status,
     dirty: snapshot(draft) !== savedDraft,
-    missing: missingToPublish(draft, settings.pricing, today),
+    missing: missingToPublish(draft, settings.pricing, reference),
+    published: !!editing?.published,
     save,
   };
 }

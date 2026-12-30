@@ -104,7 +104,9 @@ export function useEventMusicians({ bandId, initial, draft, update, lineup }: Pa
     const next = [...rest];
     for (const musician of freeRegulars) {
       const instrument = freeInstrument(draft.positions, instrumentsOf(next), musician.instruments);
-      if (instrument) next.push(snapshot(musician, instrument));
+      // Quien ya estaba conserva el sueldo con el que se asignó
+      const previous = draft.musicians.find((item) => item.id === musician.id && !item.covers);
+      if (instrument) next.push(snapshot({ ...musician, pay: previous?.pay ?? musician.pay }, instrument));
     }
     update({ musicians: next });
   }

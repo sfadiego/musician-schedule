@@ -82,6 +82,9 @@ export function fillMessageTemplate(template: string, values: Record<MessageVari
   });
 }
 
+/** Abre WhatsApp con el mensaje escrito; a quién mandarlo se elige ahí */
+export const whatsappShareUrl = (message: string) => `https://wa.me/?text=${encodeURIComponent(message)}`;
+
 /** Pone `inserted` en lugar de lo seleccionado entre `start` y `end`; `cursor` es dónde queda después. */
 export function insertText(text: string, start: number, end: number, inserted: string): { text: string; cursor: number } {
   return { text: text.slice(0, start) + inserted + text.slice(end), cursor: start + inserted.length };

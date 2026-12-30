@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { MessageCircleIcon } from "lucide-react";
-import { fillMessageTemplate, type MessageTemplates } from "@ensamble/shared";
+import { fillMessageTemplate, type MessageTemplates, whatsappShareUrl } from "@ensamble/shared";
 import { Button } from "@/components/ui/actions/button";
 import { ChipButton } from "@/components/ui/actions/chip-button";
 import { ExternalButtonLink } from "@/components/ui/actions/button-link";
@@ -95,7 +95,7 @@ export function MessagesSection({ initial, onSave }: { initial: MessageTemplates
             Probar en WhatsApp
           </Button>
         ) : (
-          <ExternalButtonLink href={`https://wa.me/?text=${encodeURIComponent(message)}`}>
+          <ExternalButtonLink href={whatsappShareUrl(message)}>
             <MessageCircleIcon />
             Probar en WhatsApp
           </ExternalButtonLink>

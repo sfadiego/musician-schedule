@@ -1,6 +1,7 @@
 "use client";
 
 import { breakdown } from "@ensamble/shared";
+import { DetailRows } from "@/components/ui/display/detail-rows";
 import { SettingsSection } from "@/components/ui/display/settings-section";
 import { EditableField } from "@/components/ui/forms/editable-field";
 import { centsToText, formatMoney, readPesos } from "@/lib/format";
@@ -20,22 +21,15 @@ export function BreakdownSection() {
     otherCents: draft.otherCents,
   });
   const rows = [
-    { label: "Precio final", cents: priceCents ?? 0 },
-    { label: `Sueldos (${draft.musicians.length})`, cents: -salariesCents || 0 },
-    { label: "Cuota por administrar", cents: -managementFeeCents || 0 },
+    { label: "Precio final", value: formatMoney(priceCents ?? 0) },
+    { label: `Sueldos (${draft.musicians.length})`, value: formatMoney(-salariesCents || 0) },
+    { label: "Cuota por administrar", value: formatMoney(-managementFeeCents || 0) },
   ];
   const negative = remainingCents < 0;
 
   return (
     <SettingsSection id="desglose" title="Desglose" note="Solo interno">
-      <dl className="flex flex-col gap-1 text-sm">
-        {rows.map((row) => (
-          <div key={row.label} className="flex justify-between gap-3">
-            <dt className="text-muted-foreground">{row.label}</dt>
-            <dd className="tabular-nums">{formatMoney(row.cents)}</dd>
-          </div>
-        ))}
-      </dl>
+      <DetailRows rows={rows} />
       <div className="grid grid-cols-12 gap-3">
         <div className="col-span-6">
           <EditableField id="event-logistics" label="Logística" inputMode="numeric" value={centsToText(draft.logisticsCents)} onWrite={(text) => update({ logisticsCents: readPesos(text) ?? 0 })} />

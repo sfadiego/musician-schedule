@@ -34,6 +34,9 @@ export function DraftDialog({ draft, className, children }: Props) {
               <Button type="button" variant="destructive" onClick={ask}>
                 Eliminar
               </Button>
+              <ButtonLink href={`/events/${encodeURIComponent(draft.id)}`} variant="outline">
+                Ver detalle
+              </ButtonLink>
               <ButtonLink href={`/events/new?draft=${encodeURIComponent(draft.id)}`}>Continuar</ButtonLink>
             </>
           )}

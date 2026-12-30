@@ -1,7 +1,7 @@
 "use client";
 
 import { MessageCircleIcon } from "lucide-react";
-import { fillMessageTemplate, type Musician } from "@ensamble/shared";
+import { eventMessageValues, fillMessageTemplate, whatsappShareUrl, type Musician } from "@ensamble/shared";
 import { Button } from "@/components/ui/actions/button";
 import { ExternalButtonLink } from "@/components/ui/actions/button-link";
 import { formatShortDate } from "@/lib/format";
@@ -21,19 +21,9 @@ export function InviteButton({ musician }: { musician: Musician }) {
       </Button>
     );
   }
-  const message = fillMessageTemplate(settings.messages.musician, {
-    tipo: draft.type || "Evento",
-    fecha: formatShortDate(date),
-    lugar: place,
-    llegada: arrival,
-    inicio: start,
-    horas: String(hours),
-    ropa: draft.clothes || "por definir",
-    musicos: draft.musicians.map((item) => item.name).join(", "),
-    nombre: musician.name,
-  });
+  const message = fillMessageTemplate(settings.messages.musician, eventMessageValues({ ...draft, hours }, formatShortDate(date), musician.name));
   return (
-    <ExternalButtonLink href={`https://wa.me/?text=${encodeURIComponent(message)}`} variant="outline" size="icon" aria-label={label} title={label}>
+    <ExternalButtonLink href={whatsappShareUrl(message)} variant="outline" size="icon" aria-label={label} title={label}>
       <MessageCircleIcon />
     </ExternalButtonLink>
   );
