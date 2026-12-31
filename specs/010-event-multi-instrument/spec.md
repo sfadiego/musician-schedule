@@ -64,3 +64,6 @@ Cambia lo que dejó la spec 009: CA-17 a CA-19, CA-21 y CA-31.
 ## Dudas abiertas
 Ninguna duda puede quedar abierta al aprobar.
 Ninguna. Resuelto el 2026-12-29: para CA-14 basta el aviso.
+
+## Cambios posteriores
+- (2026-12-31) Junto al aviso de músicos ocultos, "Ver quiénes son" abre una ventana informativa con su nombre e instrumentos.

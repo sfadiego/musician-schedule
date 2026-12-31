@@ -106,8 +106,8 @@ Cuando cambie una regla, se actualiza aquí y se anota la fecha si fue una decis
   2. **Devolver:** devolución total o parcial del anticipo.
   En ambos casos el evento pasa a "cancelado", los músicos reciben aviso y no cobran. El admin tampoco cobra su cuota por administrar, que solo se paga en eventos realizados. Se puede anotar una observación (p. ej. sobre los músicos).
 - **[C]** (2026-12-14) El admin puede **cancelar** o **borrar** un evento desde su detalle, siempre con una ventana de confirmación.
-  - **[P]** *Cancelar:* eventos publicados que no estén realizados. Queda en el historial como "cancelado" (gris, tachado en el calendario), ya no cuenta en próximos, por cobrar, avisos ni choques, y el músico lo ve sin botones de respuesta ni pago. Con anticipo recibido se elige no devolver o devolver (total o parcial).
-  - **[P]** *Borrar:* solo eventos **sin dinero registrado** (ni anticipo pagado, ni liquidación, ni pagos a músicos) y no realizados. Desaparece y no se recupera. Con dinero registrado solo se puede cancelar.
+  - **[C]** (2026-12-30) *Cancelar:* eventos publicados que no estén realizados, incluido uno por finalizar. Queda en el historial como "cancelado" (gris, tachado en el calendario), ya no cuenta en próximos, por cobrar, avisos ni choques, y el músico lo ve sin botones de respuesta ni pago. Con anticipo recibido se elige no devolver o devolver (total o parcial); se guarda el monto devuelto y una observación opcional, y el detalle muestra cuánto se devolvió y cuánto quedó para la agrupación.
+  - **[C]** (2026-12-30) *Borrar:* solo eventos **sin dinero registrado** (ni anticipo pagado, ni liquidación, ni pagos a músicos) y no realizados. Desaparece y no se recupera. Con dinero registrado solo se puede cancelar.
 - **[C]** (2026-12-30) Si el anticipo de un cliente sin confianza vuelve a "pendiente", el evento confirmado regresa a **apartado**.
 - **[C]** Cambio de fecha: el anticipo pasa a la nueva fecha. Si la agrupación está ocupada se busca otra fecha u horario; si no se puede, se cancela y se analiza devolución total o parcial.
 

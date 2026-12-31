@@ -1,21 +1,24 @@
 import { useRef, useState } from "react";
-import { agendaStatus, eventSection, eventStatus, type EventSection, canConfirm, canEditEvent, currentStatusOf, eventAmounts, eventMessageValues, fillMessageTemplate, lineupProgress, missingToPublish, whatsappShareUrl } from "@ensamble/shared";
+import { useRouter } from "next/navigation";
+import { agendaStatus, eventSection, eventStatus, type EventSection, canCancel, canConfirm, canDelete, canEditEvent, cancelMessage, keptCents, paidDepositCents, currentStatusOf, eventAmounts, eventMessageValues, fillMessageTemplate, lineupProgress, missingToPublish, whatsappShareUrl, type CancellationInput } from "@ensamble/shared";
 import type { BandSettings, EventRecord, Musician } from "@ensamble/shared";
 import { PageHeader } from "@/components/layout/page-header";
 import { FieldError } from "@/components/ui/forms/field";
 import { dayKey } from "@/lib/calendar";
 import { formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { confirmEvent, publish, setDeposit } from "../../event-api";
+import { cancel, confirmEvent, publish, remove, setDeposit } from "../../event-api";
 import { useEventActions } from "../../hooks/use-event-actions";
 import { EventTags } from "../event-tags";
 import { BandLine } from "../new-event/band-line";
+import { CancelledCard } from "./cancelled-card";
 import { ChargeSummary } from "./charge-summary";
 import { ClashNotice } from "./clash-notice";
 import { DataSummary } from "./data-summary";
 import { MusiciansSummary } from "./musicians-summary";
 import { PublishCard } from "./publish-card";
 import { PublishedCard } from "./published-card";
+import { RemovalActions } from "./removal-actions";
 import { EditButton } from "./edit-button";
 import { SectionEditor } from "./section-editor";
 import { SplitSummary } from "./split-summary";
@@ -45,6 +48,8 @@ export function EventView({ event, settings, catalog, lineup, now, justPublished
   const today = dayKey(now, summary.band.timeZone);
   const [editing, setEditing] = useState<EventSection>();
   const [saved, setSaved] = useState(false);
+  const [justCancelled, setJustCancelled] = useState(false);
+  const router = useRouter();
   // La ventana de edición se quita al cerrarse: el foco se regresa a mano al botón que la abrió
   const opener = useRef<HTMLElement>(null);
   const closeEditor = () => {
@@ -70,6 +75,18 @@ export function EventView({ event, settings, catalog, lineup, now, justPublished
   )
     .rows.filter((row) => row.total > row.taken)
     .map((row) => `${row.instrument} (${row.total - row.taken})`);
+
+  const eventName = `${summary.type} · ${data.client || "Sin cliente"}, ${data.date ? formatShortDate(data.date) : "sin fecha"}`;
+  const cancelThis = async (input: CancellationInput) => {
+    const next = await cancel(summary.id, input);
+    setSaved(false);
+    setJustCancelled(true);
+    onChange(next);
+  };
+  const deleteThis = async () => {
+    await remove(summary.id);
+    router.push("/calendar");
+  };
 
   return (
     <>
@@ -104,6 +121,8 @@ export function EventView({ event, settings, catalog, lineup, now, justPublished
             onConfirm={canConfirm(summary, data.trusted) ? () => void run(() => confirmEvent(summary.id)) : undefined}
           />
         )}
+        {/* De una fecha que ya pasó no hay nada que avisar */}
+        {cancelled && data.date >= today && <CancelledCard whatsappUrl={whatsappShareUrl(cancelMessage(data, formatShortDate(data.date)))} justCancelled={justCancelled} />}
         {failure && <FieldError className="mb-4">{failure}</FieldError>}
         {/* Las columnas dependen del ancho libre, no de la pantalla: la barra lateral ocupa espacio */}
         <div className="@container">
@@ -116,6 +135,7 @@ export function EventView({ event, settings, catalog, lineup, now, justPublished
               depositCents={depositCents}
               deposit={summary.depositStatus}
               cancelled={cancelled}
+              cancellation={event.cancellation && { ...event.cancellation, keptCents: keptCents(data, event.cancellation) }}
               action={editAction(eventSection.enum.charge, "cobro")}
               trusted={data.trusted}
               pending={pending}
@@ -125,6 +145,12 @@ export function EventView({ event, settings, catalog, lineup, now, justPublished
             {!cancelled && <SplitSummary data={data} priceCents={priceCents ?? 0} managementFeeCents={managementFeeCents} />}
           </div>
         </div>
+        <RemovalActions
+          eventName={eventName}
+          paidCents={paidDepositCents(data)}
+          onCancel={canCancel(summary) ? cancelThis : undefined}
+          onDelete={canDelete(summary, data) ? deleteThis : undefined}
+        />
       </div>
       {editing && (
         <SectionEditor

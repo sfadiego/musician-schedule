@@ -20,5 +20,7 @@ type Props = {
 export function PagedEventList({ first, empty, activeBandId, loadMore, resetKey }: Props) {
   if (first.events.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>;
   const items = first.events.map((event) => ({ id: event.id, node: <EventItem event={event} activeBandId={activeBandId} /> }));
-  return <LoadMoreList key={resetKey} first={{ items, remaining: first.remaining }} loadMore={loadMore} itemName={{ singular: "evento", plural: "eventos" }} />;
+  // Si se borra un evento cambia lo que hay, y la lista vuelve al primer bloque
+  const key = `${resetKey}|${items.map((item) => item.id).join()}|${first.remaining}`;
+  return <LoadMoreList key={key} first={{ items, remaining: first.remaining }} loadMore={loadMore} itemName={{ singular: "evento", plural: "eventos" }} />;
 }

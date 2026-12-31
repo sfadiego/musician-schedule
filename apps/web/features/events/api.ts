@@ -50,8 +50,3 @@ export async function getAgenda(filters: AgendaFilters, now: Date, activeBandId?
 export async function getEventsPage(filters: AgendaFilters, offset: number, limit: number, now: Date, activeBandId?: string): Promise<EventPage> {
   return pageOf(monthEvents(filters, now, activeBandId).events, offset, limit);
 }
-
-/** Simulado: no elimina nada. Con el servidor desactivará el borrador, sin borrar información. */
-export async function deleteDraft(id: string): Promise<void> {
-  void id;
-}

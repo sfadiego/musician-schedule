@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { applyDeposit, bandPricingSchema, canConfirm, canEditEvent, depositStatus, editingToday, editPublished, eventDraftSchema, eventStatus, managementFeeSchema, newEventDraftSchema, publishEvent } from "@ensamble/shared";
-import type { BandPricing, DepositStatus, EventDraft, EventRecord } from "@ensamble/shared";
+import { applyDeposit, bandPricingSchema, canConfirm, canDelete, cancelEvent, canEditEvent, depositStatus, editingToday, editPublished, eventDraftSchema, eventStatus, managementFeeSchema, newEventDraftSchema, publishEvent } from "@ensamble/shared";
+import type { BandPricing, CancellationInput, DepositStatus, EventDraft, EventRecord } from "@ensamble/shared";
 import { dayKey } from "@/lib/calendar";
 import { adminBand } from "./admin-band";
-import { findEvent, storeDraft, summaryOf, updateEvent } from "./event-store";
+import { findEvent, removeEvent, storeDraft, summaryOf, updateEvent } from "./event-store";
 
 const idSchema = eventDraftSchema.shape.id.unwrap();
 
@@ -83,4 +83,18 @@ export async function updateSection(id: string, input: EventDraft, pricing: Band
   if (!edited) throw new Error("Faltan datos de un evento publicado");
   const next = newEventDraftSchema(editingToday(event.data.date, data.date, today)).parse(edited.data);
   return store({ ...event, data: next, summary: { ...summaryOf(summary.id, next, summary.band, config), isDraft: false, status: edited.status, depositStatus: edited.depositStatus } });
+}
+
+export async function cancel(id: string, input: CancellationInput): Promise<EventRecord> {
+  const cancelled = cancelEvent(await requireEvent(id), input);
+  if (!cancelled) throw new Error("Este evento no se puede cancelar");
+  return store(cancelled);
+}
+
+export async function remove(id: string): Promise<void> {
+  const { summary, data } = await requireEvent(id);
+  if (!canDelete(summary, data)) throw new Error("Este evento tiene dinero registrado o ya se realizó: no se borra");
+  removeEvent(summary.id);
+  revalidatePath("/calendar");
+  revalidatePath("/dashboard");
 }

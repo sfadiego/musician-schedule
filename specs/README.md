@@ -27,3 +27,4 @@ Primero se aprueba **qué** se construye, después **cómo**, luego las tareas, 
 | [009-event-creation](009-event-creation/spec.md) | terminada (2026-12-29) |
 | [010-event-multi-instrument](010-event-multi-instrument/spec.md) | fases 1 a 5 hechas (2026-12-29); falta el cierre |
 | [011-event-detail](011-event-detail/spec.md) | terminada el 2026-12-30 (frontend simulado) |
+| [012-event-cancel-delete](012-event-cancel-delete/spec.md) | terminada el 2026-12-31 (frontend simulado) |

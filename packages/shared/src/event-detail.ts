@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { eventAmounts, eventDraftSchema, missingToPublish, suggestedDepositCents, type EventDraft } from "./event-draft";
+import { cancellationSchema } from "./event-removal";
 import { agendaStatus, currentStatusOf, eventSummary, type EventSummary } from "./events";
 import type { BandPricing, MessageVariable } from "./settings";
 import { depositStatus, eventStatus, type DepositStatus } from "./statuses";
@@ -21,6 +22,8 @@ export const eventRecordSchema = z.object({
   data: eventDraftSchema,
   /** La cuota con la que se publicó */
   managementFeeCents: z.number().int().optional(),
+  /** Solo en un cancelado */
+  cancellation: cancellationSchema.optional(),
   /** Se calcula al consultar; no se guarda */
   clashes: z.array(eventClashSchema).optional(),
 });

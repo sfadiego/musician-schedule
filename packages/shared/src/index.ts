@@ -11,3 +11,4 @@ export * from "./time-zone";
 export * from "./musicians";
 export * from "./event-draft";
 export * from "./event-detail";
+export * from "./event-removal";

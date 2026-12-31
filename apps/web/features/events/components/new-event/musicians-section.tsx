@@ -9,6 +9,7 @@ import { CheckboxField } from "@/components/ui/forms/checkbox-field";
 import { FieldError } from "@/components/ui/forms/field";
 import { TextField } from "@/components/ui/forms/text-field";
 import { useForm } from "./event-form-context";
+import { HiddenMusicians } from "./hidden-musicians";
 import { LineupEditor } from "./lineup-editor";
 import { MusicianRow } from "./musician-row";
 import { NewMusicianDialog } from "./new-musician-dialog";
@@ -17,7 +18,6 @@ export function MusiciansSection() {
   const { draft, team } = useForm();
   const [query, setQuery] = useState("");
   const text = normalizeText(query);
-  const hidden = team.musicians.length - team.visible.length;
   const found = team.visible.filter((musician) => normalizeText(`${musician.name} ${musician.instruments.join(" ")}`).includes(text));
 
   return (
@@ -50,7 +50,7 @@ export function MusiciansSection() {
         ))}
       </ul>
       {found.length === 0 && <p className="text-sm text-muted-foreground">Ningún músico coincide.</p>}
-      {hidden > 0 && <p className="text-sm text-muted-foreground">{hidden === 1 ? "1 músico oculto porque sus instrumentos no tienen puesto." : `${hidden} músicos ocultos porque sus instrumentos no tienen puesto.`}</p>}
+      <HiddenMusicians musicians={team.hidden} />
       <p role="status" className="text-sm text-muted-foreground empty:hidden">
         {team.addedHidden && `Se agregó a ${team.addedHidden.name}. No se ve porque ninguno de sus instrumentos tiene puesto en este evento.`}
       </p>

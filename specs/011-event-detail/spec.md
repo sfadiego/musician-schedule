@@ -74,3 +74,4 @@ Ninguna. Resuelto el 2026-12-30:
 - Al guardar un evento publicado se dice "Cambios guardados" y se ofrece reenviar el detalle por WhatsApp; aún no hay avisos a los músicos.
 - Logística y otros gastos se editan en "Cobro al cliente", marcados como internos.
 - Después del cierre, a petición de quien desarrolla: el anticipo se cambia en una etiqueta con menú; los nombres de dato van en negritas; las tarjetas miden lo mismo por fila; la edición de Datos y Cobro pasa a ventana y Músicos a pantalla completa.
+- 2026-12-31, a petición de quien desarrolla: la tarjeta de Músicos muestra los primeros 5 y "Ver más" abre una ventana con la lista completa (solo consulta); se sigue editando desde la tarjeta.

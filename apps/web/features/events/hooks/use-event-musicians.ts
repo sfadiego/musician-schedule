@@ -121,7 +121,8 @@ export function useEventMusicians({ bandId, initial, draft, update, lineup }: Pa
 
   // Se ven los de planta, los marcados y quienes sirven para algún puesto
   const visible = musicians.filter((musician) => musician.isRegular || isAssigned(musician.id) || hasPosition(musician));
-  const addedHidden = musicians.find((musician) => musician.id === lastAddedId && !visible.includes(musician));
+  const hidden = musicians.filter((musician) => !visible.includes(musician));
+  const addedHidden = hidden.find((musician) => musician.id === lastAddedId);
 
-  return { musicians, visible, addedHidden, busy, busyFailed, hasPosition, isFull, isAssigned, substituteOf, covering, slotOf, playingOptions, setInstrument, toggle, setSubstitute, regularsAssigned, assignRegulars, added };
+  return { musicians, visible, hidden, addedHidden, busy, busyFailed, hasPosition, isFull, isAssigned, substituteOf, covering, slotOf, playingOptions, setInstrument, toggle, setSubstitute, regularsAssigned, assignRegulars, added };
 }

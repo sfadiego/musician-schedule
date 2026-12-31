@@ -1,7 +1,7 @@
 // Simulado: los eventos capturados viven en la memoria del servidor hasta reiniciarlo.
 // Sus tarjetas se agregan a las mismas listas de prueba que leen la Agenda e Inicio.
 import { depositStatus, eventAmounts, eventSpan, eventStatus, spansOverlap, zonedInstant, zonedIso } from "@ensamble/shared";
-import type { BandPricing, BandRef, EventClash, EventDraft, EventRecord, EventSummary, Span } from "@ensamble/shared";
+import type { BandPricing, BandRef, Cancellation, EventClash, EventDraft, EventRecord, EventSummary, Span } from "@ensamble/shared";
 import { dayKey } from "@/lib/calendar";
 import { eventMusiciansMock, eventsMock, nextEventsMock } from "../mock";
 import { mockEventData } from "./event-data-mock";
@@ -11,6 +11,7 @@ export type StoredDraft = { bandId: string; draft: EventDraft };
 const saved = new Map<string, EventDraft>();
 /** La cuota con la que se publicó cada evento */
 const fees = new Map<string, number>();
+const cancellations = new Map<string, Cancellation>();
 
 type Schedule = Pick<EventDraft, "date" | "arrival" | "start" | "hours">;
 
@@ -103,16 +104,55 @@ export async function findEvent(id: string): Promise<EventRecord | undefined> {
   const summary = eventsMock.find((item) => item.id === id);
   if (!summary) return undefined;
   const data = saved.get(id) ?? (await mockEventData(summary));
-  return structuredClone({ summary, data, managementFeeCents: fees.get(id), clashes: clashesOf(summary, data) });
+  return structuredClone({ summary, data, managementFeeCents: fees.get(id), cancellation: cancellations.get(id), clashes: clashesOf(summary, data) });
 }
 
 /** Guarda los cambios de un evento que ya está en las listas */
-export function updateEvent({ summary, data, managementFeeCents }: EventRecord) {
+export function updateEvent({ summary, data, managementFeeCents, cancellation }: EventRecord) {
+  // Al cancelarlo deja de ocupar a sus músicos: los que chocaban con él se revisan después
+  const freed = cancellation ? overlappingWith(summary.id) : [];
+  if (cancellation) cancellations.set(summary.id, cancellation);
   saved.set(summary.id, data);
   if (managementFeeCents !== undefined) fees.set(summary.id, managementFeeCents);
   eventMusiciansMock[summary.id] = data.musicians.map((musician) => musician.id);
+  replace(summary);
+  freed.forEach(refreshClash);
+}
+
+function replace(summary: EventSummary) {
   for (const list of [eventsMock, nextEventsMock]) {
     const index = list.findIndex((event) => event.id === summary.id);
     if (index >= 0) list[index] = summary;
   }
+}
+
+/** Los que hoy se enciman con ese evento */
+function overlappingWith(id: string): string[] {
+  const event = eventsMock.find((item) => item.id === id);
+  const span = event && spanOf(event);
+  return span ? overlapping(span, id).map((other) => other.id) : [];
+}
+
+/** Vuelve a marcar si un evento choca: comparte músicos con otro a la misma hora */
+function refreshClash(id: string) {
+  const event = eventsMock.find((item) => item.id === id);
+  const span = event && spanOf(event);
+  if (!event || !span) return;
+  const mine = eventMusiciansMock[id] ?? [];
+  const hasClash = overlapping(span, id).some((other) => (eventMusiciansMock[other.id] ?? []).some((musician) => mine.includes(musician)));
+  replace({ ...event, hasClash });
+}
+
+/** Lo quita de todas las listas. Con el servidor será un borrado lógico: no se eliminan registros. */
+export function removeEvent(id: string) {
+  const freed = overlappingWith(id);
+  for (const list of [eventsMock, nextEventsMock]) {
+    const index = list.findIndex((event) => event.id === id);
+    if (index >= 0) list.splice(index, 1);
+  }
+  saved.delete(id);
+  fees.delete(id);
+  cancellations.delete(id);
+  delete eventMusiciansMock[id];
+  freed.forEach(refreshClash);
 }
